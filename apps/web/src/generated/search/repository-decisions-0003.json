@@ -348,7 +348,7 @@
     "kind": "repository",
     "heading": "ADR-0019: Preserve Product Work During Foundation Upgrades",
     "anchor": "adr-0019-preserve-product-work-during-foundation-upgrades",
-    "text": "ADR-0019: Preserve Product Work During Foundation Upgrades\n**Status:** proposed\n**Date:** 2026-12-15\n"
+    "text": "ADR-0019: Preserve Product Work During Foundation Upgrades\n**Status:** accepted\n**Date:** 2026-12-15\n"
   },
   {
     "id": "repository/docs/adr/0019-preserve-product-work-during-foundation-upgrades",
@@ -411,7 +411,7 @@
     "kind": "repository",
     "heading": "ADR-0020: Separate Product Design and Verify Reusable UI",
     "anchor": "adr-0020-separate-product-design-and-verify-reusable-ui",
-    "text": "ADR-0020: Separate Product Design and Verify Reusable UI\n**Status:** proposed\n**Date:** 2026-12-15\n"
+    "text": "ADR-0020: Separate Product Design and Verify Reusable UI\n**Status:** accepted\n**Date:** 2026-12-15\n"
   },
   {
     "id": "repository/docs/adr/0020-separate-product-design-and-verify-reusable-ui",

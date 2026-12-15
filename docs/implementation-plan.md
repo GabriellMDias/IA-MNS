@@ -19,7 +19,9 @@
 
 **Local verification complete.** [FH1–FH6](#foundation-review-follow-up-2026-12-15) cover the foundation, a fresh project and an upgrade rehearsal. Publication and remote CI results require separate evidence.
 
-**Before release.** Review [ADR-0019](adr/0019-preserve-product-work-during-foundation-upgrades.md) and [ADR-0020](adr/0020-separate-product-design-and-verify-reusable-ui.md). Upgrade scripts must preview pruning and pass `--apply` separately for writes. Account for breaking changes under the [version policy](versioning.md#compatibility-meaning). Review existing product layouts, metadata, snippets and consumers that relied on implicit JSON conversion or silently discarded fields.
+**Release compatibility.** [ADR-0019](adr/0019-preserve-product-work-during-foundation-upgrades.md) and [ADR-0020](adr/0020-separate-product-design-and-verify-reusable-ui.md) are accepted. Upgrade scripts must preview pruning and pass `--apply` separately for writes. This changes the supported upgrade procedure and requires a major release under the [version policy](versioning.md#compatibility-meaning). Review existing product layouts, metadata, snippets and consumers that relied on implicit JSON conversion or silently discarded fields.
+
+**Dependency review.** The release candidate consolidates the ten open Renovate updates. Four previous runs failed the minimum release age check. The combined lockfile passes frozen installation under the existing supply-chain policy. The candidate also updates vulnerable transitive versions of Cross-spawn, Effect, Seroval and ws. The local pnpm audit reports zero high or critical advisories and four moderate advisories in Glob and Minimatch. Addressing the remaining advisories requires separate review of callers that depend on older majors.
 
 **Human follow-up.** [H-17](human-actions.md#h-17) tracks the onboarding comparison. Phase 12 remains conditional on an actual deployment. No existing product repository, release or production environment is changed by this work.
 

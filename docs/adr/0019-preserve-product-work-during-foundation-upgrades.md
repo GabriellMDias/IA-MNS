@@ -1,6 +1,6 @@
 # ADR-0019: Preserve Product Work During Foundation Upgrades
 
-**Status:** proposed
+**Status:** accepted
 
 **Date:** 2026-12-15
 
