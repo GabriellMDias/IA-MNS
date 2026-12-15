@@ -14,6 +14,7 @@
     "references:check": "tsx scripts/generate-references.ts --check"
   },
   "dependencies": {
+    "@fastify/ajv-compiler": "4.0.6",
     "@fastify/otel": "0.21.0",
     "@fastify/rate-limit": "11.2.0",
     "@fastify/type-provider-typebox": "6.1.0",

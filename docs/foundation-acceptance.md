@@ -284,6 +284,8 @@ gh release create v3.0.0 --repo GabriellMDias/Orion --verify-tag --title 'Orion 
 
 ### Subsequent IA-MNS and Teluni upgrades
 
+The commands in this historical v3.0.0 section apply to that release. For newer candidates, follow the [current upgrade procedure](project-derivation.md#upgrade-to-a-newer-orion-revision) and check the CLI revision before previewing cleanup. The updated CLI requires explicit application.
+
 Upgrade each project separately, only after explicit authorization, using its own clean checkout and plan. Do not run initialization or blindly apply Orion's project templates to an existing product.
 
 1. In IA-MNS, then independently in Teluni, refresh the read-only inventory above: applicable instructions, manifests/provenance, retained features/previews, product/public documentation sources, customized shell/Vite/UI, release registry and deployment assets. Preserve IA-MNS's existing controls and feature examples; do not add duplicate Button/TextField implementations. Commit or preserve unrelated work first. Configure the verified fetch-only upstream with `pnpm orion:upstream`; fetch and inspect status. Resolve `v3.0.0` to its full SHA in the canonical Orion clone; the project's upstream intentionally does not fetch tags.

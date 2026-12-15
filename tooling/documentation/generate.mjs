@@ -10,7 +10,9 @@ const root = path.resolve(
 const mode = process.argv[2];
 if (mode !== "--write" && mode !== "--check")
   throw new Error("Use --write or --check.");
-const outputs = await buildDocumentation(await readSources(root));
+const usageSources = new Map();
+const sources = await readSources(root, { usageSources });
+const outputs = await buildDocumentation(sources, usageSources);
 await synchronizeOutputs(root, outputs, mode);
 const manifest = JSON.parse(
   outputs.get("apps/web/src/generated/manifest.json"),

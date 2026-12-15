@@ -75,10 +75,17 @@ export default {
     ),
   ],
   options: {
+    // Keep resolved targets (including Node built-ins) in the checked graph.
+    // Type-only cross-boundary imports must satisfy the same ownership rules.
+    enhancedResolveOptions: {
+      exportsFields: ["exports"],
+      conditionNames: ["import", "node", "default"],
+    },
+    tsPreCompilationDeps: "specify",
     doNotFollow: { path: "node_modules" },
     // Bundler chunks are derived output; inspect their canonical source graph.
     exclude:
-      "(^|/)(node_modules|dist|coverage|test-results|playwright-report|generated)/",
+      "(^|/)(\\.git|node_modules|dist|coverage|test-results|playwright-report|generated)/",
     tsConfig: { fileName: "tsconfig.json" },
   },
 };

@@ -5,13 +5,12 @@ import { expectNoStoredUserData, isRouterReloadMarker } from "./storage.ts";
 
 // Shared journeys use only content every Orion-based repository has; module
 // suites check their own operations, tables, and components.
-const projectName = (
-  JSON.parse(
-    readFileSync(new URL("../../../../.orion/project.json", import.meta.url), {
-      encoding: "utf8",
-    }),
-  ) as { name: string }
-).name;
+const { name: projectName, kind } = JSON.parse(
+  readFileSync(
+    new URL("../../../../.orion/project.json", import.meta.url),
+    "utf8",
+  ),
+) as { name: string; kind: "foundation" | "project" };
 const overviewTitle = `${projectName} documentation`;
 const componentMetadata = JSON.parse(
   readFileSync(
@@ -105,29 +104,93 @@ test("documentation sections isolate details and preserve deep links and browser
   );
 });
 
-test("the application shell presents the project identity and documentation", async ({
+test("every documentation section opens a catalog from the current manifest", async ({
   page,
 }) => {
-  await page.goto(webUrl());
-  await expect(
-    page.getByRole("heading", { level: 1, name: projectName, exact: true }),
-  ).toBeVisible();
-  await expect(page).toHaveTitle(projectName);
-  await expect(page.locator(".brand")).toContainText(projectName);
-  const applicationMark = page.locator(".brand img");
-  await expect(applicationMark).toBeVisible();
-  await expect(applicationMark).toHaveJSProperty("complete", true);
-  expect(
-    await applicationMark.evaluate(
-      (image: HTMLImageElement) => image.naturalWidth,
+  const { entries } = JSON.parse(
+    readFileSync(
+      new URL("../../src/generated/manifest.json", import.meta.url),
+      "utf8",
     ),
-  ).toBeGreaterThan(0);
-  await page
-    .getByRole("link", { name: "Read the living documentation" })
-    .click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    overviewTitle,
+  ) as { entries: { id: string }[] };
+  const folders = new Set<string>();
+  for (const { id } of entries) {
+    const match = /^repository\/docs\/([^/]+)\//.exec(id);
+    if (match) folders.add(`/docs/repository/docs/${match[1]}`);
+  }
+  await openDocument(page, "/docs", overviewTitle);
+  const links = sections(page).getByRole("link");
+  const paths = await links.evaluateAll((elements) =>
+    elements.map((link) =>
+      decodeURIComponent((link as HTMLAnchorElement).pathname),
+    ),
   );
+  expect(paths).toEqual(
+    expect.arrayContaining([
+      "/docs/api",
+      "/docs/database",
+      "/docs/components",
+      "/docs/repository",
+    ]),
+  );
+  const shortcuts = paths.filter((path) =>
+    path.startsWith("/docs/repository/docs/"),
+  );
+  expect(new Set(shortcuts).size).toBe(Math.min(folders.size, 24));
+  for (const path of shortcuts) expect(folders.has(path), path).toBe(true);
+  if (kind === "project")
+    expect(shortcuts).toContain("/docs/repository/docs/project");
+  if (folders.size > 24) expect(paths).toContain("/docs/repository/docs");
+  for (const [index, path] of paths.entries()) {
+    const link = links.nth(index);
+    await link.click();
+    await expect(page).toHaveURL(
+      (url) => decodeURIComponent(url.pathname) === path,
+    );
+    await expect(link).toHaveAttribute("aria-current", "page");
+    await expect(sections(page).locator('[aria-current="page"]')).toHaveCount(
+      1,
+    );
+    await expect(page.locator(".docs-lead")).toBeVisible();
+    if (
+      path === "/docs/database" &&
+      !entries.some(({ id }) => id.startsWith("database/"))
+    )
+      await expect(page.locator(".docs-lead")).toHaveText(
+        "No entries exist in this section yet.",
+      );
+  }
+});
+
+if (kind === "foundation") {
+  test("the reference home presents the foundation identity and links to documentation", async ({
+    page,
+  }) => {
+    await page.goto(webUrl());
+    await expect(
+      page.getByRole("heading", { level: 1, name: projectName, exact: true }),
+    ).toBeVisible();
+    await expect(page).toHaveTitle(projectName);
+    await expect(page.locator(".brand")).toContainText(projectName);
+    const applicationMark = page.locator(".brand img");
+    await expect(applicationMark).toBeVisible();
+    await expect(applicationMark).toHaveJSProperty("complete", true);
+    expect(
+      await applicationMark.evaluate(
+        (image: HTMLImageElement) => image.naturalWidth,
+      ),
+    ).toBeGreaterThan(0);
+    await page
+      .getByRole("link", { name: "Read the living documentation" })
+      .click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      overviewTitle,
+    );
+  });
+}
+
+test("the portal can return to a product-owned home", async ({ page }) => {
+  await openDocument(page, "/docs", overviewTitle);
   await expect(page).toHaveTitle(`${overviewTitle} · ${projectName}`);
   // The portal returns to this repository's application, not to a module.
   await page.getByRole("link", { name: "Application ↗" }).click();
@@ -137,9 +200,11 @@ test("the application shell presents the project identity and documentation", as
       url.pathname === "/" &&
       !url.search,
   );
-  await expect(
-    page.getByRole("heading", { level: 1, name: projectName, exact: true }),
-  ).toBeVisible();
+  await expect(page.locator(".docs-workspace")).toHaveCount(0);
+  if (kind === "foundation")
+    await expect(
+      page.getByRole("heading", { level: 1, name: projectName, exact: true }),
+    ).toBeVisible();
 });
 
 test("repository documentation reads locally with heading links and unknown-page recovery", async ({
@@ -499,9 +564,18 @@ test("component categories, source ownership and reference previews are discover
   await expect(
     page.getByRole("button", { name: "Saving example…", exact: true }),
   ).toBeDisabled();
-  await expect(
-    page.getByRole("button", { name: "Product token override", exact: true }),
-  ).toHaveCSS("background-color", "rgb(37, 78, 70)");
+  const themed = page.getByRole("button", {
+    name: "Product token override",
+    exact: true,
+  });
+  const actionColor = await themed.evaluate((button) => {
+    const style = document.createElement("span").style;
+    style.color =
+      getComputedStyle(button).getPropertyValue("--ui-color-action");
+    return style.color;
+  });
+  expect(actionColor).toBeTruthy();
+  await expect(themed).toHaveCSS("background-color", actionColor);
   await openDocument(page, "/docs/components/TextField", "TextField");
   await page
     .getByRole("textbox", { name: "Example name", exact: true })

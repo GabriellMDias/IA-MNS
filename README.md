@@ -8,7 +8,7 @@ Its purpose is a reusable engineering environment that remains understandable as
 
 Orion provides a composable API runtime, PostgreSQL support, generated SDK, web shell, pnpm workspace, CI, and generated API/database/component references. Its Approval Request module is the executable reference implementation across all of them, composed only in Orion's own [`apps/api/src/modules.ts`](apps/api/src/modules.ts) and [`apps/web/src/modules.tsx`](apps/web/src/modules.tsx). The [Living Documentation Portal](apps/web/README.md#living-documentation-portal) runs locally at `/docs` in the web app. The [acceptance report](docs/foundation-acceptance.md#phase-11-foundation-acceptance) records foundation acceptance; its [review concerns](docs/foundation-acceptance.md#implementation-concerns-identified-during-review) distinguish implementation gaps from conditional future work. A concrete authentication provider and production environment have not been selected. Consult [CI status](docs/architecture/continuous-integration.md) for remote execution and repository-setting availability.
 
-This repository is the canonical upstream foundation. Real projects start from a clone of it through [project derivation](docs/project-derivation.md), which removes the reference implementation and Orion's development history, applies the project's identity, records provenance in [`.orion/project.json`](.orion/project.json), and keeps later Orion upgrades reviewable. The [living plan](docs/implementation-plan.md) and [human actions](docs/human-actions.md) track Orion's own work.
+This repository is the canonical upstream foundation. [Project derivation](docs/project-derivation.md) preserves the full Git history for reviewable upgrades. The initial product commit removes the reference implementation and Orion's tracking and acceptance documents, applies the project's identity and records provenance in [`.orion/project.json`](.orion/project.json). The [living plan](docs/implementation-plan.md#current-work-and-decisions) and [human actions](docs/human-actions.md) track Orion's own work.
 
 ## Start here
 
@@ -16,6 +16,9 @@ The portal is an internal development tool. Default production builds exclude it
 
 | Task | Entry point |
 | --- | --- |
+| Try the reference application with synthetic users and PostgreSQL | [Run the reference workflow manually](docs/domains/approval-request-implementation.md#run-the-reference-workflow-manually) |
+| Define the visual direction or find a component without an assistant | [Design system walkthrough](docs/design-system.md) · run `pnpm ui:catalog` |
+| Implement a first module and check the handoff | [First module](docs/first-module.md), [focused checks](docs/validation.md#focused-checks) |
 | Find the policy for a change | [Documentation task index](docs/README.md) |
 | Understand contributor and agent obligations | [Global instructions](AGENTS.md), [contributing workflow](docs/contributing.md), [agent tool compatibility](docs/architecture/agent-instructions.md) |
 | Understand architecture and code placement | [Principles](docs/architecture/principles.md), [repository structure](docs/architecture/repository-structure.md) |

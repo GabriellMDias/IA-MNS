@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { DocLink } from "./navigation.js";
 import { manifest, sections, folderLabel } from "./catalog-data.js";
 import { catalogPage } from "./catalog-model.js";
+import { DesignNavigation } from "./design-navigation.js";
 import openapiUrl from "../../../../docs/generated/api/openapi.json?url";
 import errorsUrl from "../../../../docs/generated/api/errors.md?url";
 import databaseUrl from "../../../../docs/generated/database/schema.md?url";
@@ -20,6 +21,7 @@ export function Catalog({
     catalogPage(manifest.entries, id, page, group);
   return (
     <>
+      {id === "components" && <DesignNavigation current="components" />}
       <p className="docs-lead">
         {entryCount === 0
           ? "No entries exist in this section yet."
@@ -205,6 +207,9 @@ export function Overview() {
         <div className="docs-start-links">
           <DocLink id="repository/docs/setup">
             Set up your workspace <span aria-hidden="true">→</span>
+          </DocLink>
+          <DocLink id="design-system">
+            Explore the design system <span aria-hidden="true">→</span>
           </DocLink>
           <DocLink id="repository/docs/project-derivation">
             Start or upgrade from Orion <span aria-hidden="true">→</span>

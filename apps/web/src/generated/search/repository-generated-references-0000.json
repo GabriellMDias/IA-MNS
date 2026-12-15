@@ -1,0 +1,245 @@
+[
+  {
+    "id": "repository/docs/generated/api/errors",
+    "title": "API Error Registry",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "API Error Registry",
+    "anchor": "api-error-registry",
+    "text": "API Error Registry\n[Error contract](../../api/error-contract.md) · [API runtime](../../../apps/api/README.md)\nCode\nHTTP status\nCategory\nRetryable\nPublic message\n`AUTHENTICATION_REQUIRED`\n401\nauthentication\nno\nAuthentication is required.\n`VALIDATION_FAILED`\n400\nvalidation\nno\nThe request is invalid.\n`REQUEST_BODY_TOO_LARGE`\n413\nvalidation\nno\nThe request body exceeds the allowed size.\n`UNSUPPORTED_MEDIA_TYPE`\n415\nvalidation\nno\nSend the request body as application/json.\n`RESOURCE_NOT_FOUND`\n404\nnot_found\nno\nThe resource was not found.\n`RATE_LIMITED`\n429\nrate_limit\nyes\nToo many requests. Try again later.\n`INTERNAL_ERROR`\n500\ninternal\nno\nAn unexpected error occurred.\n`SERVICE_UNAVAILABLE`\n503\navailability\nyes\nThe service is unavailable.\n`PERMISSION_DENIED`\n403\nauthorization\nno\nPermission denied.\n`APPROVAL_REQUEST_INVALID_STATE`\n409\nconflict\nno\nThe request cannot be changed in its current state.\n`RESOURCE_VERSION_CONFLICT`\n409\nconflict\nno\nThe request changed; reload it before trying again.\n`IDEMPOTENCY_KEY_REUSED`\n409\nconflict\nno\nThe creation key was used for different content.\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Web Component Reference",
+    "anchor": "web-component-reference",
+    "text": "Web Component Reference\n[Component architecture](../../architecture/web-components.md) · [Living documentation](../../architecture/living-documentation.md)\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "AccessTokenForm",
+    "anchor": "accesstokenform",
+    "text": "AccessTokenForm\nConnects this reference workflow using a caller-supplied bearer token or optional local synthetic identity.\nCategory: Forms. Scope: feature-specific. Owner: Approval Request workflow.\nSource: [apps/web/src/approval-requests/access-token-form.tsx](../../../apps/web/src/approval-requests/access-token-form.tsx) (export `AccessTokenForm`). Metadata: [apps/web/src/approval-requests/components.docs.json](../../../apps/web/src/approval-requests/components.docs.json).\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Props",
+    "anchor": "props",
+    "text": "Props\nName\nType\nMeaning\nRequired\nDefault\n`onConnect`\n`(token: string) => void`\nReceives a token in memory after an explicit connection; never persist or log it.\nYes\n—\n`showLocalIdentity`\n`boolean`\nShows optional synthetic development identities when available.\nNo\ntrue\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "States",
+    "anchor": "states",
+    "text": "States\nManual entry\nRequired field\nOptional local synthetic identity\nConnecting\nConnection error\nAccessibility: Provides a labeled required password field and a native submit action. Errors remain visible; connections and synthetic identity requests require explicit user actions.\nUsage: Keep credential handling inside this feature. Reuse Button and TextField for shared presentation; this form is not a general login, session or refresh component.\nAvoid: Use a regular form for public data entry. Never reuse this workflow to persist credentials.\nResponsive behavior: Keep the label, field and submit action together, with space for a wrapped connection error.\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Product usage",
+    "anchor": "product-usage",
+    "text": "Product usage\n[apps/web/src/approval-requests/routes.tsx](../../../apps/web/src/approval-requests/routes.tsx)\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Examples",
+    "anchor": "examples",
+    "text": "Examples\n**Feature-owned connection form** (`access-token-form-usage`): Source example only; the catalog never connects credentials or calls an identity service.\nimport { AccessTokenForm } from \"./access-token-form.js\";\n\nexport function ConnectionExample() {\n  return <AccessTokenForm showLocalIdentity={false} onConnect={() => {}} />;\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Button",
+    "anchor": "button",
+    "text": "Button\nA native action button with explicit variants and safe pending behavior.\nCategory: Actions. Scope: shared. Owner: Web UI.\nSource: [apps/web/src/components.tsx](../../../apps/web/src/components.tsx) (export `Button`). Metadata: [apps/web/src/components.docs.json](../../../apps/web/src/components.docs.json).\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Props",
+    "anchor": "props-1",
+    "text": "Props\nName\nType\nMeaning\nRequired\nDefault\n`children`\n`ReactNode`\nVisible action name or content with an equivalent accessible name.\nYes\n—\n`type`\n`button | submit | reset`\nNative form behavior; the safe default does not submit a form.\nNo\nbutton\n`variant`\n`primary | secondary`\nSemantic action emphasis, styled through product-owned tokens.\nNo\nsecondary\n`pending`\n`boolean`\nDisables activation and exposes aria-busy while the caller owns pending work.\nNo\nfalse\n`…buttonProps`\n`ComponentPropsWithRef<\"button\">`\nNative props such as disabled, onClick, className, ref and ARIA attributes are forwarded.\nSee type\n—\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "States",
+    "anchor": "states-1",
+    "text": "States\nDefault and primary\nHover and keyboard focus\nDisabled\nPending\nProduct token override\nAccessibility: Uses a native button and visible focus. Pending disables activation and sets aria-busy; preserve meaningful button text while work is pending.\nUsage: Use for actions. Use a link for navigation. Keep a visible accessible name; choose type=submit explicitly inside forms. Native button props and refs are forwarded.\nAvoid: Avoid a second primary action in the same group. Give separate actions distinct labels, such as Save changes and Discard changes.\nResponsive behavior: Let actions wrap or stack on a narrow screen. Keep keyboard order aligned with the visual order and preserve each label while pending.\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Product usage",
+    "anchor": "product-usage-1",
+    "text": "Product usage\n[apps/web/src/approval-requests/access-token-form.tsx](../../../apps/web/src/approval-requests/access-token-form.tsx)\n[apps/web/src/approval-requests/pages.tsx](../../../apps/web/src/approval-requests/pages.tsx)\n[apps/web/src/components.tsx](../../../apps/web/src/components.tsx)\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Examples",
+    "anchor": "examples-1",
+    "text": "Examples\n**Action states and product styling** (`button-states`): Change the main action's variant and availability. Compare it with fixed states and a scoped token override.\n[Example source](../../../apps/web/src/documentation/recipes/button-states.tsx)\nimport { useState } from \"react\";\nimport { Button } from \"../../components.js\";\n\nexport function ButtonStates() {\n  const [primary, setPrimary] = useState(true);\n  const [pending, setPending] = useState(false);\n  const [disabled, setDisabled] = useState(false);\n  const [message, setMessage] = useState(\"\");\n\n  function save() {\n    setMessage(\"Demonstration action selected and no request was made.\");\n  }\n\n  return (\n    <div className=\"recipe\">\n      <fieldset className=\"recipe-controls\">\n        <legend>Save action</legend>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={primary}\n            onChange={(event) => setPrimary(event.target.checked)}\n          />\n          Primary\n        </label>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={pending}\n            onChange={(event) => setPending(event.target.checked)}\n          />\n          Pending\n        </label>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={disabled}\n            onChange={(event) => setDisabled(event.target.checked)}\n          />\n          Disabled\n        </label>\n      </fieldset>\n      <div className=\"recipe-row\">\n        <Button\n          variant={primary ? \"primary\" : \"secondary\"}\n          pending={pending}\n          disabled={disabled}\n          onClick={save}\n        >\n          {pending ? \"Saving…\" : \"Save example\"}\n        </Button>\n        <Button disabled>Disabled action</Button>\n        <Button pending>Saving example…</Button>\n      </div>\n      <div className=\"recipe-token-override\">\n        <Button variant=\"primary\" onClick={save}>\n          Product token override\n        </Button>\n      </div>\n      <p role=\"status\">{message}</p>\n    </div>\n  );\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "TextField",
+    "anchor": "textfield",
+    "text": "TextField\nA labeled native input with linked hints and validation messages.\nCategory: Inputs. Scope: composed. Owner: Web UI.\nSource: [apps/web/src/components.tsx](../../../apps/web/src/components.tsx) (export `TextField`). Metadata: [apps/web/src/components.docs.json](../../../apps/web/src/components.docs.json).\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Props",
+    "anchor": "props-2",
+    "text": "Props\nName\nType\nMeaning\nRequired\nDefault\n`type`\n`'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number' | 'date' | 'time' | 'datetime-local' | 'month' | 'week'`\nSupports text, email, password, search, tel, url, number and native date/time inputs. Use separate native controls for checkbox, radio, file, range or other selection behavior.\nNo\ntext\n`label`\n`string`\nPersistent accessible label; a placeholder cannot replace it.\nYes\n—\n`id`\n`string`\nOptional DOM id; a stable useId value is generated when absent.\nNo\nGenerated with useId\n`hint`\n`string`\nOptional help linked to the input through aria-describedby.\nNo\n—\n`error`\n`string`\nCaller-owned validation message linked to the input; also marks it invalid.\nNo\n—\n`…inputProps`\n`ComponentPropsWithRef<\"input\">`\nNative value/defaultValue, onChange, type, required, disabled, className, ref and ARIA props are forwarded. Existing aria-describedby references are retained.\nSee type\n—\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "States",
+    "anchor": "states-2",
+    "text": "States\nEmpty and populated\nHint\nValidation error\nRequired\nDisabled\nKeyboard focus\nAccessibility: Associates label and input through a stable id; links hint and error descriptions and sets aria-invalid for errors. Native required, disabled, ref and keyboard behavior are preserved. The feature owns dynamic error summaries or announcements.\nUsage: Use for a single native input with a persistent label. The caller owns value, validation and submission. Keep domain-specific validation and credentials in the feature; use other native controls for multiline text or selection.\nAvoid: Use a textarea for notes and a select or radio group for fixed choices. Keep instructions visible after the user starts typing.\nResponsive behavior: Let the field fill its container. Stack related fields before labels or errors become cramped and allow long messages to wrap.\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Product usage",
+    "anchor": "product-usage-2",
+    "text": "Product usage\n[apps/web/src/approval-requests/access-token-form.tsx](../../../apps/web/src/approval-requests/access-token-form.tsx)\n[apps/web/src/approval-requests/pages.tsx](../../../apps/web/src/approval-requests/pages.tsx)\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Examples",
+    "anchor": "examples-2",
+    "text": "Examples\n**Labeled input and validation** (`text-field-states`): Type a sample name and try the required, disabled and validation states.\n[Example source](../../../apps/web/src/documentation/recipes/text-field-states.tsx)\nimport { useState } from \"react\";\nimport { TextField } from \"../../components.js\";\n\nexport function TextFieldStates() {\n  const [required, setRequired] = useState(true);\n  const [disabled, setDisabled] = useState(false);\n  const [showError, setShowError] = useState(true);\n  return (\n    <div className=\"recipe\">\n      <fieldset className=\"recipe-controls\">\n        <legend>Field states</legend>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={required}\n            onChange={(event) => setRequired(event.target.checked)}\n          />\n          Require name\n        </label>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={disabled}\n            onChange={(event) => setDisabled(event.target.checked)}\n          />\n          Disable name\n        </label>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={showError}\n            onChange={(event) => setShowError(event.target.checked)}\n          />\n          Show email error\n        </label>\n      </fieldset>\n      <TextField\n        label=\"Example name\"\n        hint=\"Only used inside this preview.\"\n        required={required && !disabled}\n        disabled={disabled}\n        autoComplete=\"off\"\n      />\n      <TextField\n        label=\"Example email\"\n        type=\"email\"\n        error={showError ? \"Enter an email address.\" : undefined}\n        autoComplete=\"off\"\n      />\n      <TextField\n        label=\"Disabled example\"\n        disabled\n        defaultValue=\"Synthetic value\"\n      />\n    </div>\n  );\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "ErrorNotice",
+    "anchor": "errornotice",
+    "text": "ErrorNotice\nDisplays a public API failure message and an optional reload action.\nCategory: Feedback. Scope: composed. Owner: Web UI.\nSource: [apps/web/src/components.tsx](../../../apps/web/src/components.tsx) (export `ErrorNotice`). Metadata: [apps/web/src/components.docs.json](../../../apps/web/src/components.docs.json).\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Props",
+    "anchor": "props-3",
+    "text": "Props\nName\nType\nMeaning\nRequired\nDefault\n`error`\n`unknown`\nMapped through the shared public failure-message boundary.\nYes\n—\n`operation`\n`read | create | write`\nSelects the failure wording. Failed or lost writes are reported as unknown outcomes.\nNo\nread\n`messages`\n`Readonly<Record<string, string>>`\nModule-specific wording for its own stable error codes.\nNo\n—\n`onReload`\n`() => void`\nRecovery action when current data can be refreshed.\nNo\n—\n`reloadLabel`\n`string`\nAccessible name of the reload action.\nNo\nReload\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "States",
+    "anchor": "states-3",
+    "text": "States\nFailure message\nFailure message with reload action\nAccessibility: Uses role=alert so the failure is announced; the optional reload control is a native button.\nUsage: Pass the original error to preserve stable-code mapping. Offer reload only when the current data can be refreshed, and never imply that an unknown write outcome failed.\nAvoid: Place correctable input errors beside their fields. Never offer an automatic retry when the result of a write is unknown.\nResponsive behavior: Allow the message to wrap and keep recovery controls below it. Check long messages and enlarged text without clipping.\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Product usage",
+    "anchor": "product-usage-3",
+    "text": "Product usage\n[apps/web/src/approval-requests/pages.tsx](../../../apps/web/src/approval-requests/pages.tsx)\n"
+  },
+  {
+    "id": "repository/docs/generated/components/web",
+    "title": "Web Component Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Examples",
+    "anchor": "examples-3",
+    "text": "Examples\n**Unavailable service with reload** (`unavailable-reload`): Compare a failed read and an uncertain write using the same synthetic SERVICE_UNAVAILABLE response.\n[Example source](../../../apps/web/src/documentation/recipes/unavailable-reload.tsx)\nimport { useState } from \"react\";\nimport { ErrorNotice } from \"../../components.js\";\nimport { ApiFailure } from \"../../api-client.js\";\n\nconst unavailable = new ApiFailure(\n  503,\n  \"SERVICE_UNAVAILABLE\",\n  \"example\",\n  \"The service is unavailable.\",\n);\n\nexport function UnavailableReload() {\n  const [write, setWrite] = useState(false);\n  const [message, setMessage] = useState(\"\");\n  return (\n    <div className=\"recipe\">\n      <label className=\"recipe-row\">\n        <input\n          type=\"checkbox\"\n          checked={write}\n          onChange={(event) => {\n            setWrite(event.target.checked);\n            setMessage(\"\");\n          }}\n        />\n        Show an uncertain update\n      </label>\n      <ErrorNotice\n        error={unavailable}\n        operation={write ? \"write\" : \"read\"}\n        onReload={\n          write\n            ? undefined\n            : () =>\n                setMessage(\n                  \"Demonstration reload selected. No request was made.\",\n                )\n        }\n      />\n      <p role=\"status\">{message}</p>\n    </div>\n  );\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/configuration/api",
+    "title": "API Configuration Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "API Configuration Reference",
+    "anchor": "api-configuration-reference",
+    "text": "API Configuration Reference\n[Configuration policy](../../architecture/configuration.md) · [API runtime](../../../apps/api/README.md)\nNo values are eligible for client exposure. `ORION_ENV` is always required. The three token settings are configured together. API modules that require the database or bearer authentication stay unmounted until those settings exist, and production startup fails instead.\nEnvironment variable\nType\nRequired\nDefault\nVisibility\nClassification\nSecret\nPurpose\n`ORION_ENV`\ndevelopment | test | production\nyes\n—\nserver\nINTERNAL\nno\nRuntime environment.\n`ORION_RELEASE_ID`\nartifact identifier, 1..128 ASCII letters/digits/._-\nno\n`local`\nserver\nINTERNAL\nno\nActual artifact revision for correlated logs and traces; local for unversioned development.\n`ORION_API_HOST`\nnonempty string\nno\n`127.0.0.1`\nserver\nINTERNAL\nno\nListen address; loopback by default.\n`ORION_API_PORT`\ninteger 0..65535\nno\n`3000`\nserver\nINTERNAL\nno\nListen port; zero selects an ephemeral port.\n`ORION_LOG_LEVEL`\nPino level\nno\n`info`\nserver\nINTERNAL\nno\nStructured log threshold.\n`ORION_SHUTDOWN_TIMEOUT_MS`\ninteger 100..30000\nno\n`5000`\nserver\nINTERNAL\nno\nTotal graceful shutdown deadline.\n`ORION_OTLP_ENDPOINT`\nhttp(s) URL\nno\n—\nserver\nINTERNAL\nno\nOptional OTLP HTTP collector base URL.\n`ORION_TRACE_SAMPLE_RATIO`\nnumber 0..1\nno\n`1`\nserver\nINTERNAL\nno\nTrace sampling probability.\n`ORION_DATABASE_URL`\nPostgreSQL URL\nno\n—\nserver\nRESTRICTED\nyes\nRuntime PostgreSQL credential; enables the database for modules that require it and adds it to readiness.\n`ORION_TOKEN_ISSUER`\nissuer URL\nno\n—\nserver\nINTERNAL\nno\nExpected access-token issuer; configure with audience and JWKS URL to enable bearer authentication.\n`ORION_TOKEN_AUDIENCE`\nnonempty string\nno\n—\nserver\nINTERNAL\nno\nExpected API access-token audience.\n`ORION_TOKEN_JWKS_URL`\nhttp(s) URL\nno\n—\nserver\nINTERNAL\nno\nTrusted issuer public-key endpoint.\n"
+  },
+  {
+    "id": "repository/docs/generated/database/schema",
+    "title": "Database Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Database Reference",
+    "anchor": "database-reference",
+    "text": "Database Reference\n[Schema documentation policy](../../database/schema-documentation.md) · [Database principles](../../database/principles.md)\n"
+  },
+  {
+    "id": "repository/docs/generated/database/schema",
+    "title": "Database Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "approval_requests",
+    "anchor": "approval_requests",
+    "text": "approval_requests\nCanonical current state of a human-owned Approval Request, from draft through a terminal decision or cancellation.\nOwner: Approval Request. Classification: INTERNAL.\nLifecycle: Created in DRAFT; retained through terminal state. No automatic deletion or legal retention duration is defined; production retention remains a separate decision.\nColumn\nPostgreSQL type\nNullable\nDefault\nClassification\nMeaning\nNull meaning\nUnit\n`id`\n`uuid`\nno\n—\nINTERNAL\nBackend-generated immutable UUID that is both the primary key and public resource identifier.\n—\n—\n`creator_id`\n`uuid`\nno\n—\nINTERNAL\nImmutable provider-independent Orion principal UUID of the human who owns the request; supplied by the trusted authentication boundary.\n—\n—\n`title`\n`character varying(200)`\nno\n—\nINTERNAL\nOwner-authored concise purpose of the approval request; editable only in DRAFT.\n—\n—\n`description`\n`character varying(2000)`\nyes\n—\nINTERNAL\nOptional owner-authored supporting context; editable only in DRAFT.\nNo supporting context supplied.\n—\n`status`\n`\"ApprovalRequestStatus\"`\nno\n`'DRAFT'::\"ApprovalRequestStatus\"`\nINTERNAL\nCurrent lifecycle state; APPROVED, REJECTED, and CANCELLED are terminal.\n—\n—\n`version`\n`integer`\nno\n`1`\nINTERNAL\nOptimistic concurrency token, initialized to one and incremented exactly once per successful edit or transition.\n—\nsuccessful writes\n`rejection_reason`\n`character varying(2000)`\nyes\n—\nINTERNAL\nReviewer-authored reason for rejection, present exactly when status is REJECTED.\nThe request has not been rejected.\n—\n`idempotency_key`\n`character varying(200)`\nno\n—\nINTERNAL\nOpaque caller-supplied creation intent key, unique within creator_id and retained with the request.\n—\n—\n`intent_fingerprint`\n`character varying(64)`\nno\n—\nINTERNAL\nSHA-256 fingerprint of the canonical title and description creation intent; detects key reuse for different content.\n—\n—\n`created_at`\n`timestamp(3) with time zone`\nno\n`CURRENT_TIMESTAMP`\nINTERNAL\nPostgreSQL-clock absolute creation instant, serialized as UTC RFC 3339; does not constitute audit history.\n—\nUTC instant, millisecond precision\n`updated_at`\n`timestamp(3) with time zone`\nno\n`CURRENT_TIMESTAMP`\nINTERNAL\nPostgreSQL-clock absolute instant of the latest successful write; not a concurrency token or audit history.\n—\nUTC instant, millisecond precision\n"
+  },
+  {
+    "id": "repository/docs/generated/database/schema",
+    "title": "Database Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Constraints and indexes",
+    "anchor": "constraints-and-indexes",
+    "text": "Constraints and indexes\nObject\nPhysical definition\nPurpose\n`approval_requests_description_nonblank`\n`CHECK (((description IS NULL) OR ((description)::text ~ '[^[:space:]]'::text)))`\nOptional description cannot be whitespace only.\n`approval_requests_fingerprint_sha256`\n`CHECK (((intent_fingerprint)::text ~ '^[a-f0-9]{64}$'::text))`\nFingerprint is exactly lowercase SHA-256 hex.\n`approval_requests_idempotency_key_nonblank`\n`CHECK (((idempotency_key)::text ~ '^[A-Za-z0-9._~-]+$'::text))`\nCreation keys must use the documented opaque ASCII key alphabet and cannot be blank.\n`approval_requests_pkey`\n`PRIMARY KEY (id)`\nEnforces the immutable unique request identity used by persistence and the public API.\n`approval_requests_rejection_reason_state`\n`CHECK (((status = 'REJECTED'::\"ApprovalRequestStatus\") = ((rejection_reason IS NOT NULL) AND ((rejection_reason)::text ~ '[^[:space:]]'::text))))`\nRequires one nonblank reason exactly for a rejected request.\n`approval_requests_title_nonblank`\n`CHECK (((title)::text ~ '[^[:space:]]'::text))`\nRejects blank titles even if a caller bypasses the API.\n`approval_requests_version_positive`\n`CHECK ((version > 0))`\nRejects invalid concurrency versions.\n`approval_requests_creator_key_unique`\n`CREATE UNIQUE INDEX approval_requests_creator_key_unique ON public.approval_requests USING btree (creator_id, idempotency_key)`\nPrevents two requests for one owner and creation intent key, including racing inserts.\n`approval_requests_mine_page_idx`\n`CREATE INDEX approval_requests_mine_page_idx ON public.approval_requests USING btree (creator_id, created_at DESC, id DESC)`\nSupports authorized owner pagination by creation time and ID.\n`approval_requests_review_page_idx`\n`CREATE INDEX approval_requests_review_page_idx ON public.approval_requests USING btree (status, created_at DESC, id DESC)`\nSupports submitted reviewable pagination before applying the non-owner predicate.\n"
+  },
+  {
+    "id": "repository/docs/generated/database/schema",
+    "title": "Database Reference",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Database enums",
+    "anchor": "database-enums",
+    "text": "Database enums\nEnum\nValues\nMeaning\n`ApprovalRequestStatus`\nDRAFT, SUBMITTED, APPROVED, REJECTED, CANCELLED\nFive-state request lifecycle: DRAFT, SUBMITTED, APPROVED, REJECTED, CANCELLED.\n"
+  }
+]

@@ -37,6 +37,8 @@ jobs:
         env:
           ORION_RELEASE_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
         run: pnpm validate
+      - name: Validate a disposable product when testing the foundation
+        run: pnpm orion:test-derived
 
   dependency-review:
     name: Dependency review

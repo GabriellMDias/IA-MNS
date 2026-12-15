@@ -15,17 +15,17 @@ export function DocLink({
   current?: boolean;
   group?: string;
 }) {
-  return (
-    <Link
-      to="/docs/$"
-      params={{ _splat: id }}
-      hash={hash}
-      search={group ? { group } : {}}
-      activeOptions={{ exact: true }}
-      className={className}
-      aria-current={current ? "page" : undefined}
-    >
-      {children}
-    </Link>
+  const props = {
+    hash,
+    search: group ? { group } : {},
+    activeOptions: { exact: true },
+    className,
+    "aria-current": current ? "page" : undefined,
+    children,
+  } as const;
+  return id ? (
+    <Link to="/docs/$" params={{ _splat: id }} {...props} />
+  ) : (
+    <Link to="/docs" {...props} />
   );
 }

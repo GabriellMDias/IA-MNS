@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Entry, Heading } from "./types.js";
 import { ApiExplorer, type ExplorerOperation } from "./api-explorer.js";
 import { Example } from "./examples.js";
+import { SourceExample, DesignNavigation } from "./design-navigation.js";
 import { DocLink } from "./navigation.js";
 const pages = import.meta.glob<string>("../generated/pages/**/*.json", {
   eager: true,
@@ -36,6 +37,9 @@ type ComponentPage = {
   name: string;
   summary: string;
   usage: string;
+  avoid?: string;
+  responsive?: string;
+  usages?: { file: string; url: string }[];
   accessibility: string;
   category?: string;
   scope?: string;
@@ -55,6 +59,7 @@ type ComponentPage = {
     label: string;
     description: string;
     code?: string;
+    source?: string;
     live?: boolean;
   }[];
 };
@@ -260,6 +265,7 @@ function DataDetail({ data }: { data: DatabasePage }) {
 function ComponentDetail({ data }: { data: ComponentPage }) {
   return (
     <>
+      <DesignNavigation current="components" />
       <p className="docs-lead">{data.summary}</p>
       <dl className="docs-facts">
         <div>
@@ -281,6 +287,27 @@ function ComponentDetail({ data }: { data: ComponentPage }) {
         {data.sourceUrl && <a href={data.sourceUrl}>Component source</a>}
         {data.metadataUrl && <a href={data.metadataUrl}>Owned metadata</a>}
       </p>
+      <section id="examples">
+        <h2>Examples</h2>
+        <p className="docs-muted">
+          Live previews use the actual components and keep input local.
+          Code-only examples are not executed.
+        </p>
+        {data.examples.map((example) => (
+          <section key={example.id}>
+            <h3>{example.label}</h3>
+            <p>{example.description}</p>
+            {(example.live ?? !example.code) && (
+              <div className="docs-preview product-theme">
+                <Example id={example.id} />
+              </div>
+            )}
+            {example.code && (
+              <SourceExample code={example.code} source={example.source} />
+            )}
+          </section>
+        ))}
+      </section>
       <section id="props">
         <h2>Props</h2>
         {data.props.length ? (
@@ -306,6 +333,16 @@ function ComponentDetail({ data }: { data: ComponentPage }) {
       <section id="usage">
         <h2>Usage and accessibility</h2>
         <p>{data.usage}</p>
+        {data.avoid && (
+          <p>
+            <strong>Avoid</strong> · {data.avoid}
+          </p>
+        )}
+        {data.responsive && (
+          <p>
+            <strong>Small screens</strong> · {data.responsive}
+          </p>
+        )}
         <p>{data.accessibility}</p>
         <h3>States</h3>
         <ul>
@@ -314,24 +351,24 @@ function ComponentDetail({ data }: { data: ComponentPage }) {
           ))}
         </ul>
       </section>
-      <section id="examples">
-        <h2>Examples</h2>
-        <p className="docs-muted">
-          Live previews use the actual components and keep input local.
-          Code-only examples are not executed.
-        </p>
-        {data.examples.map((example) => (
-          <section key={example.id}>
-            <h3>{example.label}</h3>
-            <p>{example.description}</p>
-            {example.code && (
-              <pre>
-                <code>{example.code}</code>
-              </pre>
-            )}
-            {(example.live ?? !example.code) && <Example id={example.id} />}
-          </section>
-        ))}
+      <section id="consumers">
+        <h2>Product usage</h2>
+        {data.usages?.length ? (
+          <ul>
+            {data.usages.map(({ file, url }) => (
+              <li key={file}>
+                <a href={url}>
+                  <code>{file}</code>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>
+            No static use found in product source. Check dynamic composition and
+            local wrappers before removing this component.
+          </p>
+        )}
       </section>
     </>
   );

@@ -27,6 +27,18 @@ function approvalUnwrap<T>(result: Parameters<typeof unwrap<T>>[0]): T {
   return unwrap(result, approvalCodes);
 }
 
+// Only rejections declared for POST /approval-requests settle a first attempt.
+const creationRejections = new Map<number, string>([
+  [400, "VALIDATION_FAILED"],
+  [401, "AUTHENTICATION_REQUIRED"],
+  [409, "IDEMPOTENCY_KEY_REUSED"],
+  [413, "REQUEST_BODY_TOO_LARGE"],
+  [415, "UNSUPPORTED_MEDIA_TYPE"],
+  [429, "RATE_LIMITED"],
+]);
+const requestIdPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export function approvalApi(token: string) {
   const client = apiClient(token);
   return {
@@ -45,12 +57,30 @@ export function approvalApi(token: string) {
       );
     },
     async create(title: string, description: string | null, key: string) {
-      return approvalUnwrap<ApprovalRequest>(
-        await client.POST("/approval-requests", {
-          params: { header: { "idempotency-key": key } },
-          body: { title, description },
-        }),
-      );
+      const result = await client.POST("/approval-requests", {
+        params: { header: { "idempotency-key": key } },
+        body: { title, description },
+      });
+      const { data, response } = result;
+      if (
+        response.status === 201 &&
+        typeof data?.id === "string" &&
+        requestIdPattern.test(data.id)
+      )
+        return data;
+
+      const detail = result.error?.error;
+      if (
+        typeof detail?.code === "string" &&
+        creationRejections.get(response.status) === detail.code &&
+        typeof detail.message === "string" &&
+        typeof detail.requestId === "string" &&
+        detail.requestId.trim()
+      )
+        return approvalUnwrap<ApprovalRequest>(result);
+
+      // Even a successful HTTP status can hide a truncated reply after commit.
+      throw new Error("The response did not confirm creation or rejection.");
     },
     async edit(
       id: string,

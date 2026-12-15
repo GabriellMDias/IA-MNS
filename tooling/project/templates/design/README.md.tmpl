@@ -1,0 +1,39 @@
+# {{NAME}} product design
+
+**Status:** pending
+
+**Approved by:** Pending
+
+**Approved on:** Pending
+
+**Direction:** Pending
+
+The starting page is an unbranded placeholder. Define the product's direction before building its interface. This record belongs to the project and is available to both human and AI contributors. [PH-07](../human-actions.md#ph-07) records the owner's part of the decision.
+
+## Discover the direction
+
+Read existing product decisions and materials first. Ask the owner about the gaps in one short conversation, or use this table independently. Record conclusions on the linked pages. A contributor without an assistant follows the same steps.
+
+| Question | Record |
+| --- | --- |
+| Who uses this screen, for which task and how often? Which devices, input methods and working conditions matter? | [Layout](layout.md) |
+| Do we have approved logos, typefaces, brand rules or examples? What should feel similar or different? | [References](references/README.md) |
+| What should users feel? How dense should the UI be? Which light, dark or high-contrast modes are needed? | [Visual identity](visual-identity.md) |
+| How do users navigate and recover from errors? Which controls, patterns or external library are suitable? | [Interaction patterns](interaction-patterns.md) |
+
+## Show the decision before scaling it
+
+Use `pnpm ui:catalog` and open `/docs/design-system/directions` to explore three illustrative directions against the current theme. Use them as a conversation starter. Prepare proposals around the actual product task before requesting a decision.
+
+1. Choose one representative task with synthetic data from the [product plan](../implementation-plan.md#current-work). Compare the main states on a narrow and a wide screen and include a keyboard walkthrough.
+2. If the owner is undecided or asks for options, present **three distinct visual proposals** of that same screen. Keep content and actions comparable. Vary hierarchy, navigation, typography, spacing and density. Show the trade-offs for actual users. Keep mock-ups and review notes in [references](references/README.md) while the product routes remain untouched.
+3. The owner can select, combine or revise proposals. Show the revised result before approval. Record what was selected and why. An existing approved design may supply the evidence. Never assume that a default, an unanswered question or a generated proposal is approval.
+4. After explicit approval, update the four header paragraphs in place. Use `approved`, an accountable reviewer or role, a real `YYYY-MM-DD` date and a one-line description of the approved direction. Keep the field names and order. Link evidence below and update [the plan](../implementation-plan.md#current-work) and [PH-07](../human-actions.md#ph-07).
+
+## Apply and verify
+
+Run `pnpm ui:catalog` to inspect the product theme, patterns and components. Implement the approved foundations with [tokens](../../../apps/web/src/design/tokens.css), [theme styles](../../../apps/web/src/design/theme.css), [layout](../../../apps/web/src/product-layout.tsx) and [home](../../../apps/web/src/home.tsx). Keep visual values in CSS and record their intent here. Verify the chosen screen at both widths, keyboard access and representative states. Follow [the approval check](../../project-derivation.md#product-design-approval) and [focused checks](../../validation.md#focused-checks) before handoff.
+
+## Evidence
+
+No decision recorded. Replace this paragraph with the approval evidence, chosen proposal, review notes and remaining constraints. Revisit this record deliberately when product direction changes.

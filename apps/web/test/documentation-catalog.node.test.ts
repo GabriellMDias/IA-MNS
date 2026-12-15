@@ -43,6 +43,29 @@ test("bounds sibling folders and direct pages together without losing entries", 
   expect(catalogPage(inventory, "repository", 100, "").current).toBe(42);
 });
 
+test("the knowledge rail follows project and domain documents and bounds custom collections", () => {
+  const project = entry("repository/docs/project/implementation-plan");
+  const knowledge = (entries: Entry[], page = 1) =>
+    catalogPage(entries, "repository/docs", page, "").folders.map(
+      (folder) => folder.name,
+    );
+  expect(knowledge([project, entry("repository/docs/setup")])).toEqual([
+    "project",
+  ]);
+  expect(
+    knowledge([entry("repository/docs/domains/requests"), project]),
+  ).toEqual(["project", "domains"]);
+  const many = [
+    ...Array.from({ length: 24 }, (_, index) =>
+      entry(`repository/docs/topic-${index}/guide`),
+    ),
+    project,
+  ];
+  expect(knowledge(many)).toHaveLength(24);
+  expect(knowledge(many)[0]).toBe("project");
+  expect(knowledge(many, 2)).toEqual(["topic-23"]);
+});
+
 test("API group filtering precedes pagination and keeps other groups discoverable", () => {
   const inventory = Array.from({ length: 50 }, (_, index) =>
     entry(`api/op-${index}`, [index % 2 ? "Health" : "Requests"]),

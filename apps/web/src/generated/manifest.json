@@ -524,6 +524,26 @@
       "file": "pages/repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution.json"
     },
     {
+      "id": "repository/docs/adr/0019-preserve-product-work-during-foundation-upgrades",
+      "kind": "repository",
+      "title": "ADR-0019: Preserve Product Work During Foundation Upgrades",
+      "group": "Decisions",
+      "source": "docs/adr/0019-preserve-product-work-during-foundation-upgrades.md",
+      "summary": "ADR-0017 classifies files by owner. A reserved path can still contain local work. A conventional clone also brings foundation release tags into a product, and two repositories…",
+      "headings": [],
+      "file": "pages/repository/docs/adr/0019-preserve-product-work-during-foundation-upgrades.json"
+    },
+    {
+      "id": "repository/docs/adr/0020-separate-product-design-and-verify-reusable-ui",
+      "kind": "repository",
+      "title": "ADR-0020: Separate Product Design and Verify Reusable UI",
+      "group": "Decisions",
+      "source": "docs/adr/0020-separate-product-design-and-verify-reusable-ui.md",
+      "summary": "The original product starter replaced the mark and application name while retaining the reference layout, home and global styles. A contributor following local conventions…",
+      "headings": [],
+      "file": "pages/repository/docs/adr/0020-separate-product-design-and-verify-reusable-ui.json"
+    },
+    {
       "id": "repository/docs/adr/AGENTS",
       "kind": "repository",
       "title": "ADR Instructions",
@@ -719,7 +739,7 @@
       "title": "Technology Decision Map",
       "group": "Architecture",
       "source": "docs/architecture/technology-decisions.md",
-      "summary": "This is a navigation summary, not an independent technology specification. Each linked ADR owns the decision, exceptions, rationale, and version policy. Every record listed…",
+      "summary": "Each linked ADR owns the decision, exceptions, rationale and version policy. The selected directions below are accepted. ADR-0015 and ADR-0017 supersede specific parts of…",
       "headings": [],
       "file": "pages/repository/docs/architecture/technology-decisions.json"
     },
@@ -814,6 +834,16 @@
       "file": "pages/repository/docs/database/transactions-and-concurrency.json"
     },
     {
+      "id": "repository/docs/design-system",
+      "kind": "repository",
+      "title": "Design system walkthrough",
+      "group": "Project guides",
+      "source": "docs/design-system.md",
+      "summary": "After setup, run pnpm ui:catalog from the repository root. This refreshes generated documentation and starts the local web server on loopback. Use the printed address with…",
+      "headings": [],
+      "file": "pages/repository/docs/design-system.json"
+    },
+    {
       "id": "repository/docs/domains/approval-request-implementation",
       "kind": "repository",
       "title": "Approval Request Implementation Conventions",
@@ -832,6 +862,16 @@
       "summary": "This is the canonical business specification for Orion’s Approval Request reference feature, implemented by the API, durable PostgreSQL schema, and web interface. It preserves…",
       "headings": [],
       "file": "pages/repository/docs/domains/approval-request.json"
+    },
+    {
+      "id": "repository/docs/first-module",
+      "kind": "repository",
+      "title": "Build the first product module",
+      "group": "Project guides",
+      "source": "docs/first-module.md",
+      "summary": "Start in a derived project after setup. Use its README to find the current plan and human actions. Follow contributing and the instructions in each directory you change. The…",
+      "headings": [],
+      "file": "pages/repository/docs/first-module.json"
     },
     {
       "id": "repository/docs/foundation-acceptance",
@@ -889,7 +929,7 @@
       "title": "Human Actions for Implementation",
       "group": "Project guides",
       "source": "docs/human-actions.md",
-      "summary": "This checklist records implementation prerequisites of the Orion foundation repository that require a project-owner decision, human-controlled account action, unavailable…",
+      "summary": "Product visual direction is a decision for each product owner during onboarding. The derived checklist records that decision. Test fixtures use synthetic approvals and do not…",
       "headings": [],
       "file": "pages/repository/docs/human-actions.json"
     },
@@ -899,7 +939,7 @@
       "title": "Orion Implementation Plan",
       "group": "Project guides",
       "source": "docs/implementation-plan.md",
-      "summary": "This is Orion's living execution plan. It tracks implementation progress of the Orion foundation repository; it does not replace current architectural policy or accepted ADRs.…",
+      "summary": "Product verification. The initializer produced a neutral layout and pending design record. The fixture rejected an early UI change and a draft component. After synthetic…",
       "headings": [],
       "file": "pages/repository/docs/implementation-plan.json"
     },
@@ -1176,23 +1216,109 @@
   ],
   "search": {
     "shards": [
-      { "file": "search/0000.json", "count": 16, "kinds": ["api"] },
+      { "file": "search/api-0000.json", "count": 16, "kinds": ["api"] },
+      { "file": "search/api-0001.json", "count": 2, "kinds": ["api"] },
       {
-        "file": "search/0001.json",
-        "count": 87,
-        "kinds": ["api", "component", "database", "repository"]
+        "file": "search/database-0000.json",
+        "count": 1,
+        "kinds": ["database"]
       },
-      { "file": "search/0002.json", "count": 111, "kinds": ["repository"] },
-      { "file": "search/0003.json", "count": 128, "kinds": ["repository"] },
-      { "file": "search/0004.json", "count": 151, "kinds": ["repository"] },
-      { "file": "search/0005.json", "count": 119, "kinds": ["repository"] },
-      { "file": "search/0006.json", "count": 98, "kinds": ["repository"] },
-      { "file": "search/0007.json", "count": 74, "kinds": ["repository"] },
-      { "file": "search/0008.json", "count": 72, "kinds": ["repository"] },
-      { "file": "search/0009.json", "count": 100, "kinds": ["repository"] },
-      { "file": "search/0010.json", "count": 94, "kinds": ["repository"] },
-      { "file": "search/0011.json", "count": 14, "kinds": ["repository"] }
+      {
+        "file": "search/component-0000.json",
+        "count": 4,
+        "kinds": ["component"]
+      },
+      {
+        "file": "search/repository-agent-instructions-0000.json",
+        "count": 10,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-workspace-guides-0000.json",
+        "count": 16,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-decisions-0000.json",
+        "count": 104,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-decisions-0001.json",
+        "count": 116,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-decisions-0002.json",
+        "count": 143,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-decisions-0003.json",
+        "count": 74,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-api-guides-0000.json",
+        "count": 31,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-architecture-0000.json",
+        "count": 128,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-architecture-0001.json",
+        "count": 43,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-project-guides-0000.json",
+        "count": 63,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-project-guides-0001.json",
+        "count": 63,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-project-guides-0002.json",
+        "count": 24,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-database-guides-0000.json",
+        "count": 48,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-domain-guides-0000.json",
+        "count": 19,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-generated-references-0000.json",
+        "count": 27,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-reliability-0000.json",
+        "count": 61,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-runbooks-0000.json",
+        "count": 24,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-security-0000.json",
+        "count": 85,
+        "kinds": ["repository"]
+      }
     ],
-    "count": 1064
+    "count": 1102
   }
 }

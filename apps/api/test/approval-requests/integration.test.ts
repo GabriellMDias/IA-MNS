@@ -160,6 +160,32 @@ describe("Approval Request on migrated PostgreSQL", () => {
         .status,
     ).toBe(400);
   });
+  it("rejects non-string titles and extra input without consuming a creation key", async () => {
+    const key = randomUUID();
+    for (const input of [
+      { title: 7 },
+      { title: "Budget", creatorId: outsider },
+    ]) {
+      expect(
+        await call("POST", "/approval-requests", "owner", input, key),
+      ).toMatchObject({
+        status: 400,
+        body: { error: { code: "VALIDATION_FAILED" } },
+      });
+    }
+    expect(
+      await call(
+        "POST",
+        "/approval-requests",
+        "owner",
+        { title: "Corrected" },
+        key,
+      ),
+    ).toMatchObject({
+      status: 201,
+      body: { title: "Corrected", creatorId: owner },
+    });
+  });
   it("limits feature requests before authentication without limiting health", async () => {
     let verifications = 0;
     const limited = assemble({

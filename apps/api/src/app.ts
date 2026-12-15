@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import Fastify, { LogController } from "fastify";
+import Fastify, { errorCodes, LogController } from "fastify";
+import AjvCompiler from "@fastify/ajv-compiler";
 import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import type { Logger } from "pino";
-import { publicError, type CoreErrorCode } from "./errors.js";
+import { coreErrors, publicError, type CoreErrorCode } from "./errors.js";
 import { Lifecycle, withDeadline } from "./lifecycle.js";
 import { healthOperations } from "./health-contracts.js";
 import { currentTraceId } from "./request-context.js";
@@ -14,6 +15,32 @@ class SafeLogController extends LogController {
   constructor() {
     super({ disableRequestLogging: true, requestIdLogLabel: "request_id" });
   }
+}
+
+function failureCode(error: unknown): CoreErrorCode {
+  if (error instanceof AuthenticationUnavailableError)
+    return "SERVICE_UNAVAILABLE";
+  if (error instanceof errorCodes.FST_ERR_CTP_BODY_TOO_LARGE)
+    return "REQUEST_BODY_TOO_LARGE";
+  if (error instanceof errorCodes.FST_ERR_CTP_INVALID_MEDIA_TYPE)
+    return "UNSUPPORTED_MEDIA_TYPE";
+  if (
+    error instanceof errorCodes.FST_ERR_CTP_INVALID_JSON_BODY ||
+    error instanceof errorCodes.FST_ERR_CTP_EMPTY_JSON_BODY ||
+    error instanceof errorCodes.FST_ERR_CTP_INVALID_CONTENT_LENGTH ||
+    (error instanceof Error &&
+      "validation" in error &&
+      "code" in error &&
+      error.code === "FST_ERR_VALIDATION")
+  )
+    return "VALIDATION_FAILED";
+  if (
+    error instanceof Error &&
+    "statusCode" in error &&
+    error.statusCode === 429
+  )
+    return "RATE_LIMITED";
+  return "INTERNAL_ERROR";
 }
 
 export function createApp(
@@ -32,6 +59,30 @@ export function createApp(
     requestTimeout: 30_000,
     connectionTimeout: 10_000,
   }).withTypeProvider<TypeBoxTypeProvider>();
+
+  // JSON already carries types. Only parameters, query and headers need
+  // Fastify's normal conversion from their textual wire representation.
+  app.removeContentTypeParser("text/plain");
+  const buildValidator = AjvCompiler();
+  const json = buildValidator(
+    {},
+    {
+      customOptions: {
+        coerceTypes: false,
+        removeAdditional: false,
+        useDefaults: false,
+      },
+    },
+  );
+  const text = buildValidator(
+    {},
+    {
+      customOptions: { removeAdditional: false },
+    },
+  );
+  app.setValidatorCompiler((part) =>
+    (part.httpPart === "body" ? json : text)(part),
+  );
 
   app.addHook("onRequest", async (request, reply) => {
     reply.header("x-request-id", request.id);
@@ -63,22 +114,8 @@ export function createApp(
   });
 
   app.setErrorHandler((error, request, reply) => {
-    const validation =
-      typeof error === "object" && error !== null && "validation" in error;
-    const rateLimited =
-      typeof error === "object" &&
-      error !== null &&
-      "statusCode" in error &&
-      error.statusCode === 429;
-    const authenticationUnavailable =
-      error instanceof AuthenticationUnavailableError;
-    const code: CoreErrorCode = authenticationUnavailable
-      ? "SERVICE_UNAVAILABLE"
-      : rateLimited
-        ? "RATE_LIMITED"
-        : validation
-          ? "VALIDATION_FAILED"
-          : "INTERNAL_ERROR";
+    const code = failureCode(error);
+    const authenticationUnavailable = code === "SERVICE_UNAVAILABLE";
     const errorId =
       code === "INTERNAL_ERROR" || authenticationUnavailable
         ? `err_${randomUUID()}`
@@ -95,15 +132,7 @@ export function createApp(
       );
     }
     reply
-      .code(
-        authenticationUnavailable
-          ? 503
-          : rateLimited
-            ? 429
-            : validation
-              ? 400
-              : 500,
-      )
+      .code(coreErrors[code].status)
       .send(publicError(code, request.id, currentTraceId(), errorId));
   });
 
@@ -146,6 +175,8 @@ export function createApp(
           ready = false;
         }
       }
+      // Shutdown can begin while a dependency probe is in flight.
+      ready = ready && lifecycle.ready;
       if (!ready) reply.code(503);
       return { status: ready ? "ok" : "unavailable" } as const;
     },

@@ -1,5 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import {
+  mkdtemp,
+  mkdir,
+  writeFile,
+  readFile,
+  copyFile,
+  symlink,
+  rm,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -8,6 +17,93 @@ import { ESLint } from "eslint";
 import config from "../../.dependency-cruiser.mjs";
 
 const repository = path.resolve(import.meta.dirname, "../..");
+
+test("the actual architecture command keeps workspace, Node and type-only edges", async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), "orion-cruise-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const put = async (name, source) => {
+    const file = path.join(root, name);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, source);
+  };
+  const packageJson = JSON.parse(
+    await readFile(path.join(repository, "package.json"), "utf8"),
+  );
+  const [command, ...args] = packageJson.scripts.architecture.split(" ");
+  assert.equal(command, "depcruise");
+  const packageRoot = path.join(repository, "node_modules/dependency-cruiser");
+  const { bin } = JSON.parse(
+    await readFile(path.join(packageRoot, "package.json"), "utf8"),
+  );
+  const run = (...extra) =>
+    spawnSync(
+      process.execPath,
+      [path.join(packageRoot, bin[command]), ...args, ...extra],
+      { cwd: root, encoding: "utf8" },
+    );
+  const graph = () => {
+    const result = run("--output-type", "json");
+    assert.ok(result.stdout, result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  await copyFile(
+    path.join(repository, ".dependency-cruiser.mjs"),
+    path.join(root, ".dependency-cruiser.mjs"),
+  );
+  await put("tsconfig.json", "{}");
+  await put(
+    "packages/sdk/package.json",
+    JSON.stringify({
+      name: "@example/sdk",
+      type: "module",
+      exports: { ".": "./src/index.ts" },
+    }),
+  );
+  await put("packages/sdk/src/index.ts", "export const value = 42;");
+  const scope = path.join(root, "apps/web/node_modules/@example");
+  await mkdir(scope, { recursive: true });
+  await symlink(
+    path.join(root, "packages/sdk"),
+    path.join(scope, "sdk"),
+    process.platform === "win32" ? "junction" : "dir",
+  );
+  await put("apps/api/src/server.ts", "export type Service = string;");
+  await put(
+    "apps/web/src/client.ts",
+    'import {value} from "@example/sdk"; export {value};',
+  );
+  const valid = graph();
+  assert.equal(run().status, 0, JSON.stringify(valid.summary.violations));
+  assert.ok(
+    valid.modules.some(
+      ({ source, dependencies }) =>
+        source === "apps/web/src/client.ts" &&
+        dependencies.some(
+          ({ resolved }) => resolved === "packages/sdk/src/index.ts",
+        ),
+    ),
+  );
+  await put(
+    "apps/web/src/wrong.ts",
+    'import "fs"; import type {Service} from "../../api/src/server.js"; export type { Service };',
+  );
+  await put("packages/sdk/src/wrong.ts", 'import "node:fs";');
+  await put("apps/web/src/runtime.ts", 'import "../../api/src/server.js";');
+  const rejected = graph();
+  assert.ok(run().status > 0, JSON.stringify(rejected.summary.violations));
+  for (const [from, rule] of [
+    ["apps/web/src/wrong.ts", "no-client-node-builtins"],
+    ["packages/sdk/src/wrong.ts", "no-client-node-builtins"],
+    ["apps/web/src/wrong.ts", "no-cross-application-imports"],
+    ["apps/web/src/runtime.ts", "no-cross-application-imports"],
+  ])
+    assert.ok(
+      rejected.summary.violations.some(
+        (v) => v.from === from && v.rule.name === rule,
+      ),
+      JSON.stringify(rejected.summary.violations),
+    );
+});
 
 async function inspect(files) {
   const directory = await mkdtemp(path.join(tmpdir(), "orion-boundary-test-"));
@@ -120,6 +216,8 @@ test("browser and SDK imports reject server libraries at the source boundary", a
   for (const [file, source] of [
     ["apps/web/src/config.ts", 'import "pg";'],
     ["apps/web/src/config.ts", 'import "node:fs";'],
+    ["apps/web/src/config.ts", 'import "fs";'],
+    ["packages/sdk/src/index.ts", 'import "path";'],
     ["packages/sdk/src/index.ts", 'import "@prisma/client";'],
   ]) {
     const reports = await eslint.lintText(source, {

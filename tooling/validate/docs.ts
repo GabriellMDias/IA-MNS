@@ -63,8 +63,9 @@ function headingText(
 type Document = {
   anchors: Set<string>;
   links: string[];
-  source: string;
-  titleCount: number;
+  metadata: string;
+  title: string;
+  sections: Set<string>;
 };
 const documents = new Map<string, Document>();
 
@@ -75,6 +76,9 @@ for (const file of (await markdownFiles(root)).sort()) {
   const slugger = new GithubSlugger();
   const anchors = new Set<string>();
   const links: string[] = [];
+  const sections = new Set<string>();
+  const metadata: string[] = [];
+  let title = "";
   let titleCount = 0;
 
   for (let index = 0; index < tokens.length; index += 1) {
@@ -82,10 +86,16 @@ for (const file of (await markdownFiles(root)).sort()) {
     if (token.type === "heading_open") {
       if (token.tag === "h1") titleCount += 1;
       const inline = tokens[index + 1];
-      if (inline?.type === "inline")
-        anchors.add(slugger.slug(headingText(inline.children ?? [])));
+      if (inline?.type === "inline") {
+        const text = headingText(inline.children ?? []);
+        anchors.add(slugger.slug(text));
+        if (token.level === 0 && token.tag === "h1") title = text;
+        if (token.level === 0 && token.tag === "h2") sections.add(text);
+      }
     }
     if (token.type !== "inline") continue;
+    if (tokens[index - 1]?.type === "paragraph_open" && token.level === 1)
+      metadata.push(token.content);
     for (const child of token.children ?? []) {
       if (child.type === "link_open") {
         const href = child.attrGet("href");
@@ -99,7 +109,13 @@ for (const file of (await markdownFiles(root)).sort()) {
 
   if (titleCount !== 1)
     errors.push(`${name}: expected one level-one heading, found ${titleCount}`);
-  documents.set(name, { anchors, links, source, titleCount });
+  documents.set(name, {
+    anchors,
+    links,
+    metadata: metadata.join("\n"),
+    title,
+    sections,
+  });
 }
 
 const graph = new Map<string, Set<string>>();
@@ -155,39 +171,61 @@ for (const [name, document] of documents) {
   }
 }
 
-const adrDirectory = "docs/adr/";
-const adrIndex = documents.get(`${adrDirectory}README.md`);
-const adrIds = new Set<string>();
 let adrCount = 0;
-for (const [name, document] of documents) {
-  if (!name.startsWith(adrDirectory)) continue;
-  const match = adrName.exec(path.basename(name));
-  if (!match) continue;
-  adrCount += 1;
-  const id = match[1];
-  if (adrIds.has(id)) errors.push(`${name}: duplicate ADR identifier ${id}`);
-  adrIds.add(id);
-  if (!new RegExp(`^# ADR-${id}: .+`, "m").test(document.source))
-    errors.push(`${name}: title does not match ADR identifier`);
-  if (
-    !/^\*\*Status:\*\* (proposed|accepted|rejected|superseded|deprecated)\s*$/m.test(
-      document.source,
-    )
-  ) {
-    errors.push(`${name}: missing or invalid ADR status`);
-  }
-  if (!/^\*\*Date:\*\* \d{4}-\d{2}-\d{2}\s*$/m.test(document.source))
-    errors.push(`${name}: missing ISO ADR date`);
-  for (const section of ["Context", "Decision", "Rationale", "Consequences"]) {
-    if (!document.source.includes(`## ${section}`))
-      errors.push(`${name}: missing ${section} section`);
-  }
-  if (
-    !adrIndex?.links.some(
-      (link) => link.split("#", 1)[0] === path.basename(name),
-    )
-  ) {
-    errors.push(`${name}: absent from docs/adr/README.md`);
+for (const [adrDirectory, prefix, guides] of [
+  [
+    "docs/adr/",
+    "ADR",
+    ["README.md", "AGENTS.md", "authoring.md", "template.md"],
+  ],
+  ["docs/project/adr/", "PADR", ["README.md", "AGENTS.md"]],
+] as const) {
+  const indexName = `${adrDirectory}README.md`;
+  const adrIndex = documents.get(indexName);
+  const adrIds = new Set<string>();
+  for (const [name, document] of documents) {
+    if (!name.startsWith(adrDirectory)) continue;
+    const filename = name.slice(adrDirectory.length);
+    if (guides.some((guide) => filename === guide)) continue;
+    const match = adrName.exec(filename);
+    if (!match) {
+      errors.push(
+        `${name}: invalid ${prefix} filename, expected NNNN-short-title.md`,
+      );
+      continue;
+    }
+    adrCount += 1;
+    const id = match[1];
+    if (adrIds.has(id))
+      errors.push(`${name}: duplicate ${prefix} identifier ${id}`);
+    adrIds.add(id);
+    if (!new RegExp(`^${prefix}-${id}: .+`).test(document.title))
+      errors.push(`${name}: title does not match ${prefix} identifier`);
+    if (
+      !/^\*\*Status:\*\* (proposed|accepted|rejected|superseded|deprecated)\s*$/m.test(
+        document.metadata,
+      )
+    ) {
+      errors.push(`${name}: missing or invalid ADR status`);
+    }
+    if (!/^\*\*Date:\*\* \d{4}-\d{2}-\d{2}\s*$/m.test(document.metadata))
+      errors.push(`${name}: missing ISO ADR date`);
+    for (const section of [
+      "Context",
+      "Decision",
+      "Rationale",
+      "Consequences",
+    ]) {
+      if (!document.sections.has(section))
+        errors.push(`${name}: missing ${section} section`);
+    }
+    if (
+      !adrIndex?.links.some(
+        (link) => link.split("#", 1)[0] === path.basename(name),
+      )
+    ) {
+      errors.push(`${name}: absent from ${indexName}`);
+    }
   }
 }
 

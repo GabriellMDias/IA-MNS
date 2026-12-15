@@ -7,6 +7,8 @@
       "owner": "Web UI",
       "summary": "A native action button with explicit variants and safe pending behavior.",
       "usage": "Use for actions. Use a link for navigation. Keep a visible accessible name; choose type=submit explicitly inside forms. Native button props and refs are forwarded.",
+      "avoid": "Avoid a second primary action in the same group. Give separate actions distinct labels, such as Save changes and Discard changes.",
+      "responsive": "Let actions wrap or stack on a narrow screen. Keep keyboard order aligned with the visual order and preserve each label while pending.",
       "accessibility": "Uses a native button and visible focus. Pending disables activation and sets aria-busy; preserve meaningful button text while work is pending.",
       "props": [
         {
@@ -53,8 +55,8 @@
         {
           "id": "button-states",
           "label": "Action states and product styling",
-          "description": "Local actions, disabled and pending states, and a scoped token override.",
-          "code": "<Button variant=\"primary\" onClick={save}>Save</Button>\n<Button pending>Saving…</Button>",
+          "description": "Change the main action's variant and availability. Compare it with fixed states and a scoped token override.",
+          "source": "apps/web/src/documentation/recipes/button-states.tsx",
           "live": true
         }
       ]
@@ -66,11 +68,13 @@
       "owner": "Web UI",
       "summary": "A labeled native input with linked hints and validation messages.",
       "usage": "Use for a single native input with a persistent label. The caller owns value, validation and submission. Keep domain-specific validation and credentials in the feature; use other native controls for multiline text or selection.",
+      "avoid": "Use a textarea for notes and a select or radio group for fixed choices. Keep instructions visible after the user starts typing.",
+      "responsive": "Let the field fill its container. Stack related fields before labels or errors become cramped and allow long messages to wrap.",
       "accessibility": "Associates label and input through a stable id; links hint and error descriptions and sets aria-invalid for errors. Native required, disabled, ref and keyboard behavior are preserved. The feature owns dynamic error summaries or announcements.",
       "props": [
         {
           "name": "type",
-          "type": "Text-entry native input types",
+          "type": "'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number' | 'date' | 'time' | 'datetime-local' | 'month' | 'week'",
           "meaning": "Supports text, email, password, search, tel, url, number and native date/time inputs. Use separate native controls for checkbox, radio, file, range or other selection behavior.",
           "required": false,
           "default": "text"
@@ -118,8 +122,8 @@
         {
           "id": "text-field-states",
           "label": "Labeled input and validation",
-          "description": "Synthetic form input with a hint, validation message and disabled state.",
-          "code": "<TextField label=\"Name\" hint=\"Shown to your colleagues.\" required />\n<TextField label=\"Email\" type=\"email\" error=\"Enter an email address.\" />",
+          "description": "Type a sample name and try the required, disabled and validation states.",
+          "source": "apps/web/src/documentation/recipes/text-field-states.tsx",
           "live": true
         }
       ]
@@ -130,31 +134,40 @@
       "scope": "composed",
       "owner": "Web UI",
       "summary": "Displays a public API failure message and an optional reload action.",
+      "avoid": "Place correctable input errors beside their fields. Never offer an automatic retry when the result of a write is unknown.",
+      "responsive": "Allow the message to wrap and keep recovery controls below it. Check long messages and enlarged text without clipping.",
       "props": [
         {
           "name": "error",
           "type": "unknown",
-          "meaning": "Mapped through the shared public failure-message boundary."
+          "meaning": "Mapped through the shared public failure-message boundary.",
+          "required": true
         },
         {
           "name": "operation",
           "type": "read | create | write",
-          "meaning": "Selects the failure wording; failed or lost writes are reported as unknown outcomes. Defaults to read."
+          "meaning": "Selects the failure wording. Failed or lost writes are reported as unknown outcomes.",
+          "required": false,
+          "default": "read"
         },
         {
           "name": "messages",
-          "type": "Record<string, string> (optional)",
-          "meaning": "Module-specific wording for its own stable error codes."
+          "type": "Readonly<Record<string, string>>",
+          "meaning": "Module-specific wording for its own stable error codes.",
+          "required": false
         },
         {
           "name": "onReload",
           "type": "() => void",
-          "meaning": "Optional recovery action when current data can be refreshed."
+          "meaning": "Recovery action when current data can be refreshed.",
+          "required": false
         },
         {
           "name": "reloadLabel",
-          "type": "string (optional)",
-          "meaning": "Accessible name of the reload action; defaults to Reload."
+          "type": "string",
+          "meaning": "Accessible name of the reload action.",
+          "required": false,
+          "default": "Reload"
         }
       ],
       "states": ["Failure message", "Failure message with reload action"],
@@ -164,7 +177,9 @@
         {
           "id": "unavailable-reload",
           "label": "Unavailable service with reload",
-          "description": "A synthetic SERVICE_UNAVAILABLE response; no live request is involved."
+          "description": "Compare a failed read and an uncertain write using the same synthetic SERVICE_UNAVAILABLE response.",
+          "source": "apps/web/src/documentation/recipes/unavailable-reload.tsx",
+          "live": true
         }
       ]
     }

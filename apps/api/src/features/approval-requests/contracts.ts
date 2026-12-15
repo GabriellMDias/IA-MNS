@@ -1,5 +1,9 @@
 import { Type } from "typebox";
-import { errorEnvelopeSchema } from "../../errors.js";
+import {
+  errorEnvelopeSchema,
+  jsonBodyErrors,
+  jsonBodyResponses,
+} from "../../errors.js";
 
 const uuid = Type.String({
   pattern:
@@ -67,6 +71,7 @@ const commonErrors = {
 const readErrors = { ...commonErrors, 404: errorEnvelopeSchema };
 const mutationErrors = {
   ...readErrors,
+  ...jsonBodyResponses,
   403: errorEnvelopeSchema,
   409: errorEnvelopeSchema,
 };
@@ -88,10 +93,11 @@ export const approvalOperations = [
         201: requestSchema,
         409: errorEnvelopeSchema,
         ...commonErrors,
+        ...jsonBodyResponses,
       },
     },
     expectedErrors: [
-      "VALIDATION_FAILED",
+      ...jsonBodyErrors,
       "AUTHENTICATION_REQUIRED",
       "IDEMPOTENCY_KEY_REUSED",
       "RATE_LIMITED",
@@ -156,7 +162,7 @@ export const approvalOperations = [
       response: { 200: requestSchema, ...mutationErrors },
     },
     expectedErrors: [
-      "VALIDATION_FAILED",
+      ...jsonBodyErrors,
       "AUTHENTICATION_REQUIRED",
       "RESOURCE_NOT_FOUND",
       "APPROVAL_REQUEST_INVALID_STATE",
@@ -176,7 +182,7 @@ export const approvalOperations = [
       response: { 200: requestSchema, ...mutationErrors },
     },
     expectedErrors: [
-      "VALIDATION_FAILED",
+      ...jsonBodyErrors,
       "AUTHENTICATION_REQUIRED",
       "RESOURCE_NOT_FOUND",
       "APPROVAL_REQUEST_INVALID_STATE",
@@ -196,7 +202,7 @@ export const approvalOperations = [
       response: { 200: requestSchema, ...mutationErrors },
     },
     expectedErrors: [
-      "VALIDATION_FAILED",
+      ...jsonBodyErrors,
       "AUTHENTICATION_REQUIRED",
       "PERMISSION_DENIED",
       "RESOURCE_NOT_FOUND",
@@ -220,7 +226,7 @@ export const approvalOperations = [
       response: { 200: requestSchema, ...mutationErrors },
     },
     expectedErrors: [
-      "VALIDATION_FAILED",
+      ...jsonBodyErrors,
       "AUTHENTICATION_REQUIRED",
       "PERMISSION_DENIED",
       "RESOURCE_NOT_FOUND",
@@ -241,7 +247,7 @@ export const approvalOperations = [
       response: { 200: requestSchema, ...mutationErrors },
     },
     expectedErrors: [
-      "VALIDATION_FAILED",
+      ...jsonBodyErrors,
       "AUTHENTICATION_REQUIRED",
       "RESOURCE_NOT_FOUND",
       "APPROVAL_REQUEST_INVALID_STATE",

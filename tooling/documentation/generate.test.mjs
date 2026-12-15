@@ -84,6 +84,36 @@ test("legacy component metadata preserves IDs and live examples with additive de
   assert.ok(result.categories.includes("Overlays"));
 });
 
+test("live recipes display the registered TSX and reject arbitrary, mismatched and duplicate sources", () => {
+  const fixture = componentFixture();
+  const registry = "apps/web/src/documentation/examples.tsx";
+  const file = "apps/web/src/documentation/recipes/sample.tsx";
+  const text = "export function Demo(){return <p>Visible</p>}";
+  fixture.set(file, text);
+  fixture.set(
+    registry,
+    'import { Demo } from "./recipes/sample.js"; export function Example({id}) { switch(id) { case "legacy-example": return <Demo />; } }',
+  );
+  changeComponent(fixture, (component) => {
+    component.examples[0].source = file;
+  });
+  assert.equal(readComponents(fixture).components[0].examples[0].code, text);
+  fixture.set(file.replace("sample", "another"), text);
+  for (const invalid of [
+    { source: "apps/web/src/components.tsx" },
+    { source: file.replace("sample", "another") },
+    { source: file.replace("sample", "missing") },
+    { source: file, code: "<p>Other</p>" },
+    { source: file, live: false },
+  ]) {
+    const copy = new Map(fixture);
+    changeComponent(copy, (component) =>
+      Object.assign(component.examples[0], invalid),
+    );
+    assert.throws(() => readComponents(copy), /recipe source/);
+  }
+});
+
 test("component metadata cannot override the safe renderer discriminator", async () => {
   const changed = new Map(sources);
   const metadata = JSON.parse(changed.get("apps/web/src/components.docs.json"));
@@ -422,10 +452,18 @@ test("feature component discovery follows selected re-exports and refuses ignore
     path.join(directory, prefix, "components.docs.json"),
     JSON.stringify(metadata),
   );
-  const discovered = await readSources(directory);
+  const usageSources = new Map();
+  const discovered = await readSources(directory, { usageSources });
   assert.ok(discovered.has(`${prefix}components.docs.json`));
   assert.ok(discovered.has(`${prefix}card.tsx`));
   assert.ok(!discovered.has(`${prefix}private.tsx`));
+  assert.ok(usageSources.has(`${prefix}private.tsx`));
+  const outputs = await buildDocumentation(discovered, usageSources);
+  assert.ok(
+    ![...outputs.values()].some((text) =>
+      text.includes("function PrivateCard"),
+    ),
+  );
   assert.equal(
     readComponents(discovered).components.find((item) => item.name === "Card")
       .scope,
@@ -627,6 +665,79 @@ test("generation is deterministic and preserves full contracts with bounded per-
       assert.equal(page.components.securitySchemes.bearerAuth.type, "http");
   }
   assert.ok(manifest.search.shards.every((shard) => shard.kinds.length));
+});
+
+test("the catalog includes every table, preserves escaped pipes and rejects missing or ambiguous pages", async () => {
+  const changed = new Map(
+    [...sources].filter(
+      ([name]) => !name.startsWith("apps/api/prisma/metadata/"),
+    ),
+  );
+  const metadata = "apps/api/prisma/metadata/fixture.json";
+  const reference = "docs/generated/database/schema.md";
+  const section = (name) =>
+    [
+      "## " + name,
+      "A table.",
+      "Owner: Example. Classification: INTERNAL.",
+      "Lifecycle: Current",
+      "| Column | Meaning |",
+      "| --- | --- |",
+      "| code | A \\| B |",
+      "### Constraints and indexes",
+      "| Object | Physical definition | Purpose |",
+      "| --- | --- | --- |",
+      "| code_pk | PRIMARY KEY (code) | Unique |",
+    ].join("\n");
+  const schema = (names) =>
+    "# Database Reference\n\n" + names.map(section).join("\n\n") + "\n";
+  const tables = { invoices: {}, CustomerProfile: {} };
+  changed.set(metadata, JSON.stringify({ tables }));
+  changed.set(reference, schema(Object.keys(tables)));
+  const output = await buildDocumentation(changed);
+  for (const name of Object.keys(tables)) {
+    const page = JSON.parse(
+      output.get(`apps/web/src/generated/pages/database/${name}.json`),
+    );
+    assert.equal(page.columns[0].Meaning, "A | B");
+  }
+  for (const names of [
+    ["invoices"],
+    ["invoices", "CustomerProfile", "extra"],
+    ["invoices", "invoices"],
+  ]) {
+    changed.set(reference, schema(names));
+    await assert.rejects(buildDocumentation(changed), /inventory/);
+  }
+  changed.set(metadata, JSON.stringify({ tables: { item: {}, Item: {} } }));
+  changed.set(reference, schema(["item", "Item"]));
+  await assert.rejects(buildDocumentation(changed), /colliding/);
+});
+
+test("a document cannot shadow its own navigation collection", async () => {
+  const changed = new Map(sources);
+  changed.set("docs/ledger.md", "# Ledger\n");
+  changed.set("docs/ledger/guide.md", "# Getting started\n");
+  await assert.rejects(
+    buildDocumentation(changed),
+    /page shadows a collection: repository\/docs\/ledger/,
+  );
+});
+
+test("a new guide only repaginates the affected search collection", async () => {
+  const before = await buildDocumentation(sources);
+  const changed = new Map(sources);
+  changed.set(
+    "docs/architecture/adding-a-module-probe.md",
+    "# Probe\n\n" + "An extra guide. ".repeat(150),
+  );
+  const after = await buildDocumentation(changed);
+  const altered = [...new Set([...before.keys(), ...after.keys()])].filter(
+    (name) => name.includes("/search/") && before.get(name) !== after.get(name),
+  );
+  assert.ok(altered.length);
+  for (const name of altered)
+    assert.match(name, /\/search\/repository-architecture-\d+\.json$/);
 });
 
 test("missing or duplicate operation IDs and unowned components fail generation", async () => {

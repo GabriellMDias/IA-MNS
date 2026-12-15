@@ -93,7 +93,7 @@ The local buttons appear only when the development server is paired with this sy
 
 Real migrated-PostgreSQL tests cover the authorization matrix with synthetic principals, HTTP failure mappings, create replay/conflict and concurrent creation, authorized cursor ordering, conditional races, stale/invalid transitions, repeat submission, failed-statement rollback, and a caller deadline after committed creation. The emitted-process smoke interrupts the API after a committed decision and verifies recovery/replay after restart.
 
-The generated SDK and web workflow add browser coverage of the owner/reviewer journey, stale mutation, and recovery guidance. See [validation](../validation.md) for commands and prerequisites. These tests prove the exercised boundaries, not a selected provider, deployment rollout, external side effect, or universal exactly-once guarantee.
+The [browser journeys](../../apps/web/test/e2e/approval-requests/workflow.spec.ts) exercise the generated SDK with real owner and reviewer flows. They cover stale mutations, credential changes during writes and both dropped and empty creation responses after PostgreSQL commits. They verify that replay returns the same request, a new intent uses a different key, and a failed list refresh cannot unlock a new creation. See [validation](../validation.md) for commands and prerequisites. These checks cover the exercised boundaries. A selected provider, deployment rollout and external delivery remain separate concerns.
 
 ## Failure recovery and retry ownership
 
@@ -106,6 +106,12 @@ The API, adapter, SDK, and web mutations do not automatically retry state change
 | Edit/transition timeout, disconnect, or unexpected failure | Fetch current state/version and reconcile before a new action. Blind reuse of a committed version conflicts; the conflict alone does not identify which caller won. |
 | Known validation, authorization, state/version, or rate-limit failure | Interpret the stable code and operation-specific guidance. Readiness failure does not prove a previous write failed. |
 
-The web UI provides unknown-outcome guidance and detail reload. Unexpected dependency exceptions produce one safe internal-error diagnostic, without raw exception content. No operation has an external effect to compensate or call transactionally reversible.
+The [draft form](../../apps/web/src/approval-requests/pages.tsx) locks its fields during submission. The [API adapter](../../apps/web/src/approval-requests/api.ts) confirms creation only on a `201` with a valid request UUID. Only a documented rejection with a matching HTTP status and error envelope resolves the first attempt as rejected. Empty or malformed successes, timeouts, unrecognized errors and server failures leave the outcome unknown.
+
+The [session-scoped draft](../../apps/web/src/approval-requests/draft.tsx) retains an unresolved attempt's key and exact submitted title and description in memory, including while the user inspects request details. **Retry same draft** explicitly replays that attempt. A rejection of a replay leaves the original outcome unresolved.
+
+To start a different request after a lost response, return to the first page of **My requests** and select **Check my requests** or **Refresh**. After a successful read, inspect the list before choosing **Start another draft**. This discards the retry data and clears the form. The next submission gets a fresh key and can create a second request. Absence from one page cannot prove the original write failed. Disconnection, leaving the workflow or reloading the browser also clears the draft. Follow the lost-key guidance above after reconnecting.
+
+For edits and transitions the UI provides unknown-outcome guidance and detail reload. Unexpected dependency exceptions produce one safe internal-error diagnostic, without raw exception content. No operation has an external effect to compensate or call transactionally reversible.
 
 No deletion worker, audit table, outbox/inbox, compensation, or derived-copy reconciliation is required by the current feature. This does not authorize indefinite retention: actual production disposal/retention remains conditional under [H-09](../human-actions.md#h-09) and [retention policy](../security/data-retention.md). Durable data resides in PostgreSQL; browser query data is transient and cleared with token changes. Logs/traces/errors/metrics retain only allowlisted operational fields under [redaction policy](../security/telemetry-redaction.md), not request content or credentials.

@@ -45,6 +45,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@fastify/ajv-compiler':
+        specifier: 4.0.6
+        version: 4.0.6
       '@fastify/otel':
         specifier: 0.21.0
         version: 0.21.0(@opentelemetry/api@1.9.1)(supports-color@10.2.2)

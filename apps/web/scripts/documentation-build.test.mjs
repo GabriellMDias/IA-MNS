@@ -167,15 +167,19 @@ test(
                   transform(_code, id) {
                     if (id.replaceAll("\\", "/").endsWith("/src/modules.tsx"))
                       return productHelp
-                        ? `import { createRoute, Link } from '@tanstack/react-router';\n${projectComposition
-                            .replace(
-                              "export const routeTree = rootRoute.addChildren([...coreRoutes]);",
-                              "const helpRoute = createRoute({ getParentRoute: () => rootRoute, path: '/docs', component: () => <h1>Approved product help</h1> });\nexport const routeTree = rootRoute.addChildren([...coreRoutes, helpRoute]);",
-                            )
-                            .replace(
-                              "export const moduleNavigation: readonly ComponentType[] = [];",
-                              'export const moduleNavigation: readonly ComponentType[] = [() => <Link to="/docs">Product help</Link>];',
-                            )}`
+                        ? `import { createRoute, Link } from '@tanstack/react-router';
+                           import { rootRoute } from "./shell.js";
+                           const page = (path, title) => createRoute({
+                             getParentRoute: () => rootRoute,
+                             path,
+                             component: () => <h1>{title}</h1>,
+                           });
+                           export const routeTree = rootRoute.addChildren([
+                             page('/', 'Customer orders'),
+                             page('/docs', 'Approved product help'),
+                             page('/docs/api/getReadiness', 'Product availability'),
+                           ]);
+                           export const moduleNavigation = [() => <Link to="/docs">Product help</Link>];`
                         : projectComposition;
                   },
                 },
@@ -233,6 +237,10 @@ test(
           const url = `http://127.0.0.1:${address.port}`;
           const page = await context.newPage();
           if (productHelp) {
+            await page.goto(url);
+            await page
+              .getByRole("heading", { name: "Customer orders" })
+              .waitFor();
             await page.goto(`${url}/docs`);
             await page
               .getByRole("heading", { name: "Approved product help" })
@@ -257,8 +265,10 @@ test(
             // Product-owned documentation may use this URL; module/asset
             // inspection proves isolation independently of its route response.
             await page.locator("#root").filter({ hasText: /\S/ }).waitFor();
-            if (derived)
-              await page.getByText("Not Found", { exact: true }).waitFor();
+            if (productHelp)
+              await page
+                .getByRole("heading", { name: "Product availability" })
+                .waitFor();
             assert.equal(await page.locator(".docs-workspace").count(), 0);
           }
         } finally {
@@ -285,7 +295,7 @@ test(
                 {
                   name: "accidental-product-catalog-import",
                   transform(code, id) {
-                    if (id.replaceAll("\\", "/").endsWith("/src/home.tsx"))
+                    if (id.replaceAll("\\", "/").endsWith("/src/main.tsx"))
                       return `${injection}\n${code}`;
                   },
                 },

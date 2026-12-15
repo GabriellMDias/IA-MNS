@@ -30,6 +30,10 @@ Rejected records can preserve useful evaluation and constraints; a changed conte
 
 ## Identity and metadata
 
+Orion owns `docs/adr/` and the `ADR-NNNN` sequence. Derived projects own `docs/project/adr/` and a separate `PADR-NNNN` sequence, starting at `PADR-0001`. Use the same filename convention, metadata and review process in both series. For a product record, copy the [template](template.md), use a heading such as `# PADR-0001: Choose a Reporting Boundary`, fix relative links and add a direct filename link in that directory's `README.md`. A product decision referring to a foundation decision must identify its applicability in the product. Keep the upstream record intact. See the [upgrade rationale](0019-preserve-product-work-during-foundation-upgrades.md).
+
+Existing products can create their index from the [index template](../../tooling/project/templates/product-decisions.md.tmpl), replace the name placeholder and link it from the project README. Preserve previously published IDs and references. If a legacy product decision already shares an upstream identifier, qualify its origin explicitly and resolve the historical collision during upgrade review before merging. Do not silently renumber either record.
+
 Use monotonic numeric identifiers and descriptive English filenames of the form `NNNN-short-decision-title.md`. Numbers identify records, not importance, domain, priority, or version. Gaps are acceptable. Never reuse or renumber identifiers already in shared history. Resolve parallel numbering conflicts before merge; an unshared identifier may be changed.
 
 Record title, status, date, context, decision, and consequences. For accepted records, the date should generally be the acceptance date. Titles should describe the decision rather than merely name a topic. Preserve identifiers once merged and referenced.
@@ -50,7 +54,7 @@ Use current evidence at decision time when product capability, support lifecycle
 ## Creation, review, and acceptance
 
 1. Search the index and related policies for the same question, accepted direction, superseded decision, or rejected alternative. Determine whether this is an architectural decision rather than an implementation detail.
-2. Allocate the next available identifier, copy the template, and use `proposed` status.
+2. Allocate the next available identifier in the owning series, copy the template, and use `proposed` status.
 3. Document context, explicit direction, meaningful alternatives, rationale, constraints, and positive and negative consequences while the context is still known.
 4. Review in proportion to impact: is the problem real, the complexity justified, and the choice consistent with existing architecture? Identify conflicts and intentional deviations explicitly.
 5. Accept or reject through repository review. For a small team, review, merge, and accepted status are sufficient; do not add governance ceremony without a concrete need.

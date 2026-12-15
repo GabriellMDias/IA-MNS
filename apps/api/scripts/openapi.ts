@@ -100,7 +100,13 @@ export async function generateOpenApi(
       for (const [name, field] of Object.entries(
         headers.properties as Record<string, unknown>,
       ))
-        parameters.push({ name, in: "header", required: true, schema: field });
+        parameters.push({
+          name,
+          in: "header",
+          required:
+            (headers.required as string[] | undefined)?.includes(name) ?? false,
+          schema: field,
+        });
     }
     const responses = Object.fromEntries(
       Object.entries(schema.response).map(([code, value]) => [
