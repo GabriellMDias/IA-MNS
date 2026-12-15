@@ -4,6 +4,8 @@
       "name": "AccessTokenForm",
       "source": "apps/web/src/approval-requests/access-token-form.tsx",
       "category": "Forms",
+      "avoid": "Use a regular form for public data entry. Never reuse this workflow to persist credentials.",
+      "responsive": "Keep the label, field and submit action together, with space for a wrapped connection error.",
       "scope": "feature-specific",
       "owner": "Approval Request workflow",
       "summary": "Connects this reference workflow using a caller-supplied bearer token or optional local synthetic identity.",
@@ -36,7 +38,7 @@
           "id": "access-token-form-usage",
           "label": "Feature-owned connection form",
           "description": "Source example only; the catalog never connects credentials or calls an identity service.",
-          "code": "<AccessTokenForm showLocalIdentity={false} onConnect={connectInMemory} />"
+          "code": "import { AccessTokenForm } from \"./access-token-form.js\";\n\nexport function ConnectionExample() {\n  return <AccessTokenForm showLocalIdentity={false} onConnect={() => {}} />;\n}"
         }
       ]
     }

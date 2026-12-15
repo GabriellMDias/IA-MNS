@@ -1,254 +1,5 @@
 [
   {
-    "id": "api/submitApprovalRequest",
-    "title": "submitApprovalRequest",
-    "group": "Approval Requests",
-    "kind": "api",
-    "text": "\",\"message\",\"requestId\"],\"properties\":{\"code\":{\"type\":\"string\",\"pattern\":\"^[A-Z][A-Z0-9_]*$\"},\"message\":{\"type\":\"string\"},\"requestId\":{\"type\":\"string\"},\"traceId\":{\"type\":\"string\"},\"errorId\":{\"type\":\"string\"}},\"additionalProperties\":false}},\"additionalProperties\":false}}},\"schema\":{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"object\",\"required\":[\"code\",\"message\",\"requestId\"],\"properties\":{\"code\":{\"type\":\"string\",\"pattern\":\"^[A-Z][A-Z0-9_]*$\"},\"message\":{\"type\":\"string\"},\"requestId\":{\"type\":\"string\"},\"traceId\":{\"type\":\"string\"},\"errorId\":{\"type\":\"string\"}},\"additionalProperties\":false}},\"additionalProperties\":false},\"fields\":[{\"name\":\"error\",\"type\":\"object\",\"required\":true},{\"name\":\"error.code\",\"type\":\"string (pattern ^[A-Z][A-Z0-9_]*$)\",\"required\":true},{\"name\":\"error.message\",\"type\":\"string\",\"required\":true},{\"name\":\"error.requestId\",\"type\":\"string\",\"required\":true},{\"name\":\"error.traceId\",\"type\":\"string\",\"required\":false},{\"name\":\"error.errorId\",\"type\":\"string\",\"required\":false}]},{\"status\":\"503\",\"description\":\"Response\",\"content\":{\"application/json\":{\"schema\":{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"object\",\"required\":[\"code\",\"message\",\"requestId\"],\"properties\":{\"code\":{\"type\":\"string\",\"pattern\":\"^[A-Z][A-Z0-9_]*$\"},\"message\":{\"type\":\"string\"},\"requestId\":{\"type\":\"string\"},\"traceId\":{\"type\":\"string\"},\"errorId\":{\"type\":\"string\"}},\"additionalProperties\":false}},\"additionalProperties\":false}}},\"schema\":{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"object\",\"required\":[\"code\",\"message\",\"requestId\"],\"properties\":{\"code\":{\"type\":\"string\",\"pattern\":\"^[A-Z][A-Z0-9_]*$\"},\"message\":{\"type\":\"string\"},\"requestId\":{\"type\":\"string\"},\"traceId\":{\"type\":\"string\"},\"errorId\":{\"type\":\"string\"}},\"additionalProperties\":false}},\"additionalProperties\":false},\"fields\":[{\"name\":\"error\",\"type\":\"object\",\"required\":true},{\"name\":\"error.code\",\"type\":\"string (pattern ^[A-Z][A-Z0-9_]*$)\",\"required\":true},{\"name\":\"error.message\",\"type\":\"string\",\"required\":true},{\"name\":\"error.requestId\",\"type\":\"string\",\"required\":true},{\"name\":\"error.traceId\",\"type\":\"string\",\"required\":false},{\"name\":\"error.errorId\",\"type\":\"string\",\"required\":false}]}]}"
-  },
-  {
-    "id": "database/approval_requests",
-    "title": "approval_requests",
-    "group": "Approval Request",
-    "kind": "database",
-    "text": "{\"name\":\"approval_requests\",\"description\":\"Canonical current state of a human-owned Approval Request, from draft through a terminal decision or cancellation.\",\"owner\":\"Approval Request\",\"classification\":\"INTERNAL\",\"lifecycle\":\"Created in DRAFT; retained through terminal state. No automatic deletion or legal retention duration is defined; production retention remains a separate decision.\",\"columns\":[{\"Column\":\"id\",\"PostgreSQL type\":\"uuid\",\"Nullable\":\"no\",\"Default\":\"—\",\"Classification\":\"INTERNAL\",\"Meaning\":\"Backend-generated immutable UUID that is both the primary key and public resource identifier.\",\"Null meaning\":\"—\",\"Unit\":\"—\"},{\"Column\":\"creator_id\",\"PostgreSQL type\":\"uuid\",\"Nullable\":\"no\",\"Default\":\"—\",\"Classification\":\"INTERNAL\",\"Meaning\":\"Immutable provider-independent Orion principal UUID of the human who owns the request; supplied by the trusted authentication boundary.\",\"Null meaning\":\"—\",\"Unit\":\"—\"},{\"Column\":\"title\",\"PostgreSQL type\":\"character varying(200)\",\"Nullable\":\"no\",\"Default\":\"—\",\"Classification\":\"INTERNAL\",\"Meaning\":\"Owner-authored concise purpose of the approval request; editable only in DRAFT.\",\"Null meaning\":\"—\",\"Unit\":\"—\"},{\"Column\":\"description\",\"PostgreSQL type\":\"character varying(2000)\",\"Nullable\":\"yes\",\"Default\":\"—\",\"Classification\":\"INTERNAL\",\"Meaning\":\"Optional owner-authored supporting context; editable only in DRAFT.\",\"Null meaning\":\"No supporting context supplied.\",\"Unit\":\"—\"},{\"Column\":\"status\",\"PostgreSQL type\":\"\\\"ApprovalRequestStatus\\\"\",\"Nullable\":\"no\",\"Default\":\"'DRAFT'::\\\"ApprovalRequestStatus\\\"\",\"Classification\":\"INTERNAL\",\"Meaning\":\"Current lifecycle state; APPROVED, REJECTED, and CANCELLED are terminal.\",\"Null meaning\":\"—\",\"Unit\":\"—\"},{\"Column\":\"version\",\"PostgreSQL type\":\"integer\",\"Nullable\":\"no\",\"Default\":\"1\",\"Classification\":\"INTERNAL\",\"Meaning\":\"Optimistic concurrency token, initialized to one and incremented exactly once per successful edit or transition.\",\"Null meaning\":\"—\",\"Unit\":\"successful writes\"},{\"Column\":\"rejection_reason\",\"PostgreSQL type\":\"character varying(2000)\",\"Nullable\":\"yes\",\"Default\":\"—\",\"Classification\":\"INTERNAL\",\"Meaning\":\"Reviewer-authored reason for rejection, present exactly when status is REJECTED.\",\"Null meaning\":\"The request has not been rejected.\",\"Unit\":\"—\"},{\"Column\":\"idempotency_key\",\"PostgreSQL type\":\"character varying(200)\",\"Nullable\":\"no\",\"Default\":\"—\",\"Classification\":\"INTERNAL\",\"Meaning\":\"Opaque caller-supplied creation intent key, unique within creator_id and retained with the request.\",\"Null meaning\":\"—\",\"Unit\":\"—\"},{\"Column\":\"intent_fingerprint\",\"PostgreSQL type\":\"character varying(64)\",\"Nullable\":\"no\",\"Default\":\"—\",\"Classification\":\"INTERNAL\",\"Meaning\":\"SHA-256 fingerprint of the canonical title and description creation intent; detects key reuse for different content.\",\"Null meaning\":\"—\",\"Unit\":\"—\"},{\"Column\":\"created_at\",\"PostgreSQL type\":\"timestamp(3) with time zone\",\"Nullable\":\"no\",\"Default\":\"CURRENT_TIMESTAMP\",\"Classification\":\"INTERNAL\",\"Meaning\":\"PostgreSQL-clock absolute creation instant, serialized as UTC RFC 3339; does not constitute audit history.\",\"Null meaning\":\"—\",\"Unit\":\"UTC instant, millisecond precision\"},{\"Column\":\"updated_at\",\"PostgreSQL type\":\"timestamp(3) with time zone\",\"Nullable\":\"no\",\"Default\":\"CURRENT_TIMESTAMP\",\"Classification\":\"INTERNAL\",\"Meaning\":\"PostgreSQL-clock absolute instant of the latest successful write; not a concurrency token or audit history.\",\"Null meaning\":\"—\",\"Unit\":\"UTC instant, millisecond precision\"}],\"constraints\":[{\"Object\":\"approval_requests_description_nonblank\",\"Physical definition\":\"CHECK (((description IS NULL) OR ((description)::text ~ '[^[:space:]]'::text)))\",\"Purpose\":\"Optional description cannot be whitespace only.\"},{\"Object\":\"approval_requests_fingerprint_sha256\",\"Physical definition\":\"CHECK (((intent_fingerprint)::text ~ '^[a-f0-9]{64}$'::text))\",\"Purpose\":\"Fingerprint is exactly lowercase SHA-256 hex.\"},{\"Object\":\"approval_requests_idempotency_key_nonblank\",\"Physical definition\":\"CHECK (((idempotency_key)::text ~ '^[A-Za-z0-9._~-]+$'::text))\",\"Purpose\":\"Creation keys must use the documented opaque ASCII key alphabet and cannot be blank.\"},{\"Object\":\"approval_requests_pkey\",\"Physical definition\":\"PRIMARY KEY (id)\",\"Purpose\":\"Enforces the immutable unique request identity used by persistence and the public API.\"},{\"Object\":\"approval_requests_rejection_reason_state\",\"Physical definition\":\"CHECK (((status = 'REJECTED'::\\\"ApprovalRequestStatus\\\") = ((rejection_reason IS NOT NULL) AND ((rejection_reason)::text ~ '[^[:space:]]'::text))))\",\"Purpose\":\"Requires one nonblank reason exactly for a rejected request.\"},{\"Object\":\"approval_requests_title_nonblank\",\"Physical definition\":\"CHECK (((title)::text ~ '[^[:space:]]'::text))\",\"Purpose\":\"Rejects blank titles even if a caller bypasses the API.\"},{\"Object\":\"approval_requests_version_positive\",\"Physical definition\":\"CHECK ((version > 0))\",\"Purpose\":\"Rejects invalid concurrency versions.\"},{\"Object\":\"approval_requests_creator_key_unique\",\"Physical definition\":\"CREATE UNIQUE INDEX approval_requests_creator_key_unique ON public.approval_requests USING btree (creator_id, idempotency_key)\",\"Purpose\":\"Prevents two requests for one owner and creation intent key, including racing inserts.\"},{\"Object\":\"approval_requests_mine_page_idx\",\"Physical definition\":\"CREATE INDEX approval_requests_mine_page_idx ON public.approval_requests USING btree (creator_id, created_at DESC, id DESC)\",\"Purpose\":\"Supports authorized owner pagination by creation time and ID.\"},{\"Object\":\"approval_requests_review_page_idx\",\"Physical definition\":\"CREATE INDEX approval_requests_review_page_idx ON public.approval_requests USING btree (status, created_at DESC, id DESC)\",\"Purpose\":\"Supports submitted reviewable pagination before applying the non-owner predicate.\"}]}"
-  },
-  {
-    "id": "components/AccessTokenForm",
-    "title": "AccessTokenForm",
-    "group": "Forms",
-    "kind": "component",
-    "text": "{\"name\":\"AccessTokenForm\",\"source\":\"apps/web/src/approval-requests/access-token-form.tsx\",\"category\":\"Forms\",\"scope\":\"feature-specific\",\"owner\":\"Approval Request workflow\",\"summary\":\"Connects this reference workflow using a caller-supplied bearer token or optional local synthetic identity.\",\"usage\":\"Keep credential handling inside this feature. Reuse Button and TextField for shared presentation; this form is not a general login, session or refresh component.\",\"accessibility\":\"Provides a labeled required password field and a native submit action. Errors remain visible; connections and synthetic identity requests require explicit user actions.\",\"props\":[{\"name\":\"onConnect\",\"type\":\"(token: string) => void\",\"meaning\":\"Receives a token in memory after an explicit connection; never persist or log it.\",\"required\":true},{\"name\":\"showLocalIdentity\",\"type\":\"boolean\",\"meaning\":\"Shows optional synthetic development identities when available.\",\"required\":false,\"default\":\"true\"}],\"states\":[\"Manual entry\",\"Required field\",\"Optional local synthetic identity\",\"Connecting\",\"Connection error\"],\"examples\":[{\"id\":\"access-token-form-usage\",\"label\":\"Feature-owned connection form\",\"description\":\"Source example only; the catalog never connects credentials or calls an identity service.\",\"code\":\"<AccessTokenForm showLocalIdentity={false} onConnect={connectInMemory} />\",\"live\":false}],\"id\":\"AccessTokenForm\",\"exportName\":\"AccessTokenForm\",\"metadataSource\":\"apps/web/src/approval-requests/components.docs.json\"}"
-  },
-  {
-    "id": "components/Button",
-    "title": "Button",
-    "group": "Actions",
-    "kind": "component",
-    "text": "{\"name\":\"Button\",\"category\":\"Actions\",\"scope\":\"shared\",\"owner\":\"Web UI\",\"summary\":\"A native action button with explicit variants and safe pending behavior.\",\"usage\":\"Use for actions. Use a link for navigation. Keep a visible accessible name; choose type=submit explicitly inside forms. Native button props and refs are forwarded.\",\"accessibility\":\"Uses a native button and visible focus. Pending disables activation and sets aria-busy; preserve meaningful button text while work is pending.\",\"props\":[{\"name\":\"children\",\"type\":\"ReactNode\",\"meaning\":\"Visible action name or content with an equivalent accessible name.\",\"required\":true},{\"name\":\"type\",\"type\":\"button | submit | reset\",\"meaning\":\"Native form behavior; the safe default does not submit a form.\",\"required\":false,\"default\":\"button\"},{\"name\":\"variant\",\"type\":\"primary | secondary\",\"meaning\":\"Semantic action emphasis, styled through product-owned tokens.\",\"required\":false,\"default\":\"secondary\"},{\"name\":\"pending\",\"type\":\"boolean\",\"meaning\":\"Disables activation and exposes aria-busy while the caller owns pending work.\",\"required\":false,\"default\":\"false\"},{\"name\":\"…buttonProps\",\"type\":\"ComponentPropsWithRef<\\\"button\\\">\",\"meaning\":\"Native props such as disabled, onClick, className, ref and ARIA attributes are forwarded.\"}],\"states\":[\"Default and primary\",\"Hover and keyboard focus\",\"Disabled\",\"Pending\",\"Product token override\"],\"examples\":[{\"id\":\"button-states\",\"label\":\"Action states and product styling\",\"description\":\"Local actions, disabled and pending states, and a scoped token override.\",\"code\":\"<Button variant=\\\"primary\\\" onClick={save}>Save</Button>\\n<Button pending>Saving…</Button>\",\"live\":true}],\"id\":\"Button\",\"exportName\":\"Button\",\"source\":\"apps/web/src/components.tsx\",\"metadataSource\":\"apps/web/src/components.docs.json\"}"
-  },
-  {
-    "id": "components/ErrorNotice",
-    "title": "ErrorNotice",
-    "group": "Feedback",
-    "kind": "component",
-    "text": "{\"name\":\"ErrorNotice\",\"category\":\"Feedback\",\"scope\":\"composed\",\"owner\":\"Web UI\",\"summary\":\"Displays a public API failure message and an optional reload action.\",\"props\":[{\"name\":\"error\",\"type\":\"unknown\",\"meaning\":\"Mapped through the shared public failure-message boundary.\"},{\"name\":\"operation\",\"type\":\"read | create | write\",\"meaning\":\"Selects the failure wording; failed or lost writes are reported as unknown outcomes. Defaults to read.\"},{\"name\":\"messages\",\"type\":\"Record<string, string> (optional)\",\"meaning\":\"Module-specific wording for its own stable error codes.\"},{\"name\":\"onReload\",\"type\":\"() => void\",\"meaning\":\"Optional recovery action when current data can be refreshed.\"},{\"name\":\"reloadLabel\",\"type\":\"string (optional)\",\"meaning\":\"Accessible name of the reload action; defaults to Reload.\"}],\"states\":[\"Failure message\",\"Failure message with reload action\"],\"accessibility\":\"Uses role=alert so the failure is announced; the optional reload control is a native button.\",\"usage\":\"Pass the original error to preserve stable-code mapping. Offer reload only when the current data can be refreshed, and never imply that an unknown write outcome failed.\",\"examples\":[{\"id\":\"unavailable-reload\",\"label\":\"Unavailable service with reload\",\"description\":\"A synthetic SERVICE_UNAVAILABLE response; no live request is involved.\",\"live\":true}],\"id\":\"ErrorNotice\",\"exportName\":\"ErrorNotice\",\"source\":\"apps/web/src/components.tsx\",\"metadataSource\":\"apps/web/src/components.docs.json\"}"
-  },
-  {
-    "id": "components/TextField",
-    "title": "TextField",
-    "group": "Inputs",
-    "kind": "component",
-    "text": "{\"name\":\"TextField\",\"category\":\"Inputs\",\"scope\":\"composed\",\"owner\":\"Web UI\",\"summary\":\"A labeled native input with linked hints and validation messages.\",\"usage\":\"Use for a single native input with a persistent label. The caller owns value, validation and submission. Keep domain-specific validation and credentials in the feature; use other native controls for multiline text or selection.\",\"accessibility\":\"Associates label and input through a stable id; links hint and error descriptions and sets aria-invalid for errors. Native required, disabled, ref and keyboard behavior are preserved. The feature owns dynamic error summaries or announcements.\",\"props\":[{\"name\":\"type\",\"type\":\"Text-entry native input types\",\"meaning\":\"Supports text, email, password, search, tel, url, number and native date/time inputs. Use separate native controls for checkbox, radio, file, range or other selection behavior.\",\"required\":false,\"default\":\"text\"},{\"name\":\"label\",\"type\":\"string\",\"meaning\":\"Persistent accessible label; a placeholder cannot replace it.\",\"required\":true},{\"name\":\"id\",\"type\":\"string\",\"meaning\":\"Optional DOM id; a stable useId value is generated when absent.\",\"required\":false,\"default\":\"Generated with useId\"},{\"name\":\"hint\",\"type\":\"string\",\"meaning\":\"Optional help linked to the input through aria-describedby.\",\"required\":false},{\"name\":\"error\",\"type\":\"string\",\"meaning\":\"Caller-owned validation message linked to the input; also marks it invalid.\",\"required\":false},{\"name\":\"…inputProps\",\"type\":\"ComponentPropsWithRef<\\\"input\\\">\",\"meaning\":\"Native value/defaultValue, onChange, type, required, disabled, className, ref and ARIA props are forwarded. Existing aria-describedby references are retained.\"}],\"states\":[\"Empty and populated\",\"Hint\",\"Validation error\",\"Required\",\"Disabled\",\"Keyboard focus\"],\"examples\":[{\"id\":\"text-field-states\",\"label\":\"Labeled input and validation\",\"description\":\"Synthetic form input with a hint, validation message and disabled state.\",\"code\":\"<TextField label=\\\"Name\\\" hint=\\\"Shown to your colleagues.\\\" required />\\n<TextField label=\\\"Email\\\" type=\\\"email\\\" error=\\\"Enter an email address.\\\" />\",\"live\":true}],\"id\":\"TextField\",\"exportName\":\"TextField\",\"source\":\"apps/web/src/components.tsx\",\"metadataSource\":\"apps/web/src/components.docs.json\"}"
-  },
-  {
-    "id": "repository/AGENTS",
-    "title": "Repository Instructions",
-    "group": "Agent instructions",
-    "kind": "repository",
-    "heading": "Repository Instructions",
-    "anchor": "repository-instructions",
-    "text": "Repository Instructions\nThese instructions apply to every human contributor and AI coding agent, whatever tool is used. `AGENTS.md` files are the only repository instruction source; tool-specific files may only help a tool discover them ([agent instructions](docs/architecture/agent-instructions.md)).\n"
-  },
-  {
-    "id": "repository/AGENTS",
-    "title": "Repository Instructions",
-    "group": "Agent instructions",
-    "kind": "repository",
-    "heading": "Global invariants",
-    "anchor": "global-invariants",
-    "text": "Global invariants\nThe repository is the primary source of truth. Keep implementation, schemas, contracts, tests, documentation, and generated artifacts consistent. Do not invent undocumented behavior or treat planned directories and capabilities as implemented.\nUse English for source, identifiers, comments, documentation, commit-facing artifacts, database/API descriptions, logs, error codes, tests, scripts, and tooling, except where product localization or external data explicitly requires another language.\nInspect relevant files and existing patterns before editing. Make the smallest coherent change, preserve unrelated work, and explain assumptions that cannot be verified. Prefer the least irreversible solution when uncertain.\nBefore implementing equivalent UI, inspect existing shared and feature components, metadata and tests under [component reuse practices](docs/architecture/web-components.md#inspect-before-implementing). Reuse matching responsibilities without premature abstraction or speculative component proliferation.\nRespect architectural boundaries and accepted ADRs. Search for an existing equivalent before introducing abstractions, dependencies, or cross-layer relationships. Shared code must represent shared meaning. Report architectural conflicts rather than silently bypassing them; significant new decisions require an ADR.\nKeep one canonical source where practical. Change sources and regenerate derived artifacts instead of hand-editing generated references. Reviewed SQL migrations follow their separate authorship and release rules.\nPreserve [documentation audiences and build isolation](docs/architecture/living-documentation.md#documentation-audiences-and-publication). Internal engineering knowledge remains available in the repository and local portal; product/public documentation requires its own approved sources and application-owned presentation.\nUpdate tests and affected documentation when behavior changes. Never weaken validation, typing, tests, security, or observability merely to make a change pass. Verify at the appropriate boundary and report remaining errors or unavailable checks honestly.\nTreat external input as untrusted. Preserve secure defaults and server-side enforcement. Never commit or log secrets, expose internal stack traces to end users, or disable controls for convenience. Expected failures must be explicit and unexpected failures observable.\nFor implementation work, follow and maintain this repository's implementation plan and human-action checklist, linked from the README's [Current state](README.md#current-state). Update affected task/phase statuses, evidence, and dependencies as work progresses and before handoff; record and surface human blockers instead of silently skipping them. Neither document authorizes work beyond the current task.\n"
-  },
-  {
-    "id": "repository/AGENTS",
-    "title": "Repository Instructions",
-    "group": "Agent instructions",
-    "kind": "repository",
-    "heading": "Commands and current state",
-    "anchor": "commands-and-current-state",
-    "text": "Commands and current state\nThe pnpm workspace, local validation tooling, CI configuration, the API runtime with composable modules and PostgreSQL support, generated OpenAPI/SDK, the `apps/web` application shell, the Living Documentation Portal, and project-derivation commands exist. The README's Current state section says which modules this repository composes. A concrete authentication provider has not been selected. Use Node.js 24.13.0 and pnpm 11.25.0; run `pnpm install --frozen-lockfile` to install dependencies and `pnpm validate` before considering substantial work complete. Use [setup](docs/setup.md) for local environment loading and startup. Run individual checks through the scripts in `package.json`. See [validation availability and responsibilities](docs/validation.md) and [CI status](docs/architecture/continuous-integration.md); do not claim a remote check or future capability has run without evidence.\n"
-  },
-  {
-    "id": "repository/AGENTS",
-    "title": "Repository Instructions",
-    "group": "Agent instructions",
-    "kind": "repository",
-    "heading": "Conditional reading routes",
-    "anchor": "conditional-reading-routes",
-    "text": "Conditional reading routes\nRead the policies and ADRs relevant to the change; use their task links to reach the applicable sections. Do not load the entire documentation tree by default. Before editing a directory, read every applicable nested `AGENTS.md` even if your tool did not load it automatically; closer instructions add local requirements without removing global invariants.\nChange\nStart here\nFind current policy or selected technology\n[Task index](docs/README.md), [technology map](docs/architecture/technology-decisions.md), [ADR index](docs/adr/README.md)\nContributor workflow, dependencies, documentation, or generated artifacts\n[Contributing](docs/contributing.md)\nInternal portal, product help, public documentation, or documentation distribution\n[Living documentation](docs/architecture/living-documentation.md)\nReact components, reuse, component catalog, styling, or themes\n[Component architecture and design practices](docs/architecture/web-components.md)\nPlacement, applications, shared packages, or imports\n[Repository structure](docs/architecture/repository-structure.md), [application boundaries](docs/architecture/application-boundaries.md), [dependency rules](docs/architecture/dependency-rules.md)\nDatabase schema or migration\n[Database principles](docs/database/principles.md), [migrations](docs/database/migrations.md), [schema documentation](docs/database/schema-documentation.md)\nConcurrent writes, retries, or delivery\n[Transactions](docs/database/transactions-and-concurrency.md), [delivery and side effects](docs/architecture/delivery-and-side-effects.md)\nAPI or shared contract\n[API principles](docs/api/principles.md), [error contract](docs/api/error-contract.md), [API versioning](docs/api/versioning.md)\nConfiguration, compatibility, tests, or CI\n[Configuration](docs/architecture/configuration.md), [compatibility](docs/architecture/versioning-and-compatibility.md), [testing](docs/architecture/testing-strategy.md), [CI](docs/architecture/continuous-integration.md)\nTelemetry or failure handling\n[Observability](docs/reliability/observability.md), [error handling](docs/architecture/error-handling.md), [redaction](docs/security/telemetry-redaction.md)\nSensitive data, identity, permissions, production, or incidents\n[Security routes](docs/README.md#security-and-operations)\nADRs or operational procedures\n[ADR authoring](docs/adr/authoring.md), [runbook authoring](docs/runbooks/authoring.md)\nAgent tooling or instruction files\n[Agent instructions](docs/architecture/agent-instructions.md)\nStarting a project from Orion, project identity, Orion provenance, or Orion upgrades\n[Project derivation](docs/project-derivation.md)\nBefore editing migration history, verify release status; uncertain history is immutable until verified. A runbook does not grant production authority. Finish by reviewing the diff for unintended changes and applying the [completion criteria](docs/contributing.md#change-workflow).\n"
-  },
-  {
-    "id": "repository/apps/api/AGENTS",
-    "title": "API-local Instructions",
-    "group": "Agent instructions",
-    "kind": "repository",
-    "heading": "API-local Instructions",
-    "anchor": "api-local-instructions",
-    "text": "API-local Instructions\nRead [the runtime guide](README.md) for source locations, local commands, and the module contract. Read the nested `AGENTS.md` of a module before changing it. Global repository instructions still apply.\nPreserve `src/main.ts` ordering: parse configuration, initialize Pino/OpenTelemetry, then dynamically load Fastify and compose `src/app.ts` before listening. Instrumented infrastructure depends on this order.\nKeep `src/config.ts` as the runtime environment parser. Change schemas and reference metadata together; client-eligible values must pass explicitly through `clientConfigFrom`.\nShared runtime files never import a module. A module implements the `ApiModule` contract in `src/module.ts` and is composed only in `src/modules.ts`; it owns its contracts, errors, routes, persistence adapter, Prisma model file under `prisma/schema/`, metadata under `prisma/metadata/`, runtime grants under `prisma/runtime-grants/`, migrations, tests, and optional process smoke under `scripts/smoke/`.\nKeep TypeBox wire schemas/routes at the Fastify boundary. Domain rules and application operations remain independent of Fastify and Prisma; the adapter owns PostgreSQL and conditional writes.\nKeep Prisma schema, reviewed SQL, and semantic metadata coherent under [migration](../../docs/database/migrations.md) and [schema-documentation](../../docs/database/schema-documentation.md) policies. The Prisma CLI alone receives `ORION_MIGRATION_DATABASE_URL`; runtime uses `ORION_DATABASE_URL`.\nGenerate the ignored Prisma client with root `pnpm db:generate`. For tracked references, follow the [artifact workflow](../../docs/architecture/backend-execution-and-generated-artifacts.md); root `pnpm references:check` includes fresh migrated PostgreSQL and SDK drift checks.\nUse allowlisted diagnostics under [redaction policy](../../docs/security/telemetry-redaction.md). Do not attach request bodies, raw URLs, headers, configuration objects, or arbitrary exception messages to logs/spans. Expected failures are explicit; unexpected failures have one authoritative diagnostic event.\nRun focused API `test`, `typecheck`, and `build` scripts as applicable, then root `pnpm validate` before substantial-work handoff. Report unavailable checks honestly.\n"
-  },
-  {
-    "id": "repository/apps/api/README",
-    "title": "API Runtime",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "API Runtime",
-    "anchor": "api-runtime",
-    "text": "API Runtime\n[Setup](../../docs/setup.md) · [API principles](../../docs/api/principles.md) · [OpenAPI](../../docs/generated/api/openapi.json) · [Validation](../../docs/validation.md)\nThe Fastify API runtime provides configuration, structured logging and tracing, health/lifecycle behavior, the public error envelope, optional PostgreSQL access through Prisma, and optional bearer access-token verification. Product capabilities are [modules](#modules) composed in [`src/modules.ts`](src/modules.ts). The [web application](../web/README.md) consumes the generated API contract through the workspace SDK package (`packages/sdk`). The API verifies access tokens; it does not implement login, passwords, refresh tokens, or provider-specific sessions.\n"
-  },
-  {
-    "id": "repository/apps/api/README",
-    "title": "API Runtime",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Find the owning implementation",
-    "anchor": "find-the-owning-implementation",
-    "text": "Find the owning implementation\nConcern\nSource\nConfiguration and process composition\n[`src/config.ts`](src/config.ts), [`src/main.ts`](src/main.ts)\nHTTP boundary, lifecycle, and failures\n[`src/app.ts`](src/app.ts), [`src/lifecycle.ts`](src/lifecycle.ts), [`src/errors.ts`](src/errors.ts)\nModule contract and composition\n[`src/module.ts`](src/module.ts), [`src/modules.ts`](src/modules.ts), [`src/error-registry.ts`](src/error-registry.ts)\nDatabase client and token verification\n[`src/database.ts`](src/database.ts), [`src/authentication.ts`](src/authentication.ts)\nPrisma schema, schema meaning, and runtime grants\n[`prisma/schema/`](prisma/schema/schema.prisma), `prisma/metadata/`, `prisma/runtime-grants/`, reviewed `prisma/migrations/`\nGenerated references\n[`generate-references.ts`](scripts/generate-references.ts), [`openapi.ts`](scripts/openapi.ts), [`database-reference.ts`](scripts/database-reference.ts)\nProcess smokes\n[`scripts/smoke.mjs`](scripts/smoke.mjs) and module smokes in `scripts/smoke/`\n"
-  },
-  {
-    "id": "repository/apps/api/README",
-    "title": "API Runtime",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Modules",
-    "anchor": "modules",
-    "text": "Modules\nA module is one cohesive API capability. It implements the `ApiModule` contract in [`src/module.ts`](src/module.ts): a name, an OpenAPI tag, its requirements (`database`, `authentication`), its executable operations, its public error codes, and an `activate` function that mounts routes once its requirements are configured. Shared runtime files never import a module; [`src/modules.ts`](src/modules.ts) is the only composition point, and dependency rules enforce that boundary.\nKeep a module's files together under its name: `src/features/<module>/` for domain, application, persistence, contracts, routes, and errors; `prisma/schema/<module>.prisma` for its models; `prisma/metadata/<module>.json` for table meaning; `prisma/runtime-grants/<module>.sql` for least-privilege runtime access; a reviewed migration; tests under `test/<module>/`; and an optional emitted-process smoke at `scripts/smoke/<module>.ts`. Follow [application boundaries](../../docs/architecture/application-boundaries.md), [dependency rules](../../docs/architecture/dependency-rules.md), and the [database policies](../../docs/database/principles.md). [Orion's reference implementation](../../docs/project-derivation.md#orions-reference-implementation) is a complete example.\nOutside production, a module whose requirements are not configured stays unmounted. In production, startup fails instead, so a composed capability cannot silently disappear. Generated OpenAPI and the public error registry always include every composed module, whether or not it is configured locally.\n"
-  },
-  {
-    "id": "repository/apps/api/README",
-    "title": "API Runtime",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Local commands",
-    "anchor": "local-commands",
-    "text": "Local commands\nUse [setup](../../docs/setup.md) for the frozen install, generated Prisma client, environment loading, containers, and startup order. `pnpm -C apps/api dev` loads the ignored root `.env.local` when present; `start` runs emitted code and expects its process environment without loading that file.\nFrom the repository root:\nPurpose\nCommand\nGenerate ignored Prisma client\n`pnpm -C apps/api db:generate`\nApply committed migrations to the configured database\n`pnpm -C apps/api db:migrate:deploy`\nCheck API behavior/types\n`pnpm -C apps/api test` and `pnpm -C apps/api typecheck`\nEmit/start API\n`pnpm -C apps/api build`, then `pnpm -C apps/api start`\nIntentionally regenerate tracked API/database/configuration/error references\n`pnpm -C apps/api references:write`\nCheck current API/database/SDK references without editing them\n`pnpm references:check`\nTests and reference generation use fresh migrated Testcontainers PostgreSQL, so a compatible container runtime must be reachable. Follow the [artifact workflow](../../docs/architecture/backend-execution-and-generated-artifacts.md) for downstream SDK/portal generation after source changes. The root `pnpm validate` also checks emitted builds, real-process recovery, and browser behavior; a focused package check alone does not replace it.\n"
-  },
-  {
-    "id": "repository/apps/api/README",
-    "title": "API Runtime",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Configuration and database access",
-    "anchor": "configuration-and-database-access",
-    "text": "Configuration and database access\n[`config.ts`](src/config.ts) is the sole runtime environment parser; the [generated configuration reference](../../docs/generated/configuration/api.md) owns the setting catalog. `ORION_ENV` is always required. `ORION_DATABASE_URL` enables the database for modules that require it and adds a bounded database check to readiness. `ORION_TOKEN_ISSUER`, `ORION_TOKEN_AUDIENCE`, and `ORION_TOKEN_JWKS_URL` enable bearer authentication and must be configured together.\n`ORION_DATABASE_URL` is the restricted runtime credential. Only the Prisma CLI reads `ORION_MIGRATION_DATABASE_URL`, supplied separately for migration commands; the CLI does not automatically load the API's root `.env.local`. Keep both out of tracked files and do not leave the migration credential in the runtime environment.\nThe runtime role needs `USAGE` on the application schema plus only the table and column privileges that each module declares in `prisma/runtime-grants/`. It needs no DDL grant. The [database fixture](scripts/migrated-database.ts) provisions separate migration/runtime roles and applies those grants, so integration tests run with the same least-privilege runtime role.\nThe [release workflow](../../docs/database/release-evolution.md) owns durable migration recording. An empty registry is not permission to rewrite unverified history.\n"
-  },
-  {
-    "id": "repository/apps/api/README",
-    "title": "API Runtime",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Identity and contract",
-    "anchor": "identity-and-contract",
-    "text": "Identity and contract\nThe shared [token verifier](src/authentication.ts) accepts verified `at+jwt` tokens signed with RS256 or ES256 by the configured issuer for the configured audience. It validates expiration and requires nonempty `sub`, valid issuance/expiry timing, a stable `orion_principal_id` UUID, `orion_actor_type=human`, and a string `scope`. It yields the principal ID and the issuer-granted scopes; each module maps scopes to its own capabilities. Stored ownership must survive provider changes; request bodies cannot grant identity or capability. The [authentication policy](../../docs/security/authentication.md) and [ADR-0012](../../docs/adr/0012-verify-jwt-access-tokens-at-the-first-api-boundary.md) govern this boundary; no concrete provider is selected or provisioned.\nExecutable module contracts own operations, stable operation IDs, typed inputs/outputs, and expected failures. The [OpenAPI reference](../../docs/generated/api/openapi.json) includes health and every composed module's operations; the [error reference](../../docs/generated/api/errors.md) derives from the shared and module registries.\n"
-  },
-  {
-    "id": "repository/apps/api/README",
-    "title": "API Runtime",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Request protection",
-    "anchor": "request-protection",
-    "text": "Request protection\nA module that exposes authenticated routes should apply request limiting before token verification and database access, as the reference module does with a process-local source-IP limit; health probes stay outside it. Exhaustion returns `429 RATE_LIMITED` in the public envelope with a bounded `Retry-After`. This is resource protection, not a product quota.\nProcess-local limiting uses the direct peer address; trusted proxies are not configured. A multi-replica or reverse-proxy deployment must define shared/edge limiting and trusted client-IP handling before promising fleet-wide or per-user limits.\n"
-  },
-  {
-    "id": "repository/apps/api/README",
-    "title": "API Runtime",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Lifecycle and diagnostics",
-    "anchor": "lifecycle-and-diagnostics",
-    "text": "Lifecycle and diagnostics\n`main.ts` validates configuration, initializes Pino/OpenTelemetry, then dynamically imports Fastify, Prisma, and composed modules before listening. Preserve that order for instrumented infrastructure. Incoming W3C trace context propagates; each request receives a fresh server-generated `x-request-id`. Errors follow the [public envelope](../../docs/api/error-contract.md). Logs and traces identify the service by the API package name.\nStartup reports initialization, liveness reports process-local health, and readiness becomes unavailable while draining or when a configured database is unavailable. A configured database is probed before readiness and through a bounded readiness check. SIGINT/SIGTERM trigger bounded HTTP, database, and telemetry shutdown.\nLogs and exported spans/metric dimensions use allowlisted operational fields. The runtime does not log payloads, raw URLs, headers, configuration objects, or arbitrary exception messages. Unexpected failures produce one sanitized diagnostic occurrence. A readiness failure or a lost response cannot prove that a prior write failed; see [delivery and side effects](../../docs/architecture/delivery-and-side-effects.md).\n"
-  },
-  {
-    "id": "repository/apps/api/src/features/approval-requests/AGENTS",
-    "title": "Approval Request Reference Module",
-    "group": "Agent instructions",
-    "kind": "repository",
-    "heading": "Approval Request Reference Module",
-    "anchor": "approval-request-reference-module",
-    "text": "Approval Request Reference Module\nThis module is Orion's executable reference implementation. It exists only in the Orion foundation repository; projects derived from Orion start without it.\nRead the [business specification](../../../../../docs/domains/approval-request.md) and [implementation conventions](../../../../../docs/domains/approval-request-implementation.md) before changing behavior.\nKeep the module self-contained: `module.ts` declares its contract, `errors.ts` its public codes, and its Prisma model, metadata, runtime grants, migration, tests, and smoke stay in the module-named locations listed by the API-local instructions.\nShared runtime files must not import this module; only `src/modules.ts` composes it.\n"
-  },
-  {
-    "id": "repository/apps/web/AGENTS",
-    "title": "Web Application Instructions",
-    "group": "Agent instructions",
-    "kind": "repository",
-    "heading": "Web Application Instructions",
-    "anchor": "web-application-instructions",
-    "text": "Web Application Instructions\nUse [the web guide](README.md) for source locations, startup, and browser checks. Global repository instructions still apply.\nProduct workflows use the generated workspace SDK (`packages/sdk`) as the API boundary. The generic documentation explorer follows its [bounded OpenAPI execution contract](../../docs/architecture/living-documentation.md#safe-local-reading-and-api-exploration). Change API TypeBox contracts and regenerate OpenAPI/SDK through the [artifact workflow](../../docs/architecture/backend-execution-and-generated-artifacts.md); never import API implementation or hand-edit generated types.\nKeep URL-owned list scope/cursor and detail IDs in TanStack Router, API-owned state in TanStack Query, and temporary form state in React. Clear cached query data when the in-memory bearer token changes.\nBrowser input and UI visibility do not grant permission. Preserve visible authorization denials, stale-version conflicts, idempotency, and unknown-outcome recovery that a module's API defines, without reimplementing business rules in React. Compose module routes and navigation only in `src/modules.tsx`.\n`VITE_ORION_API_BASE_URL` is the only public API setting and must be a same-origin path. Keep credentials in memory, never URLs, storage, logs, or generated artifacts; server/development proxy targets remain outside browser configuration.\nMaintain exported component examples/metadata beside source under [living documentation ownership](../../docs/architecture/living-documentation.md); regenerate portal data and component Markdown rather than editing generated files.\nBefore adding equivalent UI, follow [inspect-before-implementing](../../docs/architecture/web-components.md#inspect-before-implementing): search the shared entry point, root/feature metadata, generated catalog and relevant private source/tests. Choose native/local UI when reuse does not match. Classify documented components by category, owner and reuse scope; every public shared component export needs metadata, while private helpers do not. Keep domain behavior in features and use product-owned semantic styling tokens.\nKeep internal portal imports behind the [build boundary](../../docs/architecture/living-documentation.md#build-and-deployment-boundary). Preserve the default production exclusion and its tests. Product layouts, branding, routes, and help remain application-owned; internal build selection never grants access or API permissions.\nRun focused `typecheck`, `build`, `bundle:check`, unit/browser/end-to-end checks as applicable, then root `pnpm validate` before substantial-work handoff. See [validation](../../docs/validation.md) for prerequisites and limits.\n"
-  },
-  {
-    "id": "repository/apps/web/README",
-    "title": "Web Application",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Web Application",
-    "anchor": "web-application",
-    "text": "Web Application\n[Setup](../../docs/setup.md) · [Generated API](../../docs/generated/api/openapi.json) · [Living documentation](../../docs/architecture/living-documentation.md) · [Validation](../../docs/validation.md)\nThis React/Vite application provides the application shell, a home page, composed product [modules](#modules), and the Living Documentation Portal. It calls the API only through the generated workspace SDK (`packages/sdk`). TanStack Router owns navigation and shareable state in the URL, TanStack Query owns API state, and React owns temporary form/interaction state. The API remains the authority for authorization and business rules.\n"
-  },
-  {
-    "id": "repository/apps/web/README",
-    "title": "Web Application",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Find the owning implementation",
-    "anchor": "find-the-owning-implementation",
-    "text": "Find the owning implementation\nConcern\nSource\nShell, shared routes, and home page\n[`src/shell.tsx`](src/shell.tsx), [`src/home.tsx`](src/home.tsx), [`src/main.tsx`](src/main.tsx)\nModule composition\n[`src/modules.tsx`](src/modules.tsx), [`src/module-navigation.tsx`](src/module-navigation.tsx)\nAPI client and failure wording\n[`src/api-client.ts`](src/api-client.ts)\nClient configuration and build identity\n[`src/config.ts`](src/config.ts), [`vite.config.ts`](vite.config.ts), [`scripts/project-identity.ts`](scripts/project-identity.ts)\nExported shared components and canonical examples\n[`src/components.tsx`](src/components.tsx), [`src/components.docs.json`](src/components.docs.json)\nComponent styling and product theme hooks\n[`src/ui.css`](src/ui.css) under [component design practices](../../docs/architecture/web-components.md#styling-themes-and-accessibility)\nDocumentation presentation\n[`src/documentation.tsx`](src/documentation.tsx) under [portal ownership](../../docs/architecture/living-documentation.md)\n"
-  },
-  {
-    "id": "repository/apps/web/README",
-    "title": "Web Application",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Modules",
-    "anchor": "modules",
-    "text": "Modules\nA web module is the browser side of a product capability. It defines its routes as children of the shared root route, keeps its pages, client calls, styles, and wording in its own `src/<module>/` folder, and exports a navigation link component. [`src/modules.tsx`](src/modules.tsx) is the only composition point: it adds the module's routes to the route tree and its link to the header and home page. Shared shell and portal code never import a module. Module browser journeys belong in `test/e2e/<module>/` and may start their own disposable stack with the shared [end-to-end stack helpers](test/e2e/stack.ts). [Orion's reference implementation](../../docs/project-derivation.md#orions-reference-implementation) is a complete example.\nUse the shared [`ErrorNotice`](src/components.tsx) and [`api-client.ts`](src/api-client.ts) for public API failures: pass a module's own stable codes when unwrapping responses and its own wording for them. A failed or lost write is an unknown outcome, never proof that nothing changed.\n"
-  },
-  {
-    "id": "repository/apps/web/README",
-    "title": "Web Application",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Identity",
-    "anchor": "identity",
-    "text": "Identity\nThe display name comes from `.orion/project.json` at build time: page titles, the shell brand, and the portal show the repository's own name. The [brand mark](src/assets/brand-mark.svg) and its derived [touch icon](src/assets/brand-touch-icon.png) belong to the repository. The Orion foundation uses the Orion mark; project initialization replaces both files with a neutral placeholder for the project to redesign.\nThe shell, documentation navigation, and browser favicon consume the SVG directly. Only the Apple touch icon uses a derived 180×180 PNG on a light neutral background. After editing the SVG, run `pnpm -C apps/web identity:write` to regenerate that raster through the [export script](scripts/generate-touch-icon.mjs), using the Playwright Chromium installation described in [setup](../../docs/setup.md#prepare-a-clean-checkout). Commit both files, then rebuild. Do not edit the PNG independently. Adjacent live text names the decorative mark for accessibility.\n"
-  },
-  {
-    "id": "repository/apps/web/README",
-    "title": "Web Application",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Run the application",
-    "anchor": "run-the-application",
-    "text": "Run the application\nUse the canonical [setup guide](../../docs/setup.md) for installation, environment loading, and prerequisites. For an API at `127.0.0.1:3000`, run `pnpm -C apps/web dev`.\nVite forwards the default `/api` browser path to the local API and removes that prefix. `ORION_WEB_API_TARGET` changes only the development-server target. `VITE_ORION_API_BASE_URL` is the sole browser API setting, defaults to `/api`, and must be a same-origin path. A deployed static build needs an equivalent same-origin route/reverse proxy; this guide does not select deployment infrastructure. Server-only URLs and credentials must not enter browser configuration.\nModules that call authenticated operations hold an already-issued bearer token only in React memory, clear cached query data when it changes, and never persist it. When a local synthetic issuer is paired with the development server, its development-only identity route can supply short-lived tokens. This is not a login/session/refresh implementation, and production credentials must never be used in tests. The API still verifies every business request.\n"
-  },
-  {
-    "id": "repository/apps/web/README",
-    "title": "Web Application",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Living Documentation Portal",
-    "anchor": "living-documentation-portal",
-    "text": "Living Documentation Portal\nFor component selection, ownership, categories, source metadata and styling/theme practices, follow [component architecture](../../docs/architecture/web-components.md). Inspect existing components before implementing equivalent UI. The public shared entry point stays small; feature components keep their own scope and optional local metadata.\nThe internal engineering `/docs` hub is available in local development and excluded from production builds by default, together with its catalog, pages, search assets, styles and reference downloads. It provides API, data dictionary, component, and repository-documentation collections, nested local pages, breadcrumbs, page outlines, and full-text search. Reading and synthetic previews need no token, API process, or database. The API explorer sends only explicit requests to the configured same-origin API, keeps tokens in memory, and asks for acknowledgement before writes. See [portal setup](../../docs/setup.md#living-documentation-portal) and [explicit internal builds and access requirements](../../docs/architecture/living-documentation.md#build-and-deployment-boundary).\nThe portal owns its layout and scoped styles; application UI remains independently replaceable in `shell.tsx`, `home.tsx`, and the project-owned `modules.tsx` and brand assets. Product help and public API documentation use separately approved sources and application-owned presentation under [the audience policy](../../docs/architecture/living-documentation.md#documentation-audiences-and-publication). They never inherit the internal catalog automatically.\nShared component examples/descriptions belong in [`components.docs.json`](src/components.docs.json) beside the real exports in `components.tsx`. `pnpm docs:references:write` produces [component Markdown](../../docs/generated/components/web.md) and a lightweight catalog, separately loaded pages, and search shards. All `docs/` Markdown and repository README/instruction files are rendered locally; normal documentation links stay in the portal. Regenerate after authored documentation edits too. API/database/error references come from their respective canonical generators. The portal is a presentation of those facts, not another authoring source.\n"
-  },
-  {
-    "id": "repository/apps/web/README",
-    "title": "Web Application",
-    "group": "Workspace guides",
-    "kind": "repository",
-    "heading": "Validate changes",
-    "anchor": "validate-changes",
-    "text": "Validate changes\nRun commands from the repository root. `pnpm -C apps/web typecheck`, `build`, `bundle:check`, `test:unit`, `test:browser`, and `test:e2e` are individual package scripts; use `pnpm validate` for the complete gate. After intentional contract changes, follow the [artifact workflow](../../docs/architecture/backend-execution-and-generated-artifacts.md) to regenerate API, SDK, and portal data in order. `pnpm references:check` and `pnpm docs:references:check` detect drift without repairing tracked output.\nBrowser component tests use Vitest Browser Mode with Playwright: installed Edge on Windows, bundled Chromium on Linux CI. Playwright end-to-end tests use matching Chromium against the emitted API and the Vite web app; module journeys add fresh Testcontainers PostgreSQL, committed migrations, a restricted runtime role, and synthetic identities. Install missing Chromium with `pnpm -C apps/web exec playwright install chromium`; [setup](../../docs/setup.md#prepare-a-clean-checkout) covers system prerequisites.\n"
-  },
-  {
-    "id": "repository/apps/web/src/approval-requests/AGENTS",
-    "title": "Approval Request Reference Workflow",
-    "group": "Agent instructions",
-    "kind": "repository",
-    "heading": "Approval Request Reference Workflow",
-    "anchor": "approval-request-reference-workflow",
-    "text": "Approval Request Reference Workflow\nThis browser workflow is part of Orion's foundation-only reference implementation; projects derived from Orion start without it.\nRead the [business specification](../../../../docs/domains/approval-request.md) and [implementation conventions](../../../../docs/domains/approval-request-implementation.md) before changing behavior.\nKeep the workflow's routes, pages, credential handling, styles, and wording in this folder. Shared shell and portal code must not import it; only `src/modules.tsx` composes it.\nIts browser journeys live in `test/e2e/approval-requests/` and start their own disposable stack.\nReuse matching shared controls before adding UI. Notable feature components may use the local `components.docs.json` with `feature-specific` scope; keep credential examples static and retain feature-owned state and side effects under [component policy](../../../../docs/architecture/web-components.md).\n"
-  },
-  {
     "id": "repository/docs/adr/0001-select-typescript-and-nodejs-as-primary-language-and-runtime",
     "title": "ADR-0001: Select TypeScript and Node.js as the Primary Language and Runtime",
     "group": "Decisions",
@@ -769,5 +520,419 @@
     "heading": "Express",
     "anchor": "express",
     "text": "Express\nExpress provides a mature, widely adopted, minimal HTTP framework with a large ecosystem and straightforward middleware model.\nIts simplicity and familiarity make it suitable for many applications.\nIt was not selected because Orion would need to assemble more of its backend foundation independently, including consistent validation, serialization, structured logging integration, and other HTTP conventions.\nFastify provides these capabilities as a more cohesive framework while retaining a relatively narrow architectural responsibility.\nFastify also provides lower baseline HTTP overhead and stronger alignment with schema-driven request validation and response serialization.\nFor a new Orion foundation without legacy Express constraints, Express does not provide a material advantage sufficient to outweigh those differences.\n"
+  },
+  {
+    "id": "repository/docs/adr/0004-select-fastify-as-the-backend-http-framework",
+    "title": "ADR-0004: Select Fastify as the Backend HTTP Framework",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Hono",
+    "anchor": "hono",
+    "text": "Hono\nHono provides a small, TypeScript-oriented framework built around Web Standards and supports multiple JavaScript runtimes and deployment environments.\nIt offers strong performance, a compact API, and considerable portability.\nIt was not selected because Orion has already established Node.js as its primary backend runtime.\nHono's cross-runtime portability therefore provides less architectural value for Orion than it would for a system intentionally targeting multiple JavaScript runtimes or edge platforms.\nFastify provides a more Node.js-focused backend ecosystem and stronger alignment with Orion's expected requirements around schema-based validation, response serialization, structured logging, plugin encapsulation, and long-lived server applications.\nHono may still be appropriate for a specialized future application where Web Standards portability or a different execution environment provides concrete value.\n"
+  },
+  {
+    "id": "repository/docs/adr/0004-select-fastify-as-the-backend-http-framework",
+    "title": "ADR-0004: Select Fastify as the Backend HTTP Framework",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Consequences",
+    "anchor": "consequences",
+    "text": "Consequences\n"
+  },
+  {
+    "id": "repository/docs/adr/0004-select-fastify-as-the-backend-http-framework",
+    "title": "ADR-0004: Select Fastify as the Backend HTTP Framework",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Positive",
+    "anchor": "positive",
+    "text": "Positive\nOrion backend applications receive a high-performance HTTP foundation with relatively low framework overhead.\nFastify remains primarily an HTTP and infrastructure concern rather than defining the business architecture.\nDomain code can remain plain TypeScript without Fastify dependencies.\nApplication operations can remain reusable outside HTTP execution paths.\nFramework-specific request and response objects are prevented from becoming general application models.\nThe architecture remains suitable for both small APIs and large backend systems.\nBackend instances can scale horizontally without requiring a framework change solely because traffic increases.\nFastify's schema capabilities align well with Orion's future machine-readable contract strategy.\nExplicit response serialization can improve correctness and reduce accidental exposure of internal fields.\nFastify's plugin and encapsulation system provides organization for large transport and infrastructure layers.\nPino provides structured HTTP logging through Fastify's native integration.\nThe framework does not require Orion to adopt a framework-specific dependency-injection container.\nExecution paths remain comparatively explicit, which benefits debugging, testing, human comprehension, and AI-agent reasoning.\nThe application architecture remains less coupled to the HTTP framework than it would with a more comprehensive application framework.\n"
+  },
+  {
+    "id": "repository/docs/adr/0004-select-fastify-as-the-backend-http-framework",
+    "title": "ADR-0004: Select Fastify as the Backend HTTP Framework",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Negative",
+    "anchor": "negative",
+    "text": "Negative\nFastify provides fewer built-in application-architecture conventions than NestJS.\nOrion must define and enforce its own composition, dependency injection, lifecycle, authorization integration, transport mapping, and application-organization conventions where necessary.\nContributors familiar with NestJS may initially miss its modules, providers, decorators, guards, pipes, and dependency-injection container.\nGreater architectural freedom can lead to inconsistent application structure if Orion's boundaries and reference patterns are not mechanically enforced.\nFastify plugins can be misused as business-module boundaries if their infrastructure role is not kept explicit.\nFastify-specific APIs still create framework coupling inside the HTTP adapter layer.\nSome third-party Node.js libraries or examples may target Express or NestJS more directly.\nSchema-driven validation and serialization require discipline to remain aligned with canonical API contracts.\nPino becomes an implementation dependency of the backend runtime even though application and domain code should remain minimally coupled to it.\n"
+  },
+  {
+    "id": "repository/docs/adr/0004-select-fastify-as-the-backend-http-framework",
+    "title": "ADR-0004: Select Fastify as the Backend HTTP Framework",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Operational or Migration Impact",
+    "anchor": "operational-or-migration-impact",
+    "text": "Operational or Migration Impact\nOrion does not currently have an established backend HTTP implementation that must be migrated.\nThe initial API application will therefore be implemented directly on Fastify.\nRepository architecture enforcement should prevent Fastify-specific imports from entering framework-independent layers where such dependencies are prohibited.\nThe backend composition root will be responsible for assembling Fastify, transport adapters, application dependencies, infrastructure implementations, and runtime concerns.\nFastify and Pino versions must be pinned using the package-management strategy established by ADR-0002.\nBackend validation must participate in the canonical repository workflow established by ADR-0003.\nRoutine compatible upgrades of Fastify or Pino do not require a new ADR when they preserve the responsibilities and architectural boundaries described here.\nReplacing Fastify as Orion's primary backend HTTP framework would be an architectural change and should supersede this ADR.\nIntroducing NestJS or another application framework for a specialized future application does not necessarily supersede this ADR if that application has a concrete requirement and the exception is explicitly scoped and documented.\n"
+  },
+  {
+    "id": "repository/docs/adr/0004-select-fastify-as-the-backend-http-framework",
+    "title": "ADR-0004: Select Fastify as the Backend HTTP Framework",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "References",
+    "anchor": "references",
+    "text": "References\nRelated ADR: [ADR-0001: Select TypeScript and Node.js as the Primary Language and Runtime](0001-select-typescript-and-nodejs-as-primary-language-and-runtime.md)\nRelated ADR: [ADR-0002: Select pnpm for Package and Workspace Management](0002-select-pnpm-for-package-and-workspace-management.md)\nRelated ADR: [ADR-0003: Establish Repository Validation and Architecture Enforcement](0003-establish-repository-validation-and-architecture-enforcement.md)\nRelated policy: [principles](../architecture/principles.md)\nRelated policy: [application boundaries](../architecture/application-boundaries.md)\nRelated policy: [dependency rules](../architecture/dependency-rules.md)\nRelated policy: [error handling](../architecture/error-handling.md)\nRelated policy: [configuration](../architecture/configuration.md)\nRelated policy: [logging](../reliability/logging.md)\nRelated policy: [observability](../reliability/observability.md)\nRelated policy: [telemetry redaction](../security/telemetry-redaction.md)\nRelated policy: [principles](../api/principles.md)\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "anchor": "adr-0005-select-postgresql-as-the-primary-database",
+    "text": "ADR-0005: Select PostgreSQL as the Primary Database\n**Status:** accepted\n**Date:** 2026-09-13\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Context",
+    "anchor": "context",
+    "text": "Context\nOrion requires a primary database technology before the persistence strategy, migration tooling, schema canonical source, integration-testing infrastructure, and initial backend persistence implementation can be selected consistently.\nThe database must support applications with substantially different sizes and operational requirements, ranging from small applications to large, long-lived business systems with complex transactional workflows, significant data volumes, concurrent usage, reporting requirements, and extensive integration surfaces.\nOrion favors relational integrity, explicit schemas, safe evolution, transactional correctness, mature operational behavior, and infrastructure that can scale incrementally without introducing distributed complexity before it is justified.\nThe primary database should therefore support:\nACID transactions;\nrelational constraints;\nforeign keys and referential integrity;\nindexes and query optimization;\nconcurrency control;\ncomplex transactional workflows;\nstructured relational data;\nsemi-structured data where appropriate;\nsafe schema evolution;\nmature backup and recovery tooling;\nproduction observability;\nbroad managed-service availability;\nhorizontal application scaling;\nlarge and long-lived schemas;\nintegration with TypeScript and Node.js tooling;\nreliable local and automated testing;\npredictable operational behavior.\nThe database technology should not require applications to introduce additional infrastructure solely in anticipation of hypothetical future scale.\nAt the same time, Orion is intended to support AI-enabled applications.\nSome future applications may require capabilities such as:\nembeddings;\nsemantic search;\nsimilarity search;\nretrieval-augmented generation;\ndocument retrieval;\nproduct similarity;\nrelated-case retrieval;\nsemantic knowledge search.\nThese workloads require vector storage and similarity-search capabilities but do not justify making a dedicated vector database mandatory for every Orion application.\nVector retrieval must also remain distinct from structured access to transactional business data.\nA chatbot or AI agent that needs to query business information should not be given unrestricted database access merely because the database contains the relevant information.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Decision",
+    "anchor": "decision",
+    "text": "Decision\nOrion will use **PostgreSQL as its primary relational database**.\nPostgreSQL will be the default persistence platform for applications that require durable relational storage unless a concrete application requirement justifies another database technology.\nPostgreSQL will be treated as an application infrastructure concern.\nDomain and application code must remain independent from PostgreSQL-specific APIs and persistence representations where practical.\nThe architectural distinction remains:\ndatabase records\n    !=\ndomain entities\n    !=\napplication models\n    !=\nAPI contracts\n\nThe persistence strategy, database-access library, ORM or query-builder choice, migration implementation, and schema canonical source will be selected separately.\nThis ADR does not select those mechanisms.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Relational data as the default model",
+    "anchor": "relational-data-as-the-default-model",
+    "text": "Relational data as the default model\nOrion applications should use relational modeling when the data represents structured business state with relationships, constraints, invariants, and transactional behavior.\nDatabase constraints should be used where they provide reliable enforcement of data integrity.\nApplication validation does not replace database integrity constraints when the invariant can and should be enforced by the database.\nPostgreSQL features should be adopted according to concrete data requirements rather than abstracting all database behavior behind the lowest common denominator of multiple database engines.\nAt the same time, unnecessary PostgreSQL-specific coupling should be avoided when it does not provide meaningful value.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "PostgreSQL extensions",
+    "anchor": "postgresql-extensions",
+    "text": "PostgreSQL extensions\nApplications may enable PostgreSQL extensions when an extension provides a concrete capability required by that application.\nExtensions are not automatically part of the Orion baseline merely because they may be useful in some future system.\nAn application that depends on an extension must treat support for that extension as part of its deployment requirements.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Vector storage and semantic retrieval",
+    "anchor": "vector-storage-and-semantic-retrieval",
+    "text": "Vector storage and semantic retrieval\nWhen an Orion application requires vector embeddings, vector similarity search, or semantic retrieval, **pgvector will be the preferred initial vector-storage and similarity-search approach when the workload can be appropriately served by PostgreSQL**.\n`pgvector` will **not** be enabled by default for applications that do not require vector capabilities.\nThe intended default progression is:\napplication requires semantic/vector retrieval\n    ↓\nevaluate PostgreSQL + pgvector\n    ↓\nuse pgvector when requirements are satisfied\n    ↓\nmeasure real workload\n    ↓\nintroduce specialized vector infrastructure only if justified\n\nA dedicated vector database will not be introduced solely in anticipation of future AI workloads.\nA specialized vector or search system may be selected later when demonstrated requirements involving scale, latency, indexing capabilities, isolation, operational behavior, or other constraints materially justify the additional infrastructure.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "AI access to application data",
+    "anchor": "ai-access-to-application-data",
+    "text": "AI access to application data\nThe presence of PostgreSQL or pgvector does not authorize AI systems to access the database directly without application controls.\nThe preferred model for structured business data is:\nAI agent\n    ↓\nauthorized application tool\n    ↓\napplication layer\n    ↓\nauthorization and business rules\n    ↓\npersistence layer\n    ↓\nPostgreSQL\n\nFor semantic retrieval:\nAI agent\n    ↓\nauthorized retrieval capability\n    ↓\napplication layer\n    ↓\nvector search\n    ↓\nPostgreSQL + pgvector\n\nAI systems should not receive unrestricted arbitrary SQL access to production databases by default.\nApplication-level authorization, tenant isolation, data classification, auditing, and business invariants remain authoritative.\nThe broader AI integration architecture, including model providers, tool calling, prompt-injection controls, retrieval architecture, embeddings, and AI-specific authorization, will be defined separately when concrete implementation requirements exist.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Database versioning",
+    "anchor": "database-versioning",
+    "text": "Database versioning\nThe exact PostgreSQL version will be selected and pinned by deployment and repository tooling rather than by this ADR.\nProduction environments should use supported PostgreSQL releases appropriate for the selected deployment platform.\nRoutine supported PostgreSQL upgrades do not require a new ADR when they preserve the architectural decision established here.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Rationale",
+    "anchor": "rationale",
+    "text": "Rationale\nPostgreSQL provides the strongest overall fit for Orion's expected range of applications.\nIt combines mature relational capabilities, transactional guarantees, strong data-integrity mechanisms, sophisticated indexing and query planning, extensibility, broad infrastructure support, and long-term operational maturity.\nThese characteristics are particularly important for the type of systems Orion may eventually support, including large business applications in which financial, operational, inventory, customer, authorization, and integration data must remain consistent.\nA primary database should not merely persist objects.\nIt must provide a trustworthy data-integrity boundary.\nPostgreSQL supports this through mechanisms including:\ntransactions\nconstraints\nforeign keys\nunique constraints\nindexes\nisolation\nlocking\ntransactional DDL where applicable\n\nThis aligns with Orion's preference for correctness and data integrity over convenience.\nPostgreSQL also provides sufficient flexibility for applications that contain both traditional relational data and selected semi-structured data without requiring a second database merely because some records contain flexible attributes.\nIts broad ecosystem and availability across local, self-hosted, and managed environments also reduce deployment lock-in.\nPostgreSQL is suitable for small projects without requiring complex infrastructure, while retaining substantial operational headroom for larger applications.\nThis supports Orion's objective of:\nlow initial complexity\n    +\nincremental scalability\n    +\nlong-term production maturity\n\nrather than selecting one database for small systems and another preemptively for large systems.\nThe selection does not imply that every scaling concern should be solved inside one PostgreSQL instance indefinitely.\nLarge systems may eventually require read replicas, partitioning, specialized analytical infrastructure, search infrastructure, distributed workloads, or other data technologies.\nThose capabilities should be introduced in response to demonstrated requirements rather than as baseline Orion dependencies.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "AI and vector workloads",
+    "anchor": "ai-and-vector-workloads",
+    "text": "AI and vector workloads\npgvector is particularly attractive for Orion because it can add vector search to the same database already responsible for relational application data.\nFor many applications, this avoids immediately introducing a second data platform solely for embeddings.\nThe resulting architecture can remain comparatively simple:\nPostgreSQL\n├── relational business data\n└── vector data where required\n\nThis can reduce:\noperational infrastructure;\nbackup complexity;\ndeployment complexity;\nadditional security boundaries;\nconsistency concerns;\nadditional vendor dependencies.\nIt also allows vector search to coexist with ordinary relational filtering and application data.\nHowever, vector similarity search and relational querying solve different problems.\nFor example:\n\"Find support cases semantically similar to this description.\"\n    → vector retrieval may be appropriate\n\nwhile:\n\"Calculate revenue by branch for the last quarter.\"\n    → relational query or application operation is appropriate\n\nOrion should therefore not model all data access through embeddings merely because an AI interface exists.\nStructured application tools remain preferable for structured business operations and reporting.\nThe choice of pgvector as the preferred initial vector capability also preserves Orion's principle that complexity must justify itself.\nIf PostgreSQL can satisfy the vector workload, introducing a dedicated vector database would create an additional operational system without demonstrated value.\nIf PostgreSQL later becomes insufficient for a specific workload, a specialized system can be evaluated with real performance and capability requirements available.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Alternatives Considered",
+    "anchor": "alternatives-considered",
+    "text": "Alternatives Considered\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "MySQL",
+    "anchor": "mysql",
+    "text": "MySQL\nMySQL is a mature and widely deployed relational database with broad ecosystem and managed-service support.\nIt is capable of supporting many small and large production applications.\nIt was not selected because PostgreSQL provides a stronger overall fit for Orion's expected emphasis on advanced relational modeling, extensibility, complex querying, rich database capabilities, and potential vector functionality within the primary database.\nSelecting MySQL would not provide a material simplicity or operational advantage sufficient to outweigh PostgreSQL's broader fit with Orion's expected application patterns.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Microsoft SQL Server",
+    "anchor": "microsoft-sql-server",
+    "text": "Microsoft SQL Server\nSQL Server provides a mature relational platform with strong transactional capabilities, tooling, enterprise features, and production support.\nIt would be a strong option in environments already centered on the Microsoft ecosystem.\nIt was not selected because Orion is intended to remain broadly deployable across different infrastructure environments and has selected TypeScript and Node.js rather than a Microsoft-centered application platform.\nPostgreSQL provides a stronger default combination of portability, ecosystem compatibility, open deployment options, and extensibility for Orion.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "SQLite",
+    "anchor": "sqlite",
+    "text": "SQLite\nSQLite provides extremely low operational complexity and is an excellent database for embedded applications, local tooling, prototypes, tests, and applications whose concurrency and deployment requirements fit its architecture.\nIt was not selected as Orion's primary application database because Orion must support large multi-user server applications with significant concurrent access, operational requirements, and long-lived relational datasets.\nSQLite may still be used by individual tools or applications where its characteristics are appropriate.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Dedicated Vector Database as a Baseline Dependency",
+    "anchor": "dedicated-vector-database-as-a-baseline-dependency",
+    "text": "Dedicated Vector Database as a Baseline Dependency\nA specialized vector database could be included in the Orion foundation to support future AI and semantic-search features.\nThis was not selected because most Orion applications will not necessarily require vector retrieval.\nMaking such infrastructure mandatory would increase operational, deployment, security, and development complexity before a corresponding requirement exists.\nPostgreSQL with optional pgvector provides a simpler initial architecture for applications whose vector workloads can be served adequately by the primary database.\nDedicated vector infrastructure remains an available future option when concrete scale or capability requirements justify it.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Non-Relational Database as the Primary Store",
+    "anchor": "non-relational-database-as-the-primary-store",
+    "text": "Non-Relational Database as the Primary Store\nDocument, key-value, wide-column, or other non-relational databases may provide significant advantages for specific data models and workloads.\nThey were not selected as Orion's default because the expected application portfolio includes business systems where relationships, transactions, referential integrity, and structured constraints are central concerns.\nUsing a non-relational database as the universal default would weaken the natural representation and enforcement of those requirements.\nSpecialized non-relational databases may still be introduced for concrete workloads when their benefits materially justify another persistence technology.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Consequences",
+    "anchor": "consequences",
+    "text": "Consequences\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Positive",
+    "anchor": "positive",
+    "text": "Positive\nOrion receives a mature relational database suitable for both small and large applications.\nStrong transactional guarantees support complex business workflows.\nDatabase constraints can provide an additional integrity boundary beyond application validation.\nPostgreSQL supports rich relational queries and indexing strategies.\nThe same primary database can remain viable across substantial application growth.\nPostgreSQL is broadly available across local, self-hosted, cloud, and managed environments.\nOrion does not require multiple persistence technologies merely to anticipate future scale.\nPostgreSQL's extensibility allows specialized capabilities to be introduced without immediately replacing the primary database.\npgvector provides an incremental path to embeddings and semantic search when an application requires them.\nAI-enabled applications can support semantic retrieval without automatically introducing a dedicated vector database.\nRelational and vector queries can coexist within the same database when this is operationally appropriate.\nVector infrastructure remains optional for applications that do not need it.\nThe architecture preserves a path to specialized data stores when demonstrated workloads justify them.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Negative",
+    "anchor": "negative",
+    "text": "Negative\nPostgreSQL introduces a server database that must be operated locally, in CI, and in production where persistence is required.\nCorrect database design still requires explicit attention to indexes, transactions, locking, isolation, query plans, connection management, and migrations.\nPostgreSQL-specific features can increase database portability costs when used extensively.\nExtensions such as pgvector create additional deployment compatibility requirements for applications that depend on them.\nKeeping vector and transactional workloads in the same database can create resource contention at sufficiently large scale.\npgvector may not be the optimal solution for every large or specialized vector-search workload.\nA future application may still require another database technology, increasing system complexity when such requirements emerge.\nSupporting AI access safely requires application-level tooling and authorization rather than simply exposing database queries to the model.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Operational or Migration Impact",
+    "anchor": "operational-or-migration-impact",
+    "text": "Operational or Migration Impact\nOrion does not currently have an established production database that must be migrated.\nThe initial persistence implementation will therefore target PostgreSQL directly.\nDevelopment and automated testing environments that exercise real persistence behavior should use PostgreSQL-compatible infrastructure rather than relying on a different database engine whose behavior may diverge from production.\nThe database-access and migration tooling selected later must support PostgreSQL as the canonical database target.\nApplications requiring pgvector must explicitly declare the extension as part of their database and deployment requirements.\nApplications that do not require vector functionality should not enable pgvector solely because Orion supports it.\nMigration history involving PostgreSQL extensions must follow Orion's existing migration policy:\nunreleased migration history\n    → refinable\n\nreleased migration history\n    → immutable\n\nEnabling, upgrading, or removing an extension in a released environment must therefore be represented through controlled database evolution.\nRoutine PostgreSQL upgrades do not require a new ADR when they preserve this architectural decision.\nIntroducing a specialized database for a particular workload does not necessarily supersede this ADR if PostgreSQL remains Orion's primary relational database.\nReplacing PostgreSQL as Orion's primary database would be an architectural change and should supersede this ADR.\n"
+  },
+  {
+    "id": "repository/docs/adr/0005-select-postgresql-as-the-primary-database",
+    "title": "ADR-0005: Select PostgreSQL as the Primary Database",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "References",
+    "anchor": "references",
+    "text": "References\nRelated ADR: [ADR-0001: Select TypeScript and Node.js as the Primary Language and Runtime](0001-select-typescript-and-nodejs-as-primary-language-and-runtime.md)\nRelated ADR: [ADR-0004: Select Fastify as the Backend HTTP Framework](0004-select-fastify-as-the-backend-http-framework.md)\nRelated policy: [principles](../architecture/principles.md)\nRelated policy: [application boundaries](../architecture/application-boundaries.md)\nRelated policy: [principles](../database/principles.md)\nRelated policy: [migrations](../database/migrations.md)\nRelated policy: [schema documentation](../database/schema-documentation.md)\nRelated policy: [transactions and concurrency](../database/transactions-and-concurrency.md)\nRelated policy: [data classification](../security/data-classification.md)\nRelated policy: [data retention](../security/data-retention.md)\nRelated policy: [production access](../security/production-access.md)\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "anchor": "adr-0006-select-prisma-orm-for-database-access-and-migrations",
+    "text": "ADR-0006: Select Prisma ORM for Database Access and Migrations\n**Status:** accepted\n**Date:** 2026-09-13\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Context",
+    "anchor": "context",
+    "text": "Context\nOrion requires a database access and schema-evolution strategy after selecting PostgreSQL as its primary relational database.\nThe selected approach must support applications ranging from small systems to large, long-lived business applications with complex transactional behavior, substantial schemas, specialized queries, and PostgreSQL-specific capabilities.\nThe persistence tooling should support:\nstrong TypeScript integration;\nstatically typed database access;\nan explicit and readable persistence schema;\nsafe database evolution;\nreviewable SQL migrations;\ndeterministic local development and CI;\nproduction-safe migration workflows;\nexplicit transactions;\ncomplex relational queries;\ndirect SQL when ORM abstractions are insufficient;\nPostgreSQL-specific capabilities when they provide concrete value;\nintegration with optional PostgreSQL extensions such as pgvector;\ngenerated database documentation;\nclear separation between persistence models and domain, application, API, and UI models.\nOrion's database migration policy already distinguishes between unreleased development history and released database history.\nUnreleased migrations may be refined, regenerated, consolidated, or removed when requirements change.\nReleased migrations are immutable.\nThe selected migration tooling must support this policy without making generated migrations opaque or preventing SQL from being reviewed and adjusted before release.\nOrion also does not require every PostgreSQL feature to be representable through the database-access abstraction.\nLarge systems may require:\ncomplex joins;\ncommon table expressions;\nwindow functions;\nreporting queries;\nbulk operations;\nspecialized indexes;\ndatabase constraints;\nviews;\ntriggers;\nPostgreSQL extensions;\nvector similarity queries;\nother PostgreSQL-specific features.\nThe persistence strategy must therefore provide an escape path to explicit SQL rather than forcing all database behavior through ORM abstractions.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Decision",
+    "anchor": "decision",
+    "text": "Decision\nOrion will use **Prisma ORM as its primary database-access and persistence tooling for PostgreSQL applications**.\nThe initial Orion baseline will use the supported **Prisma ORM 7 release line**.\nPrisma ORM 8 will not be adopted as the initial baseline. It may be evaluated after its stable general-availability release and after compatibility, migration, operational, and feature requirements have been assessed.\nA compatible future upgrade from Prisma ORM 7 to Prisma ORM 8 or another Prisma major version does not require a new ADR when Prisma retains the architectural responsibilities defined here.\nThe exact Prisma versions will be pinned mechanically through the package-management strategy established by ADR-0002.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Architectural boundary",
+    "anchor": "architectural-boundary",
+    "text": "Architectural boundary\nPrisma is a **persistence infrastructure concern**.\nThe intended dependency direction is:\ndomain\n    ↑\napplication\n    ↑\npersistence ports\n    ↑\nPrisma persistence adapters\n    ↓\nPostgreSQL\n\nDomain code must not depend on Prisma.\nApplication code should remain independent from Prisma-specific APIs and generated persistence types except where an explicitly scoped infrastructure concern requires otherwise.\nPrisma-generated records and types are persistence representations.\nThey are not domain entities, application models, API contracts, or UI models.\nThe architectural distinction remains:\nPrisma persistence models\n    !=\ndomain entities\n    !=\napplication models\n    !=\nAPI contracts\n    !=\nUI models\n\nPersistence adapters are responsible for translating between database representations and framework-independent application or domain representations where such translation is necessary.\nThis rule does not require ceremonial mapping layers for every trivial projection.\nThe purpose is to preserve responsibility boundaries rather than introduce abstraction for its own sake.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Prisma Schema Language",
+    "anchor": "prisma-schema-language",
+    "text": "Prisma Schema Language\nPrisma Schema Language will be the primary authored representation for database structures that Prisma can represent appropriately.\nThe Prisma schema should clearly describe ordinary persistence concerns such as:\ntables and models;\ncolumns and scalar types;\nnullability;\nidentifiers;\nrelations;\nuniqueness;\nindexes supported by the selected Prisma version;\nsupported database-native types;\nother schema properties that Prisma can represent reliably.\nThe Prisma schema is not considered a complete representation of every possible PostgreSQL capability.\nPostgreSQL-specific structures that cannot be represented correctly through Prisma must not be omitted merely to preserve ORM purity.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Canonical database representations",
+    "anchor": "canonical-database-representations",
+    "text": "Canonical database representations\nOrion will distinguish between three related database representations.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Authored persistence model",
+    "anchor": "authored-persistence-model",
+    "text": "Authored persistence model\nPrisma schema\n    → primary authored representation\n      for database structures Prisma can represent\n\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Released database evolution",
+    "anchor": "released-database-evolution",
+    "text": "Released database evolution\nversioned SQL migrations\n    → authoritative history of transitions\n      between released database states\n\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Complete current physical schema",
+    "anchor": "complete-current-physical-schema",
+    "text": "Complete current physical schema\nfully migrated PostgreSQL database\n    → authoritative complete physical schema\n\nThe complete migrated PostgreSQL schema is authoritative for physical database structures because it may contain features not completely represented by Prisma Schema Language.\nThese may include PostgreSQL extensions, specialized constraints, indexes, views, triggers, custom types, or other database-native behavior.\nGenerated database reference documentation should therefore ultimately be derived from or validated against an actually migrated PostgreSQL schema rather than relying exclusively on the Prisma schema.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Database access",
+    "anchor": "database-access",
+    "text": "Database access\nPrisma Client will be the default database-access mechanism for persistence operations that it represents clearly and efficiently.\nTypical examples include:\nordinary creates, reads, updates, and deletes;\nrelational queries;\nfiltering;\nordering;\npagination;\nprojections;\ncommon transactional persistence operations.\nPrisma Client should not be forced onto queries for which explicit SQL provides a materially clearer, safer, or more efficient implementation.\nFor specialized or complex database operations, Orion may use **TypedSQL or explicit parameterized SQL**.\nExamples may include:\ncomplex reporting queries;\ncommon table expressions;\nadvanced aggregations;\nwindow functions;\nspecialized PostgreSQL functionality;\nperformance-sensitive queries;\nvector similarity operations;\noperations unsupported or poorly represented by Prisma Client.\nThe choice between Prisma Client and explicit SQL should be based on clarity, correctness, maintainability, type safety where practical, and demonstrated database behavior rather than a requirement that every query use the ORM abstraction.\nExplicit SQL must remain parameterized where external values are involved and must follow Orion's security and database policies.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Migration tooling",
+    "anchor": "migration-tooling",
+    "text": "Migration tooling\nOrion will use **Prisma Migrate** as its primary migration-generation and deployment tooling.\nDatabase evolution will be represented through version-controlled SQL migration files.\nThe normal development flow is:\nchange persistence schema\n    ↓\ngenerate migration\n    ↓\ninspect generated SQL\n    ↓\nadjust SQL when necessary\n    ↓\nvalidate migration\n    ↓\ncommit schema and migration\n\nGenerated migrations must be reviewed before they become part of released migration history.\nGenerated SQL is not assumed to be operationally safe merely because it was produced by Prisma.\nMigrations involving large tables, backfills, constraint changes, destructive operations, compatibility periods, or zero-downtime requirements may require manually edited or multi-step SQL migrations.\nOrion's existing migration policy remains authoritative:\nreleased migration history\n    → immutable\n\nunreleased development migration history\n    → refinable\n\nBefore release, migrations may be regenerated, consolidated, reordered, or removed when doing so produces a smaller coherent migration history and no durable environment depends on the previous history.\nAfter a migration reaches an environment whose migration history is considered durable, changes must be represented by new migrations.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "db push",
+    "anchor": "db-push",
+    "text": "`db push`\n`prisma db push` will **not be part of Orion's canonical database-evolution workflow** for durable application development.\nThe normal Orion development path will use versioned migrations from the beginning.\n`db push` may be used only in explicitly disposable experimentation or tooling contexts where migration history is intentionally irrelevant.\nIt must not be used to evolve production, staging, shared durable development environments, or other databases whose migration history must remain reproducible.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "PostgreSQL-specific features",
+    "anchor": "postgresql-specific-features",
+    "text": "PostgreSQL-specific features\nOrion will not restrict PostgreSQL usage to the subset of features representable by Prisma.\nWhen a required PostgreSQL feature is unsupported or incompletely represented by Prisma Schema Language, the feature may be implemented through a reviewed custom SQL migration.\nExamples may include:\nPostgreSQL extensions;\nspecialized constraints;\nspecialized indexes;\ntriggers;\nviews;\ndatabase functions;\ncustom database types;\nother PostgreSQL-native capabilities.\nSuch SQL becomes part of the versioned migration history and therefore part of the canonical database evolution.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "pgvector",
+    "anchor": "pgvector",
+    "text": "pgvector\nThe optional pgvector capability established by ADR-0005 will be supported through this persistence strategy.\nWhen an application requires pgvector and the selected Prisma version does not completely represent the required vector functionality, Orion may use:\ncustom SQL migrations\n    +\nPrisma unsupported database representations where appropriate\n    +\nTypedSQL or explicit parameterized SQL\n\nfor vector storage and similarity queries.\nThe inability of the ORM to represent a specialized PostgreSQL capability is not sufficient reason to avoid a database feature that otherwise provides clear architectural value.\nVector-specific persistence operations should remain isolated within appropriate persistence or retrieval adapters.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Transactions",
+    "anchor": "transactions",
+    "text": "Transactions\nPrisma transaction mechanisms may be used where they provide the transactional behavior required by the application.\nTransaction boundaries are an application and database-correctness concern, not an ORM convenience concern.\nBusiness operations requiring atomic persistence must define appropriate transaction boundaries according to Orion's transaction and concurrency policy.\nIf a required PostgreSQL transaction behavior cannot be expressed adequately through the selected Prisma API, a more explicit database-access mechanism may be used within the persistence boundary.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Schema documentation",
+    "anchor": "schema-documentation",
+    "text": "Schema documentation\nGenerated database documentation must represent the database that applications actually depend on.\nThe intended flow is:\nPrisma schema\n    +\nversioned SQL migrations\n    ↓\nmigrated PostgreSQL database\n    ↓\nschema introspection\n    ↓\ngenerated database reference\n\nThis prevents generated documentation from silently omitting database behavior introduced through custom SQL migrations.\nThe generated reference remains derived documentation and must not become an independently edited source of truth.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Rationale",
+    "anchor": "rationale",
+    "text": "Rationale\nPrisma ORM provides a strong combination of TypeScript integration, schema readability, migration tooling, generated type-safe database access, introspection, and development tooling.\nThis combination aligns particularly well with Orion's AI-first goal.\nA Prisma schema provides a compact and structured representation of persistence relationships that can be efficiently inspected by both human contributors and AI agents.\nImportant persistence properties such as relations, identifiers, nullability, uniqueness, and database types can be discovered without reverse-engineering database access code.\nPrisma Client also provides a highly readable database API for common persistence operations.\nFor ordinary relational workloads this reduces repetitive database-access code while preserving strong TypeScript inference.\nThe integrated relationship between schema definition, generated database client, migrations, and introspection also reduces the number of independent tools that Orion needs to standardize.\nThis is valuable for a reusable engineering foundation intended to support many future projects.\nPrisma is not selected because Orion intends to hide SQL.\nOrion treats SQL and PostgreSQL behavior as important engineering concerns.\nThe persistence strategy therefore deliberately preserves explicit SQL as a first-class escape path.\nThis becomes increasingly important in large systems where reporting, performance-sensitive operations, PostgreSQL-specific features, or specialized persistence workloads may exceed the useful abstraction boundary of an ORM.\nThe intended model is:\ncommon persistence operations\n    → Prisma Client\n\nspecialized database operations\n    → TypedSQL or explicit SQL\n\nrather than:\nevery database operation\n    → ORM regardless of suitability\n\nThis prevents the ORM from becoming an architectural constraint.\nThe decision also preserves PostgreSQL as the authoritative persistence platform.\nPrisma is tooling around PostgreSQL, not a replacement for understanding PostgreSQL.\nThis distinction is important for transaction behavior, indexing, query planning, locking, migrations, constraints, performance, and production investigation.\nPrisma Migrate aligns with Orion's migration philosophy because it produces version-controlled SQL migrations that can be inspected and customized.\nThis allows Orion to retain both the productivity of declarative schema evolution and the operational control required for safe production changes.\nThe Prisma schema alone cannot necessarily represent every physical PostgreSQL capability an Orion application may require.\nTreating an actually migrated PostgreSQL database as the authority for the complete physical schema resolves this limitation without abandoning Prisma's useful authored schema model.\nThe resulting model is:\nPrisma schema\n    → convenient authored persistence model\n\nSQL migrations\n    → explicit released evolution\n\nmigrated PostgreSQL\n    → complete physical truth\n\nThis also provides a stronger foundation for generated database documentation.\nPrisma ORM 7 is selected as the initial baseline because Orion should begin from a stable production-oriented release rather than making a foundational dependency on an in-transition major release.\nA future Prisma major release may provide significant improvements and can be adopted once its production behavior and compatibility are sufficiently established.\nThe project owner also has existing Prisma experience.\nFor a reusable foundation maintained and repeatedly applied across future projects, existing operational and development familiarity provides real value.\nIt reduces learning cost, improves the ability to review generated migrations and persistence behavior, and lowers the risk associated with creating repository conventions around an unfamiliar persistence tool.\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Alternatives Considered",
+    "anchor": "alternatives-considered",
+    "text": "Alternatives Considered\n"
+  },
+  {
+    "id": "repository/docs/adr/0006-select-prisma-orm-for-database-access-and-migrations",
+    "title": "ADR-0006: Select Prisma ORM for Database Access and Migrations",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Drizzle ORM",
+    "anchor": "drizzle-orm",
+    "text": "Drizzle ORM\nDrizzle provides a strongly typed TypeScript-oriented persistence model with close alignment to SQL and PostgreSQL.\nIts schema model, migration tooling, SQL visibility, and support for PostgreSQL-specific capabilities make it a strong candidate for Orion.\nIt also provides particularly direct ergonomics for some PostgreSQL extensions and specialized data types.\nDrizzle was not selected because Prisma provides a stronger overall fit for Orion's current priorities around integrated tooling, concise schema readability, generated client ergonomics, introspection, migration workflow, and existing maintainer experience.\nThe difference is not based on Drizzle being unsuitable for large systems.\nDrizzle would be a technically valid persistence strategy.\nPrisma was selected because its complete development workflow currently provides greater value for Orion while explicit SQL remains available for cases where Prisma's abstraction is insufficient.\n"
   }
 ]

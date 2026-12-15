@@ -26,3 +26,5 @@ For a new decision, read [authoring policy](authoring.md), inspect related recor
 | [ADR-0016](0016-license-the-orion-foundation-under-apache-2-0.md) | License the Orion Foundation under Apache-2.0 |
 | [ADR-0017](0017-start-derived-projects-from-a-clean-foundation-baseline.md) | Start Derived Projects from a Clean Foundation Baseline |
 | [ADR-0018](0018-isolate-internal-documentation-from-product-distribution.md) | Isolate Internal Documentation from Product Distribution |
+| [ADR-0019](0019-preserve-product-work-during-foundation-upgrades.md) | Preserve Product Work During Foundation Upgrades |
+| [ADR-0020](0020-separate-product-design-and-verify-reusable-ui.md) | Separate Product Design and Verify Reusable UI |

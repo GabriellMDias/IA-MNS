@@ -1,0 +1,17 @@
+# {{NAME}} interaction patterns
+
+[Decision and evidence](README.md) · [Component policy](../../architecture/web-components.md) · [Component reference](../../generated/components/web.md)
+
+Use `pnpm ui:catalog` and inspect `/docs/design-system/patterns` and `/docs/components`. Use `pnpm ui:usage` to locate working examples before introducing a control.
+
+| Decision | Product guidance |
+| --- | --- |
+| Existing components to reuse and relevant product-specific variations | Pending |
+| Native controls, project UI, external library or combination and rationale | Pending |
+| Action hierarchy, destructive operations, confirmation and undo | Pending |
+| Form labels, submission, validation, error recovery and announcements | Pending |
+| Search, filters, loading, empty results, access denial and retry | Pending |
+| Keyboard, pointer, touch and focus management | Pending |
+| Content voice, language, localisation and error wording | Pending |
+
+For a foundational UI dependency, follow [dependency review](../../contributing.md#change-workflow) and record a [product decision](../adr/README.md) when needed. Record behaviour in the owning module and reusable guidance in the catalog. Link them here. Use state-specific tests for the approved workflow, including focus visibility and recovery without duplicate writes.

@@ -2,16 +2,13 @@ import {
   createRootRoute,
   createRoute,
   lazyRouteComponent,
-  Link,
   Outlet,
   useRouterState,
 } from "@tanstack/react-router";
-import brandMark from "./assets/brand-mark.svg";
 import { HomePage } from "./home.js";
-import { useModuleNavigation } from "./module-navigation.js";
+import { ProductLayout } from "./product-layout.js";
 
 function Shell() {
-  const navigation = useModuleNavigation();
   const isDocumentation = useRouterState({
     select: (state) =>
       __ORION_INTERNAL_DOCS__ &&
@@ -21,25 +18,9 @@ function Shell() {
   // The engineering portal owns its layout; application UI stays repository-owned.
   if (__ORION_INTERNAL_DOCS__ && isDocumentation) return <Outlet />;
   return (
-    <div className="app-shell">
-      <header className="site-header">
-        <div className="site-header-inner">
-          <Link to="/" className="brand">
-            <img src={brandMark} alt="" width="32" height="32" />
-            {__PROJECT_NAME__}
-          </Link>
-          <nav aria-label="Application" className="header-nav">
-            {navigation.map((Item, index) => (
-              <Item key={index} />
-            ))}
-            {__ORION_INTERNAL_DOCS__ && <Link to="/docs">Documentation</Link>}
-          </nav>
-        </div>
-      </header>
-      <main className="main-content">
-        <Outlet />
-      </main>
-    </div>
+    <ProductLayout>
+      <Outlet />
+    </ProductLayout>
   );
 }
 
@@ -65,9 +46,10 @@ function createDocumentationRoutes() {
     () => import("./documentation.js"),
     "DocumentationPage",
   );
+  // The index route owns the empty path ahead of the detail splat.
   const documentationRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: "/docs",
+    path: "/docs/",
     component: documentationComponent,
     validateSearch: documentationSearch,
   });

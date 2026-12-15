@@ -1,6 +1,6 @@
 # Technology Decision Map
 
-This is a navigation summary, not an independent technology specification. Each linked ADR owns the decision, exceptions, rationale, and version policy. Every record listed below currently states `accepted`, with ADR-0014 partly superseded by ADR-0017; workspace tooling, the API runtime with composable modules and PostgreSQL support, generated SDK, web shell, documentation portal, and project-derivation tooling exist. Consult [validation availability](../validation.md) before running commands.
+Each linked ADR owns the decision, exceptions, rationale and version policy. The selected directions below are accepted. ADR-0015 and ADR-0017 supersede specific parts of ADR-0014. Consult [validation availability](../validation.md) for implemented capabilities and the [ADR index](../adr/README.md) for proposals.
 
 ## Selected directions
 
@@ -19,8 +19,10 @@ This is a navigation summary, not an independent technology specification. Each 
 | [ADR-0011](../adr/0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md) | GitHub Actions and Renovate; available GitHub security capabilities | Same validation as local development; immutable action pins; automerge off initially; CI does not select CD. | [Policy](continuous-integration.md) |
 | [ADR-0012](../adr/0012-verify-jwt-access-tokens-at-the-first-api-boundary.md) | Locally verified JWT bearer access tokens for the first API | Provider-independent issuer/audience/JWKS verification and stable application principal mapping; no concrete provider selected. | [Policy](../security/authentication.md) |
 | [ADR-0013](../adr/0013-keep-agents-md-as-the-agent-neutral-instruction-source.md) | `AGENTS.md` hierarchy as the only agent instruction source | Tool-specific files are thin discovery adapters only; currently a Gemini CLI setting. | [Policy](agent-instructions.md) |
-| [ADR-0014](../adr/0014-derive-projects-from-orion-through-git-ancestry-with-recorded-provenance.md) | Projects derived from Orion by Git ancestry with `.orion/project.json` provenance | Fetch-only `orion-upstream`, reviewed upgrade merges, immutable commits instead of a release scheme. | [Policy](../project-derivation.md) |
-| [ADR-0017](../adr/0017-start-derived-projects-from-a-clean-foundation-baseline.md) | Derived projects start from a clean baseline | `.orion/derivation.json` separates shared, foundation-only, and project-owned content; initialization removes the reference implementation and foundation history and applies the project identity. | [Policy](../project-derivation.md) |
+| [ADR-0014](../adr/0014-derive-projects-from-orion-through-git-ancestry-with-recorded-provenance.md) | Projects derived from Orion by Git ancestry with `.orion/project.json` provenance | Fetch-only `orion-upstream`, reviewed upgrade merges and exact commit ancestry. | [Policy](../project-derivation.md) |
+| [ADR-0015](../adr/0015-name-stable-orion-foundation-revisions-with-semantic-tags.md) | Immutable annotated tags name stable revisions | The commit SHA remains the technical identity. | [Policy](../versioning.md) |
+| [ADR-0016](../adr/0016-license-the-orion-foundation-under-apache-2-0.md) | Apache-2.0 for Orion | Products decide how to license their independent work. | [License](../../LICENSE) |
+| [ADR-0017](../adr/0017-start-derived-projects-from-a-clean-foundation-baseline.md) | Derived projects start from a clean baseline | Initialization removes the example and upstream tracking documents from the product tree while preserving Git history. | [Policy](../project-derivation.md) |
 | [ADR-0018](../adr/0018-isolate-internal-documentation-from-product-distribution.md) | Internal documentation excluded from default production artifacts | Complete local engineering knowledge; explicit protected internal builds; independent approved sources and UI for product/public documentation. Complements ADR-0017's source retention. | [Policy](living-documentation.md) |
 
 ## Deliberately unresolved or conditional choices

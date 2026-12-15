@@ -10,12 +10,17 @@ The [project plan](docs/project/implementation-plan.md) and [project human actio
 
 ## Start here
 
+**Before the first product screen**, follow the [design brief](docs/project/design/README.md) with the project owner. Confirm the direction, record [PH-07](docs/project/human-actions.md#ph-07) and implement the approved theme. The neutral page is temporary. Independent backend work can proceed during design discovery.
+
 | Task | Entry point |
 | --- | --- |
+| Define or review the interface | [Product design](docs/project/design/README.md), [visual identity](docs/project/design/visual-identity.md), [layout](docs/project/design/layout.md), [patterns](docs/project/design/interaction-patterns.md) |
+| Find working UI before writing code | `pnpm ui:catalog`, then `/docs/design-system` and `/docs/components`. Inspect actual usage with `pnpm ui:usage`. |
 | Find the policy for a change | [Documentation task index](docs/README.md) |
 | Understand contributor and agent obligations | [Global instructions](AGENTS.md), [contributing workflow](docs/contributing.md), [agent tool compatibility](docs/architecture/agent-instructions.md) |
 | Understand architecture and code placement | [Principles](docs/architecture/principles.md), [repository structure](docs/architecture/repository-structure.md) |
-| Add a product capability | [API modules](apps/api/README.md#modules), [web modules](apps/web/README.md#modules), [{{FOUNDATION_NAME}}'s reference implementation](docs/project-derivation.md#orions-reference-implementation) |
+| Build and verify the first product module | [First module](docs/first-module.md), [focused checks](docs/validation.md#focused-checks), [{{FOUNDATION_NAME}}'s reference implementation](docs/project-derivation.md#orions-reference-implementation) |
+| Record a product architecture decision | [Product decisions](docs/project/adr/README.md), [foundation decisions](docs/adr/README.md) |
 | Find a selected technology or its rationale | [Technology map](docs/architecture/technology-decisions.md), [ADR index](docs/adr/README.md) |
 | Determine available verification | [Validation](docs/validation.md) |
 | Reproduce the local workflow | [Development setup](docs/setup.md) |

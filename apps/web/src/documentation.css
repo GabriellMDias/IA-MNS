@@ -1,7 +1,26 @@
+:where(.docs-workspace a) {
+  color: #155c9b;
+}
+:where(.docs-workspace :focus-visible) {
+  outline: 3px solid #256ec3;
+  outline-offset: 3px;
+}
+:where(.docs-workspace button) {
+  color: #133957;
+  background: #fff;
+  border: 1px solid #b5c4d2;
+  border-radius: 7px;
+  padding: 0.65rem 1rem;
+}
+:where(.docs-workspace button:disabled) {
+  opacity: 0.6;
+  cursor: default;
+}
 .docs-workspace select {
   font: inherit;
 }
 .docs-workspace {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   --docs-ink: #172c3e;
   --docs-muted: #536677;
   --docs-border: #dce4e9;
@@ -86,6 +105,7 @@
 }
 .docs-rail nav > a {
   display: block;
+  overflow-wrap: anywhere;
   color: #42576a;
   font-size: 0.86rem;
   text-decoration: none;
@@ -864,10 +884,4 @@
 .docs-component-categories a[aria-current] {
   background: #e7f0f7;
   font-weight: 650;
-}
-.docs-workspace .docs-example-theme {
-  --ui-color-action: #254e46;
-  --ui-color-on-action: #fff;
-  --ui-radius: 1.2rem;
-  margin-top: 1rem;
 }

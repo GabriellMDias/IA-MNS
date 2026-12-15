@@ -4,6 +4,7 @@ import { rootRoute } from "../shell.js";
 import { AccessTokenForm } from "./access-token-form.js";
 import type { Scope } from "./api.js";
 import { CredentialProvider, useCredential } from "./credential.js";
+import { DraftProvider } from "./draft.js";
 import { DetailRoute, ListPage } from "./pages.js";
 import "./approval-requests.css";
 
@@ -37,7 +38,9 @@ function CredentialGate() {
           Disconnect
         </button>
       </div>
-      <Outlet />
+      <DraftProvider>
+        <Outlet />
+      </DraftProvider>
     </>
   );
 }

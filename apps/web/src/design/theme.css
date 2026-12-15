@@ -1,0 +1,266 @@
+/* Presentation for this repository only. */
+.app-shell {
+  min-height: 100vh;
+  font-family: var(--ui-font-family);
+  font-size: var(--ui-font-size);
+  color: var(--ui-color-text);
+  background: var(--ui-color-canvas);
+}
+:where(.app-shell) a {
+  color: #155c9b;
+}
+:where(.app-shell) button {
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius);
+  padding: 0.65rem 1rem;
+  color: #133957;
+  background: var(--ui-color-surface);
+}
+:where(.app-shell) button:disabled {
+  opacity: 0.6;
+}
+:where(.app-shell) :focus-visible {
+  outline: 3px solid var(--ui-color-focus);
+  outline-offset: 3px;
+}
+:where(.app-shell) .site-header {
+  background: #142f46;
+  color: #fff;
+}
+:where(.app-shell) .site-header-inner {
+  max-width: var(--ui-layout-width);
+  margin: auto;
+  padding: 1.1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+:where(.app-shell) .brand {
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+:where(.app-shell) .brand img {
+  width: 32px;
+  height: 32px;
+  padding: 3px;
+  margin-right: 0.55rem;
+  vertical-align: middle;
+  object-fit: contain;
+  background: #f7f9fa;
+  border-radius: 6px;
+}
+:where(.app-shell) .brand span {
+  font-size: 0.67rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #c9dae6;
+}
+:where(.app-shell) .header-note {
+  font-size: 0.8rem;
+  color: #b9cbd8;
+}
+:where(.app-shell) .header-nav a {
+  color: #fff;
+  font-size: 0.9rem;
+}
+:where(.app-shell) .main-content {
+  max-width: var(--ui-layout-width);
+  margin: auto;
+  padding: 2rem 1.5rem 5rem;
+}
+:where(.app-shell) .page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin: 1.2rem 0 2rem;
+}
+:where(.app-shell) .page-heading h1,
+:where(.app-shell) .home-panel h1 {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.15;
+  margin: 0.3rem 0 0.55rem;
+}
+:where(.app-shell) .page-heading p {
+  margin: 0.2rem 0;
+  color: #55677a;
+}
+:where(.app-shell) .page-heading .eyebrow {
+  color: #24689f;
+}
+:where(.app-shell) .eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #24689f;
+}
+:where(.app-shell) .two-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+:where(.app-shell) .panel {
+  background: var(--ui-color-surface);
+  border: 1px solid #d7e0e7;
+  border-radius: 12px;
+  box-shadow: var(--ui-shadow);
+  padding: 1.6rem;
+  min-width: 0;
+}
+:where(.app-shell) .panel h2 {
+  margin: 0.2rem 0 1rem;
+  font-size: 1.25rem;
+}
+:where(.app-shell) .panel h3 {
+  font-size: 1rem;
+  margin: 0.4rem 0;
+}
+:where(.app-shell) .section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+:where(.app-shell) .button-text {
+  border: 0;
+  background: none;
+  color: #155c9b;
+  padding: 0.25rem;
+  text-decoration: underline;
+}
+:where(.app-shell) .button-primary {
+  background: var(--ui-color-action);
+  border-color: var(--ui-color-action);
+  color: var(--ui-color-on-action);
+  font-weight: var(--ui-font-weight-semibold);
+}
+:where(.app-shell) .button-primary:hover:not(:disabled) {
+  background: #124977;
+}
+:where(.app-shell) .tabs {
+  display: flex;
+  gap: 0.4rem;
+  border-bottom: 1px solid #d7e0e7;
+  margin: 0 0 1rem;
+}
+:where(.app-shell) .tabs a {
+  display: inline-block;
+  padding: 0.65rem 0.8rem;
+  text-decoration: none;
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+}
+:where(.app-shell) .tabs a.active {
+  color: #173b5a;
+  border-color: #2574b5;
+}
+:where(.app-shell) .pagination {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+:where(.app-shell) .empty-state {
+  padding: 1.5rem;
+  color: #536879;
+  background: #f7f9fb;
+  border-radius: var(--ui-radius);
+}
+:where(.app-shell) .form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+:where(.app-shell) .form-stack label {
+  font-size: 0.88rem;
+  font-weight: var(--ui-font-weight-semibold);
+}
+:where(.app-shell) .form-stack input,
+:where(.app-shell) .form-stack textarea {
+  border: 1px solid #a9bbca;
+  border-radius: var(--ui-radius);
+  padding: 0.7rem 0.8rem;
+  width: 100%;
+  color: #172b3c;
+  background: var(--ui-color-surface);
+}
+:where(.app-shell) .form-stack textarea {
+  resize: vertical;
+}
+:where(.app-shell) .form-stack button {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+}
+:where(.app-shell) .notice {
+  padding: 0.85rem 1rem;
+  border-radius: var(--ui-radius);
+  line-height: 1.45;
+}
+:where(.app-shell) .notice-error {
+  color: var(--ui-color-danger);
+  background: var(--ui-color-danger-surface);
+  border: 1px solid var(--ui-color-danger-border);
+}
+:where(.app-shell) .notice-success {
+  color: #205d37;
+  background: #edf7ef;
+  border: 1px solid #b9d8c4;
+}
+:where(.app-shell) .notice button {
+  display: block;
+  margin-top: 0.75rem;
+}
+:where(.app-shell) .metadata {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1rem;
+  font-size: 0.83rem;
+  color: #637487;
+  margin-top: 2rem;
+}
+:where(.app-shell) .metadata dd {
+  margin: 0;
+}
+:where(.app-shell) .action-group {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+:where(.app-shell) .hint {
+  color: #617587;
+  line-height: 1.5;
+  font-size: 0.87rem;
+}
+@media (max-width: 760px) {
+  :where(.app-shell) .two-column {
+    grid-template-columns: 1fr;
+  }
+  :where(.app-shell) .site-header-inner,
+  :where(.app-shell) .main-content {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  :where(.app-shell) .header-note {
+    display: none;
+  }
+}
+:where(.app-shell) .header-nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+:where(.app-shell) .home-panel {
+  max-width: 44rem;
+}
+:where(.app-shell) .home-links {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0.8rem 0 1.2rem;
+}

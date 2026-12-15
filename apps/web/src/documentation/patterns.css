@@ -1,0 +1,145 @@
+.product-theme .recipe {
+  --recipe-gap: var(--ui-space-4, 1rem);
+  --recipe-border: 1px solid var(--ui-color-border, #b5c4d2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--recipe-gap);
+  font-family: var(--ui-font-family, inherit);
+  font-size: var(--ui-font-size, 1rem);
+  line-height: 1.5;
+  color: var(--ui-color-text, #182638);
+  background: var(--ui-color-surface, #fff);
+  overflow-wrap: anywhere;
+}
+.product-theme .recipe :is(p, ul, dl, dd, fieldset) {
+  margin: 0;
+}
+.product-theme .recipe [role="status"]:empty {
+  position: absolute;
+}
+.product-theme
+  .recipe
+  :is(
+    .recipe-row,
+    .recipe-controls,
+    .recipe-controls label,
+    .recipe-row label
+  ) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2, 0.5rem) var(--recipe-gap);
+  align-items: center;
+}
+.product-theme .recipe .recipe-controls {
+  min-inline-size: 0;
+  border: 0;
+  border-bottom: var(--recipe-border);
+  padding: 0 0 var(--recipe-gap);
+}
+.product-theme .recipe legend {
+  padding: 0;
+  margin-bottom: var(--ui-space-2, 0.5rem);
+  font-weight: var(--ui-font-weight-semibold, 650);
+}
+.product-theme
+  .recipe
+  :is(.recipe-controls label, .recipe-row label, label.recipe-row) {
+  gap: var(--ui-space-2, 0.5rem);
+}
+.product-theme .recipe input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--ui-color-action, #185f9b);
+}
+.product-theme .recipe :is(input[type="checkbox"], label, summary) {
+  cursor: pointer;
+}
+.product-theme .recipe .ui-field-control {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.product-theme .recipe select {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--ui-color-surface, #fff);
+  border: var(--recipe-border);
+  border-radius: var(--ui-radius, 0.4375rem);
+  padding: var(--ui-space-2, 0.5rem);
+}
+.product-theme .recipe .recipe-token-override {
+  --ui-color-action: #254e46;
+  --ui-color-on-action: #fff;
+  --ui-radius: 1.2rem;
+}
+.product-theme .recipe ul {
+  list-style: none;
+  padding: 0;
+}
+.product-theme .recipe :is(li, dl > div) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: var(--recipe-gap);
+  padding: var(--ui-space-2, 0.5rem) 0;
+  border-bottom: var(--recipe-border);
+}
+.product-theme .recipe :is(dt, .recipe-note, [role="status"]) {
+  font-size: 0.9em;
+  color: var(--ui-color-muted, #536677);
+}
+.product-theme .recipe :is(dd, caption) {
+  font-weight: var(--ui-font-weight-semibold, 650);
+}
+.product-theme .recipe details {
+  margin: 0;
+  border: var(--recipe-border);
+  border-radius: var(--ui-radius, 0.4375rem);
+  padding: var(--ui-space-3, 0.75rem);
+}
+.product-theme .recipe :is(details, dialog) p {
+  margin: var(--ui-space-3, 0.75rem) 0;
+}
+.product-theme .recipe .recipe-scroll {
+  overflow-x: auto;
+}
+.product-theme .recipe table {
+  width: 100%;
+  font-size: 0.9em;
+  border-collapse: collapse;
+}
+.product-theme .recipe :is(th, td, caption) {
+  padding: var(--ui-space-2, 0.5rem);
+  text-align: start;
+  vertical-align: middle;
+  background: var(--ui-color-surface, #fff);
+  color: inherit;
+  border-bottom: var(--recipe-border);
+  overflow-wrap: normal;
+}
+.product-theme .recipe dialog {
+  box-sizing: border-box;
+  width: min(26rem, 100% - 2rem);
+  padding: calc(1.5 * var(--recipe-gap));
+  border: var(--recipe-border);
+  border-radius: var(--ui-radius, 0.4375rem);
+  color: inherit;
+  background: inherit;
+}
+.product-theme .recipe dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+.product-theme .recipe .recipe-danger {
+  color: var(--ui-color-danger, #812723);
+  border-color: currentColor;
+}
+.product-theme .recipe:focus-visible,
+.product-theme
+  .recipe
+  :is(select, summary, input[type="checkbox"], .recipe-scroll):focus-visible {
+  outline: 3px solid var(--ui-color-focus, #256ec3);
+  outline-offset: 2px;
+}

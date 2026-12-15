@@ -5,6 +5,8 @@
   "owner": "Web UI",
   "summary": "A native action button with explicit variants and safe pending behavior.",
   "usage": "Use for actions. Use a link for navigation. Keep a visible accessible name; choose type=submit explicitly inside forms. Native button props and refs are forwarded.",
+  "avoid": "Avoid a second primary action in the same group. Give separate actions distinct labels, such as Save changes and Discard changes.",
+  "responsive": "Let actions wrap or stack on a narrow screen. Keep keyboard order aligned with the visual order and preserve each label while pending.",
   "accessibility": "Uses a native button and visible focus. Pending disables activation and sets aria-busy; preserve meaningful button text while work is pending.",
   "props": [
     {
@@ -51,15 +53,30 @@
     {
       "id": "button-states",
       "label": "Action states and product styling",
-      "description": "Local actions, disabled and pending states, and a scoped token override.",
-      "code": "<Button variant=\"primary\" onClick={save}>Save</Button>\n<Button pending>Saving…</Button>",
-      "live": true
+      "description": "Change the main action's variant and availability. Compare it with fixed states and a scoped token override.",
+      "source": "apps/web/src/documentation/recipes/button-states.tsx",
+      "live": true,
+      "code": "import { useState } from \"react\";\nimport { Button } from \"../../components.js\";\n\nexport function ButtonStates() {\n  const [primary, setPrimary] = useState(true);\n  const [pending, setPending] = useState(false);\n  const [disabled, setDisabled] = useState(false);\n  const [message, setMessage] = useState(\"\");\n\n  function save() {\n    setMessage(\"Demonstration action selected and no request was made.\");\n  }\n\n  return (\n    <div className=\"recipe\">\n      <fieldset className=\"recipe-controls\">\n        <legend>Save action</legend>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={primary}\n            onChange={(event) => setPrimary(event.target.checked)}\n          />\n          Primary\n        </label>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={pending}\n            onChange={(event) => setPending(event.target.checked)}\n          />\n          Pending\n        </label>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={disabled}\n            onChange={(event) => setDisabled(event.target.checked)}\n          />\n          Disabled\n        </label>\n      </fieldset>\n      <div className=\"recipe-row\">\n        <Button\n          variant={primary ? \"primary\" : \"secondary\"}\n          pending={pending}\n          disabled={disabled}\n          onClick={save}\n        >\n          {pending ? \"Saving…\" : \"Save example\"}\n        </Button>\n        <Button disabled>Disabled action</Button>\n        <Button pending>Saving example…</Button>\n      </div>\n      <div className=\"recipe-token-override\">\n        <Button variant=\"primary\" onClick={save}>\n          Product token override\n        </Button>\n      </div>\n      <p role=\"status\">{message}</p>\n    </div>\n  );\n}"
     }
   ],
   "id": "Button",
   "exportName": "Button",
   "source": "apps/web/src/components.tsx",
   "metadataSource": "apps/web/src/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/approval-requests/access-token-form.tsx",
+      "url": "https://github.com/GabriellMDias/Orion/blob/main/apps/web/src/approval-requests/access-token-form.tsx"
+    },
+    {
+      "file": "apps/web/src/approval-requests/pages.tsx",
+      "url": "https://github.com/GabriellMDias/Orion/blob/main/apps/web/src/approval-requests/pages.tsx"
+    },
+    {
+      "file": "apps/web/src/components.tsx",
+      "url": "https://github.com/GabriellMDias/Orion/blob/main/apps/web/src/components.tsx"
+    }
+  ],
   "kind": "component",
   "sourceUrl": "https://github.com/GabriellMDias/Orion/blob/main/apps/web/src/components.tsx",
   "metadataUrl": "https://github.com/GabriellMDias/Orion/blob/main/apps/web/src/components.docs.json"

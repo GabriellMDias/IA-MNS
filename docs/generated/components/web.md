@@ -31,12 +31,24 @@ Accessibility: Provides a labeled required password field and a native submit ac
 
 Usage: Keep credential handling inside this feature. Reuse Button and TextField for shared presentation; this form is not a general login, session or refresh component.
 
+Avoid: Use a regular form for public data entry. Never reuse this workflow to persist credentials.
+
+Responsive behavior: Keep the label, field and submit action together, with space for a wrapped connection error.
+
+### Product usage
+
+- [apps/web/src/approval-requests/routes.tsx](../../../apps/web/src/approval-requests/routes.tsx)
+
 ### Examples
 
 - **Feature-owned connection form** (`access-token-form-usage`): Source example only; the catalog never connects credentials or calls an identity service.
 
 ```tsx
-<AccessTokenForm showLocalIdentity={false} onConnect={connectInMemory} />
+import { AccessTokenForm } from "./access-token-form.js";
+
+export function ConnectionExample() {
+  return <AccessTokenForm showLocalIdentity={false} onConnect={() => {}} />;
+}
 ```
 
 
@@ -70,13 +82,86 @@ Accessibility: Uses a native button and visible focus. Pending disables activati
 
 Usage: Use for actions. Use a link for navigation. Keep a visible accessible name; choose type=submit explicitly inside forms. Native button props and refs are forwarded.
 
+Avoid: Avoid a second primary action in the same group. Give separate actions distinct labels, such as Save changes and Discard changes.
+
+Responsive behavior: Let actions wrap or stack on a narrow screen. Keep keyboard order aligned with the visual order and preserve each label while pending.
+
+### Product usage
+
+- [apps/web/src/approval-requests/access-token-form.tsx](../../../apps/web/src/approval-requests/access-token-form.tsx)
+- [apps/web/src/approval-requests/pages.tsx](../../../apps/web/src/approval-requests/pages.tsx)
+- [apps/web/src/components.tsx](../../../apps/web/src/components.tsx)
+
 ### Examples
 
-- **Action states and product styling** (`button-states`): Local actions, disabled and pending states, and a scoped token override.
+- **Action states and product styling** (`button-states`): Change the main action's variant and availability. Compare it with fixed states and a scoped token override.
+
+[Example source](../../../apps/web/src/documentation/recipes/button-states.tsx)
 
 ```tsx
-<Button variant="primary" onClick={save}>Save</Button>
-<Button pending>Saving…</Button>
+import { useState } from "react";
+import { Button } from "../../components.js";
+
+export function ButtonStates() {
+  const [primary, setPrimary] = useState(true);
+  const [pending, setPending] = useState(false);
+  const [disabled, setDisabled] = useState(false);
+  const [message, setMessage] = useState("");
+
+  function save() {
+    setMessage("Demonstration action selected and no request was made.");
+  }
+
+  return (
+    <div className="recipe">
+      <fieldset className="recipe-controls">
+        <legend>Save action</legend>
+        <label>
+          <input
+            type="checkbox"
+            checked={primary}
+            onChange={(event) => setPrimary(event.target.checked)}
+          />
+          Primary
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={pending}
+            onChange={(event) => setPending(event.target.checked)}
+          />
+          Pending
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={disabled}
+            onChange={(event) => setDisabled(event.target.checked)}
+          />
+          Disabled
+        </label>
+      </fieldset>
+      <div className="recipe-row">
+        <Button
+          variant={primary ? "primary" : "secondary"}
+          pending={pending}
+          disabled={disabled}
+          onClick={save}
+        >
+          {pending ? "Saving…" : "Save example"}
+        </Button>
+        <Button disabled>Disabled action</Button>
+        <Button pending>Saving example…</Button>
+      </div>
+      <div className="recipe-token-override">
+        <Button variant="primary" onClick={save}>
+          Product token override
+        </Button>
+      </div>
+      <p role="status">{message}</p>
+    </div>
+  );
+}
 ```
 
 
@@ -92,7 +177,7 @@ Source: [apps/web/src/components.tsx](../../../apps/web/src/components.tsx) (exp
 
 | Name | Type | Meaning | Required | Default |
 | --- | --- | --- | --- | --- |
-| `type` | `Text-entry native input types` | Supports text, email, password, search, tel, url, number and native date/time inputs. Use separate native controls for checkbox, radio, file, range or other selection behavior. | No | text |
+| `type` | `'text' \| 'email' \| 'password' \| 'search' \| 'tel' \| 'url' \| 'number' \| 'date' \| 'time' \| 'datetime-local' \| 'month' \| 'week'` | Supports text, email, password, search, tel, url, number and native date/time inputs. Use separate native controls for checkbox, radio, file, range or other selection behavior. | No | text |
 | `label` | `string` | Persistent accessible label; a placeholder cannot replace it. | Yes | — |
 | `id` | `string` | Optional DOM id; a stable useId value is generated when absent. | No | Generated with useId |
 | `hint` | `string` | Optional help linked to the input through aria-describedby. | No | — |
@@ -112,13 +197,79 @@ Accessibility: Associates label and input through a stable id; links hint and er
 
 Usage: Use for a single native input with a persistent label. The caller owns value, validation and submission. Keep domain-specific validation and credentials in the feature; use other native controls for multiline text or selection.
 
+Avoid: Use a textarea for notes and a select or radio group for fixed choices. Keep instructions visible after the user starts typing.
+
+Responsive behavior: Let the field fill its container. Stack related fields before labels or errors become cramped and allow long messages to wrap.
+
+### Product usage
+
+- [apps/web/src/approval-requests/access-token-form.tsx](../../../apps/web/src/approval-requests/access-token-form.tsx)
+- [apps/web/src/approval-requests/pages.tsx](../../../apps/web/src/approval-requests/pages.tsx)
+
 ### Examples
 
-- **Labeled input and validation** (`text-field-states`): Synthetic form input with a hint, validation message and disabled state.
+- **Labeled input and validation** (`text-field-states`): Type a sample name and try the required, disabled and validation states.
+
+[Example source](../../../apps/web/src/documentation/recipes/text-field-states.tsx)
 
 ```tsx
-<TextField label="Name" hint="Shown to your colleagues." required />
-<TextField label="Email" type="email" error="Enter an email address." />
+import { useState } from "react";
+import { TextField } from "../../components.js";
+
+export function TextFieldStates() {
+  const [required, setRequired] = useState(true);
+  const [disabled, setDisabled] = useState(false);
+  const [showError, setShowError] = useState(true);
+  return (
+    <div className="recipe">
+      <fieldset className="recipe-controls">
+        <legend>Field states</legend>
+        <label>
+          <input
+            type="checkbox"
+            checked={required}
+            onChange={(event) => setRequired(event.target.checked)}
+          />
+          Require name
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={disabled}
+            onChange={(event) => setDisabled(event.target.checked)}
+          />
+          Disable name
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={showError}
+            onChange={(event) => setShowError(event.target.checked)}
+          />
+          Show email error
+        </label>
+      </fieldset>
+      <TextField
+        label="Example name"
+        hint="Only used inside this preview."
+        required={required && !disabled}
+        disabled={disabled}
+        autoComplete="off"
+      />
+      <TextField
+        label="Example email"
+        type="email"
+        error={showError ? "Enter an email address." : undefined}
+        autoComplete="off"
+      />
+      <TextField
+        label="Disabled example"
+        disabled
+        defaultValue="Synthetic value"
+      />
+    </div>
+  );
+}
 ```
 
 
@@ -134,11 +285,11 @@ Source: [apps/web/src/components.tsx](../../../apps/web/src/components.tsx) (exp
 
 | Name | Type | Meaning | Required | Default |
 | --- | --- | --- | --- | --- |
-| `error` | `unknown` | Mapped through the shared public failure-message boundary. | See type | — |
-| `operation` | `read \| create \| write` | Selects the failure wording; failed or lost writes are reported as unknown outcomes. Defaults to read. | See type | — |
-| `messages` | `Record<string, string> (optional)` | Module-specific wording for its own stable error codes. | See type | — |
-| `onReload` | `() => void` | Optional recovery action when current data can be refreshed. | See type | — |
-| `reloadLabel` | `string (optional)` | Accessible name of the reload action; defaults to Reload. | See type | — |
+| `error` | `unknown` | Mapped through the shared public failure-message boundary. | Yes | — |
+| `operation` | `read \| create \| write` | Selects the failure wording. Failed or lost writes are reported as unknown outcomes. | No | read |
+| `messages` | `Readonly<Record<string, string>>` | Module-specific wording for its own stable error codes. | No | — |
+| `onReload` | `() => void` | Recovery action when current data can be refreshed. | No | — |
+| `reloadLabel` | `string` | Accessible name of the reload action. | No | Reload |
 
 ### States
 
@@ -149,6 +300,62 @@ Accessibility: Uses role=alert so the failure is announced; the optional reload 
 
 Usage: Pass the original error to preserve stable-code mapping. Offer reload only when the current data can be refreshed, and never imply that an unknown write outcome failed.
 
+Avoid: Place correctable input errors beside their fields. Never offer an automatic retry when the result of a write is unknown.
+
+Responsive behavior: Allow the message to wrap and keep recovery controls below it. Check long messages and enlarged text without clipping.
+
+### Product usage
+
+- [apps/web/src/approval-requests/pages.tsx](../../../apps/web/src/approval-requests/pages.tsx)
+
 ### Examples
 
-- **Unavailable service with reload** (`unavailable-reload`): A synthetic SERVICE_UNAVAILABLE response; no live request is involved.
+- **Unavailable service with reload** (`unavailable-reload`): Compare a failed read and an uncertain write using the same synthetic SERVICE_UNAVAILABLE response.
+
+[Example source](../../../apps/web/src/documentation/recipes/unavailable-reload.tsx)
+
+```tsx
+import { useState } from "react";
+import { ErrorNotice } from "../../components.js";
+import { ApiFailure } from "../../api-client.js";
+
+const unavailable = new ApiFailure(
+  503,
+  "SERVICE_UNAVAILABLE",
+  "example",
+  "The service is unavailable.",
+);
+
+export function UnavailableReload() {
+  const [write, setWrite] = useState(false);
+  const [message, setMessage] = useState("");
+  return (
+    <div className="recipe">
+      <label className="recipe-row">
+        <input
+          type="checkbox"
+          checked={write}
+          onChange={(event) => {
+            setWrite(event.target.checked);
+            setMessage("");
+          }}
+        />
+        Show an uncertain update
+      </label>
+      <ErrorNotice
+        error={unavailable}
+        operation={write ? "write" : "read"}
+        onReload={
+          write
+            ? undefined
+            : () =>
+                setMessage(
+                  "Demonstration reload selected. No request was made.",
+                )
+        }
+      />
+      <p role="status">{message}</p>
+    </div>
+  );
+}
+```

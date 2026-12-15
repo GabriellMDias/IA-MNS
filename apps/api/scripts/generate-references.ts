@@ -2,9 +2,11 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { configReference } from "../src/config.js";
+import { createDatabase } from "../src/database.js";
 import { publicErrorRegistry } from "../src/error-registry.js";
 import { apiModules } from "../src/modules.js";
 import { generateOpenApi } from "./openapi.js";
+import { assertModuleRoutes } from "./route-contracts.js";
 import { generateDatabaseReference } from "./database-reference.js";
 import {
   assertPrismaSchemaMatchesDatabase,
@@ -63,8 +65,14 @@ if (!write && process.argv[2] !== "--check")
 const normalizeLineEndings = (value: string) => value.replace(/\r\n?/g, "\n");
 generated.push({
   path: resolve(root, "docs/generated/database/schema.md"),
-  content: await withMigratedDatabase(async (_runtimeUrl, migrationUrl) => {
+  content: await withMigratedDatabase(async (runtimeUrl, migrationUrl) => {
     await assertPrismaSchemaMatchesDatabase(migrationUrl);
+    const database = createDatabase(runtimeUrl);
+    try {
+      await assertModuleRoutes(apiModules, database);
+    } finally {
+      await database.$disconnect();
+    }
     return generateDatabaseReference(migrationUrl);
   }),
 });

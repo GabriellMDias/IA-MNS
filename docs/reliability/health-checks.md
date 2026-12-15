@@ -10,7 +10,7 @@ The implemented [health contracts](../../apps/api/src/health-contracts.ts), [han
 | --- | --- |
 | `/health/startup` | Unavailable while lifecycle is `starting`; successful after leaving that phase |
 | `/health/live` | Successful until lifecycle reaches `stopped`; does not query PostgreSQL |
-| `/health/ready` | Successful only in `ready`, plus the feature's database check when configured; dependency failure or a 500 ms wait deadline makes it unavailable |
+| `/health/ready` | Requires `ready` both before and after the configured database check. Starting drain during that check, a dependency failure or a 500 ms wait deadline makes it unavailable. |
 
 [Bootstrap](../../apps/api/src/main.ts) validates configuration, checks configured database connectivity, listens, then marks ready. Shutdown begins drain before closing HTTP and resources. Ordinary requests during draining/stopped receive a safe unavailable response. The readiness wait deadline does not itself cancel the underlying database operation. The current handler verifies connectivity, not full schema compatibility or every business capability.
 

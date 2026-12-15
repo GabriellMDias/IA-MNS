@@ -9,7 +9,6 @@ import {
   mkdirSync,
   readFileSync,
   realpathSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -35,6 +34,7 @@ export const fetchOnlyPushUrl = "orion-upstream-is-fetch-only";
 export const derivationContractPath = ".orion/derivation.json";
 export const projectPlanPath = "docs/project/implementation-plan.md";
 export const projectHumanActionsPath = "docs/project/human-actions.md";
+const designRecordPath = "docs/project/design/README.md";
 const releaseRegistryPath = "apps/api/prisma/release-history.json";
 const templateDirectory = "tooling/project/templates";
 // Files whose workspace package references are renamed to the project scope.
@@ -413,51 +413,60 @@ export function foundationScopeReferences(
   );
 }
 
-// Rename workspace package references (manifests, lockfile, imports) and the
-// root package name. Idempotent, so upgrades can reapply it after merging.
-function renameWorkspaceScope(
+// Use the same plan for the preview and the write, including the root package.
+function workspaceEdits(
   root: string,
   contract: DerivationContract,
   packageScope: string,
   skipped = new Set<string>(),
-): string[] {
-  const changed: string[] = [];
+): Map<string, string> {
+  const changed = new Map<string, string>();
   for (const path of foundationScopeReferences(root, contract)) {
-    if (skipped.has(path)) continue;
+    if (
+      skipped.has(path) ||
+      contract.foundationOnly.some((prefix) => within(path, prefix))
+    )
+      continue;
     const target = mutationPath(root, path);
-    writeFileSync(
-      target,
+    changed.set(
+      path,
       readFileSync(target, "utf8").replaceAll(
         `${contract.workspaceScope}/`,
         `${packageScope}/`,
       ),
     );
-    changed.push(path);
   }
   if (skipped.has("package.json")) return changed;
   const rootPackage = mutationPath(root, "package.json");
-  const source = readFileSync(rootPackage, "utf8");
+  const source =
+    changed.get("package.json") ?? readFileSync(rootPackage, "utf8");
   const manifest = JSON.parse(source) as Record<string, unknown>;
   if (manifest.name !== packageScope.slice(1)) {
-    writeFileSync(
-      rootPackage,
+    changed.set(
+      "package.json",
       `${JSON.stringify({ ...manifest, name: packageScope.slice(1) }, null, 2)}\n`,
     );
-    if (!changed.includes("package.json")) changed.push("package.json");
   }
   return changed;
 }
 
-// Remove foundation-only paths, whether tracked, conflicted, or untracked.
-function removeFoundationOnly(
+function applyWorkspaceEdits(root: string, edits: Map<string, string>): void {
+  for (const [path, source] of edits)
+    writeFileSync(mutationPath(root, path), source);
+}
+
+// A merge's worktree and index can each contain local changes. Verify both
+// against the incoming Git objects, including the incoming side of a
+// modify/delete conflict. Never recursively delete directory contents.
+function planRemovals(
   root: string,
   contract: DerivationContract,
-): string[] {
+  project?: ProjectManifest,
+): { paths: string[]; files: string[] } {
   const present = contract.foundationOnly.filter((path) =>
-    existsSync(resolve(root, path)),
+    existsSync(mutationPath(root, path)),
   );
-  if (present.length === 0) return [];
-  const targets = present.map((path) => mutationPath(root, path));
+  if (present.length === 0) return { paths: [], files: [] };
   // An older project may have adopted a reference migration. Its recorded
   // durable history overrides removal of foundation-only content.
   for (const release of recordedReleases(root)) {
@@ -488,10 +497,126 @@ function removeFoundationOnly(
         );
     }
   }
-  git(root, ["rm", "-r", "-q", "-f", "--ignore-unmatch", "--", ...present]);
-  for (const target of targets)
-    rmSync(target, { recursive: true, force: true });
-  return present;
+  // Intentionally omit --exclude-standard so this includes ignored files.
+  if (git(root, ["ls-files", "--others", "-z", "--", ...present]))
+    throw new DerivationError(
+      "Untracked or ignored files inside foundation-only paths. Preserve them elsewhere before removal.",
+    );
+
+  const incoming = project ? upgradeCommit(root, project) : "HEAD";
+  if (project) {
+    const original = parseDerivationContract(
+      git(root, ["show", `${incoming}:${derivationContractPath}`]),
+    );
+    if (present.some((path) => !original.foundationOnly.includes(path)))
+      throw new DerivationError(
+        "Removal is outside the incoming foundation-only contract",
+      );
+    if (
+      !gitSucceeds(root, [
+        "diff",
+        "--quiet",
+        "--no-renames",
+        "--diff-filter=AMT",
+        project.foundation.baselineCommit,
+        "HEAD",
+        "--",
+        ...present,
+      ])
+    )
+      throw new DerivationError(
+        "Project changes in foundation-only paths require manual review",
+      );
+  }
+
+  const expected = new Map<string, string>();
+  for (const row of git(root, [
+    "ls-tree",
+    "-r",
+    "-z",
+    incoming,
+    "--",
+    ...present,
+  ])
+    .split("\0")
+    .filter(Boolean)) {
+    const [, mode, hash, path] =
+      /^(100(?:644|755)) blob ([a-f0-9]+)\t(.+)$/.exec(row) ?? [];
+    if (!path)
+      throw new DerivationError("Only regular foundation files can be removed");
+    expected.set(path, `${mode} ${hash}`);
+  }
+  const files: string[] = [];
+  for (const row of git(root, ["ls-files", "--stage", "-z", "--", ...present])
+    .split("\0")
+    .filter(Boolean)) {
+    const [, object, stage, path] =
+      /^(100(?:644|755) [a-f0-9]+) ([0-3])\t(.+)$/.exec(row) ?? [];
+    if (!path || stage === "2")
+      throw new DerivationError(
+        "Project-side conflict or non-file in removal plan",
+      );
+    if (stage === "1") continue;
+    if (object !== expected.get(path))
+      throw new DerivationError(
+        `Staged content differs from the foundation: ${path}`,
+      );
+    const target = mutationPath(root, path);
+    const info = lstatSync(target, { throwIfNoEntry: false });
+    if (!info?.isFile())
+      throw new DerivationError(`Missing or replaced foundation file: ${path}`);
+    if (
+      process.platform !== "win32" &&
+      Boolean(info.mode & 0o100) !== object.startsWith("100755 ")
+    )
+      throw new DerivationError(
+        `Local mode change in foundation file: ${path}`,
+      );
+    files.push(path);
+  }
+  if (present.some((prefix) => !files.some((path) => within(path, prefix))))
+    throw new DerivationError(
+      "Removal plan contains a path without tracked foundation files",
+    );
+  const hashes = git(root, [
+    "hash-object",
+    "--no-filters",
+    "--",
+    ...files,
+  ]).split("\n");
+  for (const [i, path] of files.entries())
+    if (hashes[i] !== expected.get(path)?.split(" ")[1])
+      throw new DerivationError(`Local edits in foundation file: ${path}`);
+  return { paths: present, files };
+}
+
+function upgradeCommit(root: string, project: ProjectManifest): string {
+  const { repository, baselineCommit } = project.foundation;
+  const ref = `refs/remotes/${upstreamRemote}/${repository.defaultBranch}`;
+  // Read the single pending merge directly. A branch named MERGE_HEAD
+  // must never be treated as an in-progress merge.
+  const pending = resolve(
+    root,
+    git(root, ["rev-parse", "--git-path", "MERGE_HEAD"]),
+  );
+  const merge = existsSync(pending) ? readFileSync(pending, "utf8").trim() : "";
+  if (
+    !/^[a-f0-9]{40}$/.test(merge) ||
+    merge === baselineCommit ||
+    !configuredRemoteUrl(root, upstreamRemote) ||
+    remoteSafetyErrors(root, project).length ||
+    !isAncestor(root, baselineCommit, "HEAD") ||
+    !isAncestor(root, baselineCommit, merge) ||
+    !isAncestor(root, merge, ref)
+  )
+    throw new DerivationError(
+      "Pruning changes requires an active upgrade merge from the fetched orion-upstream branch",
+    );
+  return merge;
+}
+
+function applyRemovals(root: string, files: string[]): void {
+  if (files.length) git(root, ["rm", "-q", "-f", "--", ...files]);
 }
 
 function protectUpstream(root: string): void {
@@ -731,10 +856,14 @@ export function initializeProject(
   };
   const date = options.date ?? new Date().toISOString().slice(0, 10);
   const files = renderProjectFiles(root, contract, manifest, date);
-  const removed = contract.foundationOnly.filter((path) =>
-    existsSync(resolve(root, path)),
-  );
+  const { paths: removed, files: removalFiles } = planRemovals(root, contract);
+  const tags = git(root, ["tag", "--list"]).split("\n").filter(Boolean);
   const actions = [
+    ...(tags.length
+      ? [
+          `Warning: ${tags.length} local tag(s) already exist and will be preserved. Review git tag --list before publishing product tags. Use git clone --no-tags for a fresh project.`,
+        ]
+      : []),
     `Record ${manifestPath}: project "${manifest.name}" (${projectUrl}) initialized from ${foundation.name} ${head}`,
     `Remove ${removed.length} foundation-only paths listed in ${derivationContractPath}: ${foundation.name}'s reference implementation and its own plan, human actions, and acceptance history`,
     `Write project-owned files: ${[...files.keys()].join(", ")}`,
@@ -748,13 +877,13 @@ export function initializeProject(
 
   try {
     writeManifest(root, manifest);
-    removeFoundationOnly(root, contract);
+    applyRemovals(root, removalFiles);
     for (const [path, content] of files) {
       const target = mutationPath(root, path);
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(target, content);
     }
-    renameWorkspaceScope(root, contract, packageScope);
+    applyWorkspaceEdits(root, workspaceEdits(root, contract, packageScope));
     (options.materialize ?? materializeProject)(root);
     git(root, ["add", "--all"]);
     git(root, [
@@ -789,26 +918,33 @@ export function initializeProject(
  * remove foundation-only paths the merge reintroduced and rename foundation
  * package-scope references. Project-owned files are never touched.
  */
-export function pruneProject(root: string): string[] {
+export function pruneProject(root: string, apply = false): string[] {
   const manifest = requireProject(readManifest(root));
   const contract = readDerivationContract(root);
   const conflicts = git(root, ["diff", "--name-only", "--diff-filter=U", "-z"])
     .split("\0")
     .filter(Boolean);
   const skipped = new Set([...conflicts, ...contract.projectFiles.keys()]);
-  const removed = removeFoundationOnly(root, contract);
-  const renamed = renameWorkspaceScope(
+  const { paths: removed, files: removalFiles } = planRemovals(
     root,
     contract,
-    manifest.packageScope,
-    skipped,
+    manifest,
   );
+  const edits = workspaceEdits(root, contract, manifest.packageScope, skipped);
+  const renamed = [...edits.keys()];
+  if (renamed.length) {
+    if (!removed.length) upgradeCommit(root, manifest);
+    if (!gitSucceeds(root, ["diff", "--quiet", "--", ...renamed]))
+      throw new DerivationError(
+        "Workspace scope changes would stage local edits. Review and stage your resolutions first.",
+      );
+  }
   const actions = [
     removed.length
-      ? `Removed foundation-only paths: ${removed.join(", ")}`
+      ? `${apply ? "Removed" : "Would remove"} foundation-only paths: ${removed.join(", ")}`
       : "No foundation-only paths were present",
     renamed.length
-      ? `Renamed ${contract.workspaceScope} references to ${manifest.packageScope} in: ${renamed.join(", ")}`
+      ? `${apply ? "Renamed" : "Would rename"} ${contract.workspaceScope} references to ${manifest.packageScope} in: ${renamed.join(", ")}`
       : `No ${contract.workspaceScope} references remained`,
   ];
   const remainingConflicts = conflicts.filter(
@@ -818,7 +954,11 @@ export function pruneProject(root: string): string[] {
     actions.push(
       `Skipped unresolved files: ${remainingConflicts.join(", ")}; resolve and stage them, then rerun pnpm orion:prune`,
     );
-  if (renamed.length) git(root, ["add", "--", ...renamed]);
+  if (apply) {
+    applyRemovals(root, removalFiles);
+    applyWorkspaceEdits(root, edits);
+    if (renamed.length) git(root, ["add", "--", ...renamed]);
+  }
   return actions;
 }
 
@@ -1117,6 +1257,81 @@ export function recordBaseline(
   return { previous, next };
 }
 
+// The initial templates, rather than the files supplied by a later upgrade,
+// define whether the project started with a neutral, undecided web layout.
+function designErrors(root: string, initial: string): string[] {
+  if (
+    !gitSucceeds(root, [
+      "cat-file",
+      "-e",
+      `${initial}:${templateDirectory}/design/README.md.tmpl`,
+    ])
+  )
+    return [];
+  const read = (path: string) =>
+    readFileSync(mutationPath(root, path), "utf8")
+      .replaceAll("\r\n", "\n")
+      .trim();
+  try {
+    const metadata = read(designRecordPath).split("\n\n");
+    const fields = ["Status", "Approved by", "Approved on", "Direction"];
+    const [status, reviewer, date, direction] = fields.map((field, index) => {
+      const prefix = `**${field}:** `;
+      const block = metadata[index + 1] ?? "";
+      return block.startsWith(prefix) && !block.includes("\n")
+        ? block.slice(prefix.length).trim()
+        : "";
+    });
+    if (
+      !reviewer ||
+      !date ||
+      !direction ||
+      !["pending", "approved"].includes(status)
+    )
+      return [
+        `${designRecordPath}: preserve the decision fields and use pending or approved status`,
+      ];
+    if (status === "approved") {
+      const day = new Date(date);
+      if (
+        [reviewer, direction].some((value) =>
+          /^(?:pending|tbd|n\/a|none)$/i.test(value),
+        ) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        Number.isNaN(day.getTime()) ||
+        day.toISOString().slice(0, 10) !== date
+      )
+        return [
+          `${designRecordPath}: record the reviewer, valid YYYY-MM-DD date and approved direction`,
+        ];
+      return [];
+    }
+    // Design studies and backend work can proceed before the first product
+    // screen. The three routing and presentation seams remain neutral.
+    const templates = [
+      ["modules", "web-modules"],
+      ["home", "home"],
+      ["product-layout", "product-layout"],
+    ];
+    for (const [file, template] of templates) {
+      const path = `apps/web/src/${file}.tsx`;
+      const original = git(root, [
+        "show",
+        `${initial}:${templateDirectory}/${template}.tsx.tmpl`,
+      ]);
+      if (read(path) !== original)
+        return [
+          `Approve the product design in ${designRecordPath} before changing ${path} (PH-07).`,
+        ];
+    }
+    return [];
+  } catch {
+    return [
+      `Cannot verify ${designRecordPath} or the initial web layout. Check the product files and Git history.`,
+    ];
+  }
+}
+
 export function checkProvenance(root: string): {
   errors: string[];
   summary: string;
@@ -1156,7 +1371,7 @@ export function checkProvenance(root: string): {
     ) as { name?: unknown };
     if (rootPackage.name !== manifest.packageScope.slice(1))
       errors.push(
-        `package.json name must be ${manifest.packageScope.slice(1)}; run pnpm orion:prune to restore the project identity`,
+        `package.json name must be ${manifest.packageScope.slice(1)}. During an upgrade, preview with pnpm orion:prune and review before --apply.`,
       );
   } catch {
     errors.push(
@@ -1171,12 +1386,12 @@ export function checkProvenance(root: string): {
   );
   if (leftovers.length > 0)
     errors.push(
-      `Foundation-only paths are present: ${leftovers.join(", ")}; a foundation upgrade reintroduced them, so run pnpm orion:prune`,
+      `Foundation-only paths are present: ${leftovers.join(", ")}; preserve local work and inspect the paths. During an upgrade, preview with pnpm orion:prune before --apply.`,
     );
   const scoped = foundationScopeReferences(root, contract);
   if (scoped.length > 0)
     errors.push(
-      `${scoped.slice(0, 10).join(", ")} still reference the foundation package scope ${contract.workspaceScope}; run pnpm orion:prune to rename them to ${manifest.packageScope}`,
+      `${scoped.slice(0, 10).join(", ")} still reference the foundation package scope ${contract.workspaceScope}; rename them to ${manifest.packageScope}. During an upgrade, preview with pnpm orion:prune before --apply.`,
     );
   const present = (commit: string, field: string) => {
     if (commitExists(root, commit)) return true;
@@ -1189,6 +1404,8 @@ export function checkProvenance(root: string): {
     foundation.initializedFromCommit,
     "initializedFromCommit",
   );
+  if (initial)
+    errors.push(...designErrors(root, foundation.initializedFromCommit));
   const baseline = present(foundation.baselineCommit, "baselineCommit");
   if (
     initial &&

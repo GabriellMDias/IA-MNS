@@ -89,7 +89,7 @@ test("text fields associate labels, hints and errors, preserve refs and keep val
 
 test("product tokens override reference typography, spacing and color without leaking outside the theme", async () => {
   const screen = await render(
-    <>
+    <div style={{ "--ui-color-action": "#185f9b" } as CSSProperties}>
       <div
         style={
           {
@@ -101,8 +101,8 @@ test("product tokens override reference typography, spacing and color without le
       >
         <Button variant="primary">Themed action</Button>
       </div>
-      <Button variant="primary">Default action</Button>
-    </>,
+      <Button variant="primary">Outer action</Button>
+    </div>,
   );
   await expect
     .element(screen.getByRole("button", { name: "Themed action" }))
@@ -112,7 +112,7 @@ test("product tokens override reference typography, spacing and color without le
       paddingLeft: "32px",
     });
   await expect
-    .element(screen.getByRole("button", { name: "Default action" }))
+    .element(screen.getByRole("button", { name: "Outer action" }))
     .toHaveStyle({ backgroundColor: "rgb(24, 95, 155)" });
 });
 

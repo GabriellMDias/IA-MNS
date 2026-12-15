@@ -29,6 +29,7 @@ Read the policies and ADRs relevant to the change; use their task links to reach
 | Contributor workflow, dependencies, documentation, or generated artifacts | [Contributing](docs/contributing.md) |
 | Internal portal, product help, public documentation, or documentation distribution | [Living documentation](docs/architecture/living-documentation.md) |
 | React components, reuse, component catalog, styling, or themes | [Component architecture and design practices](docs/architecture/web-components.md) |
+| First visual direction, product design approval or interactive UI recipes | [Design system workflow](docs/design-system.md) |
 | Placement, applications, shared packages, or imports | [Repository structure](docs/architecture/repository-structure.md), [application boundaries](docs/architecture/application-boundaries.md), [dependency rules](docs/architecture/dependency-rules.md) |
 | Database schema or migration | [Database principles](docs/database/principles.md), [migrations](docs/database/migrations.md), [schema documentation](docs/database/schema-documentation.md) |
 | Concurrent writes, retries, or delivery | [Transactions](docs/database/transactions-and-concurrency.md), [delivery and side effects](docs/architecture/delivery-and-side-effects.md) |

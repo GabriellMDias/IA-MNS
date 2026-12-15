@@ -2,6 +2,44 @@
 
 [Documentation index](README.md) · [Human-action checklist](human-actions.md) · [Validation availability](validation.md)
 
+## Current work and decisions
+
+### Product interface and design system, 2026-12-15
+
+| Task | Status | Scope and verification |
+| --- | --- | --- |
+| UI1 | completed | [Product design approval](project-derivation.md#product-design-approval), neutral starter and template tests cover pending and approved products. |
+| UI2 | completed | Eight inventory and scaffold tests verify usage, ownership, prop contracts, examples and draft creation. See the [component workflow](design-system.md#contribute-a-component). |
+| UI3 | completed | [Design system](design-system.md) includes three directions and eight interactive patterns. Eleven focused browser tests and three pixel and layout journeys passed. |
+| UI4 | completed | Local `pnpm validate` passed in Orion with 63 API, 84 web unit, 17 browser component and 43 Chromium tests. [Disposable project validation](validation.md#disposable-project-check) also passed with 40 API, 66 web unit, 16 browser component and 26 Chromium tests before customization. |
+
+**Product verification.** The initializer produced a neutral layout and pending design record. The fixture rejected an early UI change and a draft component. After synthetic approval, it adopted a different action color and a shared control. All 17 browser component tests passed on the customized project. The merge retained the actual consumer path, themed preview, product control and separate decisions. Four design journeys and a menu journey passed after the merge. The normal distribution excluded portal code and assets.
+
+**Environment and limits.** Node.js 24.13.0, pnpm 11.25.0, Chromium and disposable PostgreSQL. One concurrent run exceeded the invalid-configuration process deadline. The complete retry passed with the original timeout. The [discovery exercise](human-actions.md#h-17) records the limits of the walkthrough. These results are local.
+
+**Local verification complete.** [FH1–FH6](#foundation-review-follow-up-2026-12-15) cover the foundation, a fresh project and an upgrade rehearsal. Publication and remote CI results require separate evidence.
+
+**Release compatibility.** [ADR-0019](adr/0019-preserve-product-work-during-foundation-upgrades.md) and [ADR-0020](adr/0020-separate-product-design-and-verify-reusable-ui.md) are accepted. Upgrade scripts must preview pruning and pass `--apply` separately for writes. This changes the supported upgrade procedure and requires a major release under the [version policy](versioning.md#compatibility-meaning). Review existing product layouts, metadata, snippets and consumers that relied on implicit JSON conversion or silently discarded fields.
+
+**Dependency review.** The release candidate consolidates the ten open Renovate updates. Four previous runs failed the minimum release age check. The combined lockfile passes frozen installation under the existing supply-chain policy. The candidate also updates vulnerable transitive versions of Cross-spawn, Effect, Seroval and ws. The local pnpm audit reports zero high or critical advisories and four moderate advisories in Glob and Minimatch. Addressing the remaining advisories requires separate review of callers that depend on older majors.
+
+**Human follow-up.** [H-17](human-actions.md#h-17) tracks the onboarding comparison. Phase 12 remains conditional on an actual deployment. No existing product repository, release or production environment is changed by this work.
+
+### Foundation review follow-up, 2026-12-15
+
+| Task | Status | Scope and verification |
+| --- | --- | --- |
+| FH1 | completed | [Derivation safeguards](project-derivation.md#preview-and-apply-pruning) and 29 passing CLI and derivation tests cover ignored, staged and edited files, merge origin and tags. |
+| FH2 | completed | Seven architecture tests, 63 API tests and reference checks passed, including JSON errors, actual route parity, optional headers and draining. |
+| FH3 | completed | Orion passed 84 web unit tests, six component tests and 37 Chromium journeys. Coverage includes a customizable home, menu navigation and recovery after a committed creation with a lost or empty response. |
+| FH4 | completed | All 24 generator tests passed, including collection stability and complete table inventory. A merge retained an ADR and a PADR with the same number in separate indexes and the portal. |
+| FH5 | completed | [First module](first-module.md), [focused checks](validation.md#focused-checks) and [handoff exercise](first-module.md#handoff-exercise). Participant observation remains a separate [H-17](human-actions.md#h-17) follow-up. |
+| FH6 | completed | `pnpm validate` passed on a clean local copy of the candidate. [`pnpm orion:test-derived`](validation.md#disposable-project-check) initialized a product and passed the same validation with 40 API, 66 web unit, five component and 20 Chromium tests. The post-merge checks rejected a malformed PADR and repeated the menu journey after adding a domain. |
+
+**Local environment.** Node.js 24.13.0, pnpm 11.25.0, frozen lockfile, disposable PostgreSQL and Chromium. An earlier concurrent run exceeded the invalid-configuration process deadline. Both the focused smoke test and the complete candidate run passed with the original timeout.
+
+**Previous baseline check.** A separate disposable product initialized from `6fe8aa8` was merged locally with the candidate up to the review step. The preview identified nine incoming foundation-only paths. After applying, retaining the product README and regenerating the references, no conflicts or pending cleanup remained. The project identity, plans, composition and branding were unchanged. Provenance, documentation links and portal consistency passed. No upstream revision was published or recorded for this fixture.
+
 ## Purpose and current baseline
 
 This is Orion's living execution plan. It tracks implementation progress of the Orion foundation repository; it does not replace current architectural policy or accepted ADRs. Preserve accepted decisions, rationale, exceptions, and technology responsibilities.
@@ -15,6 +53,8 @@ The foundation includes a complete reference feature—persistence, domain/appli
 The [README](../README.md), [principles](architecture/principles.md), [technology map](architecture/technology-decisions.md), and [accepted ADRs](adr/README.md) govern implementation. Later accepted decisions resolve older deferred wording; genuine conflicts must be surfaced rather than silently bypassed. The sequence below is an execution plan, not a new architectural decision.
 
 ## Maintaining this plan
+
+Use [current work](#current-work-and-decisions) for active changes. The following dated tables preserve earlier decisions, evidence and outstanding activation conditions.
 
 Final documentation/component release review (2026-10-23), including disposable repositories only:
 

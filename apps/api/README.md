@@ -24,6 +24,10 @@ Keep a module's files together under its name: `src/features/<module>/` for doma
 
 Outside production, a module whose requirements are not configured stays unmounted. In production, startup fails instead, so a composed capability cannot silently disappear. Generated OpenAPI and the public error registry always include every composed module, whether or not it is configured locally.
 
+Register each operation from its declared method, URL and TypeBox schema. An `authentication` requirement applies to all operations in that module. Verify bearer credentials in a hook before field validation, return `401 AUTHENTICATION_REQUIRED` on missing identity, and declare the envelope under response status 401. Keep public operations in a separate module. Module handlers still enforce resource access using the verified identity.
+
+The [route check](scripts/route-contracts.ts) runs during both API reference checks and regeneration. It activates the composed modules with a restricted disposable PostgreSQL client and a synthetic verifier that grants no identity. It compares Fastify registrations with the declared methods, paths and schemas in both directions, accounting for automatic HEAD routes. Anonymous probes run the hooks and structural validators with inert business handlers. Protected routes must deny access, while public operations may reject deliberately incomplete fields. Module tests still need valid requests, authorization decisions and side effects. Keep registration and pre-handler hooks free of product writes and external effects.
+
 ## Local commands
 
 Use [setup](../../docs/setup.md) for the frozen install, generated Prisma client, environment loading, containers, and startup order. `pnpm -C apps/api dev` loads the ignored root `.env.local` when present; `start` runs emitted code and expects its process environment without loading that file.
@@ -56,6 +60,8 @@ The [release workflow](../../docs/database/release-evolution.md) owns durable mi
 The shared [token verifier](src/authentication.ts) accepts verified `at+jwt` tokens signed with RS256 or ES256 by the configured issuer for the configured audience. It validates expiration and requires nonempty `sub`, valid issuance/expiry timing, a stable `orion_principal_id` UUID, `orion_actor_type=human`, and a string `scope`. It yields the principal ID and the issuer-granted scopes; each module maps scopes to its own capabilities. Stored ownership must survive provider changes; request bodies cannot grant identity or capability. The [authentication policy](../../docs/security/authentication.md) and [ADR-0012](../../docs/adr/0012-verify-jwt-access-tokens-at-the-first-api-boundary.md) govern this boundary; no concrete provider is selected or provisioned.
 
 Executable module contracts own operations, stable operation IDs, typed inputs/outputs, and expected failures. The [OpenAPI reference](../../docs/generated/api/openapi.json) includes health and every composed module's operations; the [error reference](../../docs/generated/api/errors.md) derives from the shared and module registries.
+
+For operations with a JSON request body, include `jsonBodyResponses` in the response schema and `jsonBodyErrors` in expected errors from [the shared error registry](src/errors.ts). Follow [input validation](../../docs/api/principles.md#validation) for wire types and [parser failure mapping](../../docs/api/error-contract.md#validation-errors) for errors.
 
 ## Request protection
 

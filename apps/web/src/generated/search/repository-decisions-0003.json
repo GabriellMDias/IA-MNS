@@ -1,0 +1,668 @@
+[
+  {
+    "id": "repository/docs/adr/0016-license-the-orion-foundation-under-apache-2-0",
+    "title": "ADR-0016: License the Orion Foundation under Apache-2.0",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "ADR-0016: License the Orion Foundation under Apache-2.0",
+    "anchor": "adr-0016-license-the-orion-foundation-under-apache-20",
+    "text": "ADR-0016: License the Orion Foundation under Apache-2.0\n**Status:** accepted\n**Date:** 2026-09-30\n"
+  },
+  {
+    "id": "repository/docs/adr/0016-license-the-orion-foundation-under-apache-2-0",
+    "title": "ADR-0016: License the Orion Foundation under Apache-2.0",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Context",
+    "anchor": "context",
+    "text": "Context\nOrion is a public reusable development foundation intended for independent projects, including commercial and proprietary products. Its source had no explicit repository license through the `v1.0.0` foundation snapshot. The owner has now selected a distribution license for Orion source before the real GitHub-backed project derivation exercise. This is a durable repository-wide permission decision; it does not select a derived project's overall license or change third-party dependency rights.\n"
+  },
+  {
+    "id": "repository/docs/adr/0016-license-the-orion-foundation-under-apache-2-0",
+    "title": "ADR-0016: License the Orion Foundation under Apache-2.0",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Decision",
+    "anchor": "decision",
+    "text": "Decision\nDistribute Orion's repository source under the unmodified Apache License, Version 2.0. The root `LICENSE` file contains the canonical terms, and the root README links to it. Do not retroactively change the existing `v1.0.0` tag. Orion's independently developed future revisions inherit this repository license unless a separately authorized decision changes it. Derived projects must make their own decisions for independently created product code and comply with licenses applicable to inherited and third-party material.\n"
+  },
+  {
+    "id": "repository/docs/adr/0016-license-the-orion-foundation-under-apache-2-0",
+    "title": "ADR-0016: License the Orion Foundation under Apache-2.0",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Rationale",
+    "anchor": "rationale",
+    "text": "Rationale\nThe owner explicitly selected Apache-2.0 for broad reuse, modification, and distribution of the foundation, including use in independent commercial projects. A standard license file makes those permissions and obligations discoverable without custom terms, package publication metadata, or changes to derivation provenance. The existing `v1.0.0` tag remains an immutable record of the pre-license snapshot.\n"
+  },
+  {
+    "id": "repository/docs/adr/0016-license-the-orion-foundation-under-apache-2-0",
+    "title": "ADR-0016: License the Orion Foundation under Apache-2.0",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Alternatives Considered",
+    "anchor": "alternatives-considered",
+    "text": "Alternatives Considered\n"
+  },
+  {
+    "id": "repository/docs/adr/0016-license-the-orion-foundation-under-apache-2-0",
+    "title": "ADR-0016: License the Orion Foundation under Apache-2.0",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Leave the repository without an explicit license",
+    "anchor": "leave-the-repository-without-an-explicit-license",
+    "text": "Leave the repository without an explicit license\nThis was the previous state. It leaves reuse and distribution permissions unclear for the intended audience, so it does not meet the owner's distribution objective.\n"
+  },
+  {
+    "id": "repository/docs/adr/0016-license-the-orion-foundation-under-apache-2-0",
+    "title": "ADR-0016: License the Orion Foundation under Apache-2.0",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Consequences",
+    "anchor": "consequences",
+    "text": "Consequences\n"
+  },
+  {
+    "id": "repository/docs/adr/0016-license-the-orion-foundation-under-apache-2-0",
+    "title": "ADR-0016: License the Orion Foundation under Apache-2.0",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Positive",
+    "anchor": "positive",
+    "text": "Positive\nOrion source has a clear, standard distribution license.\nDerived projects can identify the terms of inherited Orion material without changing SHA-based provenance or upgrade mechanics.\n"
+  },
+  {
+    "id": "repository/docs/adr/0016-license-the-orion-foundation-under-apache-2-0",
+    "title": "ADR-0016: License the Orion Foundation under Apache-2.0",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Negative",
+    "anchor": "negative",
+    "text": "Negative\nRedistributors must satisfy applicable Apache-2.0 conditions for Orion material; choosing a different license for their own code does not remove those obligations.\nThe root license does not settle separate rights or obligations for package dependencies or independently created project code.\n"
+  },
+  {
+    "id": "repository/docs/adr/0016-license-the-orion-foundation-under-apache-2-0",
+    "title": "ADR-0016: License the Orion Foundation under Apache-2.0",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Operational or Migration Impact",
+    "anchor": "operational-or-migration-impact",
+    "text": "Operational or Migration Impact\nNo manifest, package publication, application, or deployment change is required. The licensing change is a compatible PATCH candidate after PR review, merge, and CI verification. No `NOTICE` or copyright holder statement is added without supporting repository evidence.\n"
+  },
+  {
+    "id": "repository/docs/adr/0016-license-the-orion-foundation-under-apache-2-0",
+    "title": "ADR-0016: License the Orion Foundation under Apache-2.0",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "References",
+    "anchor": "references",
+    "text": "References\n[Canonical Apache-2.0 license](../../LICENSE)\n[Repository README](../../README.md#license)\n[Foundation versioning](../versioning.md) and [ADR-0015](0015-name-stable-orion-foundation-revisions-with-semantic-tags.md)\n[Project derivation](../project-derivation.md)\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "anchor": "adr-0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "text": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline\n**Status:** accepted\n**Date:** 2026-09-30\n**Supersedes:** [ADR-0014](0014-derive-projects-from-orion-through-git-ancestry-with-recorded-provenance.md), only for inheriting Orion's plan, human actions, and acceptance history, retaining the Approval Request reference implementation with a recorded disposition, and keeping the foundation workspace package scope; its Git ancestry, provenance, remote protection, and upgrade decisions remain accepted\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Context",
+    "anchor": "context",
+    "text": "Context\nADR-0014 derived projects through Git ancestry and kept everything Orion contained. A project therefore started with Orion's own implementation plan, human actions, and acceptance report as \"inherited history\", with the Approval Request slice as a retained reference implementation awaiting a product decision, and with `@orion/*` workspace packages. The first real derivation showed the cost: a new product repository read as Orion itself, carried documentation describing how Orion was built, and shipped an unrelated feature through its API, database, SDK, web application, and portal.\nThe owner directed that a new project start as a clean base for developing a product: it keeps Orion's architecture, principles, tooling, validation, CI, Living Documentation Portal, provenance, and future upgrades, but contains neither the reference implementation nor documentation of the foundation's development, and it carries the project's own name on its important surfaces.\nTwo structural facts made removal brittle under ADR-0014: shared runtime code imported the reference feature directly, and shared documentation linked to foundation-only files. A deletion step would have had to rewrite shared files and would conflict on every upgrade.\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Decision",
+    "anchor": "decision",
+    "text": "Decision\nOrion separates its content into three categories, recorded in the machine-readable derivation contract `.orion/derivation.json`:\n**Shared foundation**: architecture, policies, ADRs, tooling, CI, the API runtime and module contract, the web shell and portal, and generated-reference machinery. Shared code and documentation must work without foundation-only content: they do not import, link to, name, or describe it. Validation in Orion enforces this isolation.\n**Foundation-only**: Orion's Approval Request reference implementation (feature code, schema, migration, metadata, grants, smoke, tests, browser journeys, and domain documentation) and Orion's own implementation plan, human actions, and acceptance history.\n**Project-owned**: files every repository owns from its first commit, rendered from templates at initialization: the README, the API and web composition files (`apps/api/src/modules.ts`, `apps/web/src/modules.tsx`), the brand assets, and `docs/project/implementation-plan.md` and `docs/project/human-actions.md`. Orion's own copies compose the reference implementation and describe Orion.\n`pnpm orion:init-project` removes the foundation-only paths, renders the project-owned files from the project identity, renames the workspace package scope (package manifests, the lockfile, and source; not authored prose) to the project's scope, names the root package after it, regenerates every derived artifact from the changed sources, and records manifest schema version 2 with the project name and package scope. It then commits on top of Orion's history and protects the upstream remote exactly as ADR-0014 decided. Living Documentation titles, the HTML title, the OpenAPI title, and the telemetry service name derive from the manifest name and package names.\nUpgrades remain reviewed merges with ancestry. Because the project deleted foundation-only paths, an upgrade that changes them conflicts or reintroduces them; `pnpm orion:prune` reapplies the contract by removing those paths and renaming foundation scope references, and project validation fails while either remains. Project-owned files keep the project's version during upgrades.\nThe `ORION_*` configuration names, `orion_*` token claims and database role names, and the `Orion required gate` check name remain the foundation's technical namespace. Renaming them would touch shared files throughout the repository and conflict on every upgrade, and the check name is bound to branch protection.\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Rationale",
+    "anchor": "rationale",
+    "text": "Rationale\nIsolating shared content from foundation-only content turns removal into deleting a known list of paths rather than editing shared files, so a derived project shares every shared file byte for byte with Orion and upgrades merge cleanly there. Composition files give each repository a single owned seam for its modules; keeping Orion's reference behind that seam keeps it executable and validated in Orion, where it remains the example a project can study upstream.\nA project that starts with Orion's history documents and a foreign feature must first remove or disclaim them, and its agents read another repository's plan as context. Starting clean makes the project's own plan and human actions the only current work and its README describe its actual state.\nRenaming the package scope affects only package manifests, the lockfile, and a few imports, so it costs little at upgrade time and removes the most visible remaining Orion identity; `pnpm orion:prune` reapplies it mechanically. The configuration and claim namespaces appear in far more shared files and external configuration and are documented as foundation names instead.\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Alternatives Considered",
+    "anchor": "alternatives-considered",
+    "text": "Alternatives Considered\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Keep the reference implementation with a recorded disposition",
+    "anchor": "keep-the-reference-implementation-with-a-recorded-disposition",
+    "text": "Keep the reference implementation with a recorded disposition\nADR-0014's model. It keeps initialization simple but makes every new product carry and validate an unrelated feature until someone performs a multi-artifact removal, which is exactly the brittle step this decision eliminates.\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Delete the reference implementation by editing shared files during initialization",
+    "anchor": "delete-the-reference-implementation-by-editing-shared-files-during-initialization",
+    "text": "Delete the reference implementation by editing shared files during initialization\nA script could rewrite shared code and documentation, but every edited shared file would then differ from Orion and conflict on later upgrades. Isolation moves those differences into project-owned composition files instead.\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Move the reference implementation to a separate repository or a non-default branch",
+    "anchor": "move-the-reference-implementation-to-a-separate-repository-or-a-non-default-branch",
+    "text": "Move the reference implementation to a separate repository or a non-default branch\nThis would keep Orion's main branch clean but lose the executable example in the foundation's own validation gate, and projects could no longer see in Orion how a complete module fits the architecture.\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Rename every Orion namespace",
+    "anchor": "rename-every-orion-namespace",
+    "text": "Rename every Orion namespace\nRenaming configuration variables, token claims, database roles, and the CI check would maximize branding but touch most of the repository and external settings, making every upgrade conflict.\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Consequences",
+    "anchor": "consequences",
+    "text": "Consequences\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Positive",
+    "anchor": "positive",
+    "text": "Positive\nA new project contains only shared foundation content and its own files; its README, plan, human actions, package names, portal, and API contract describe it.\nOrion keeps a complete, validated reference implementation and its development history.\nIsolation, project cleanliness, and remaining foundation scope references are checked mechanically.\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Negative",
+    "anchor": "negative",
+    "text": "Negative\nUpgrades that change foundation-only paths conflict in projects, and every upgrade must run `pnpm orion:prune` before validation.\nInitialization regenerates references, so it requires dependencies installed and a Testcontainers-compatible container runtime.\nShared documentation cannot refer to the reference implementation except through the derivation guide.\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Operational or Migration Impact",
+    "anchor": "operational-or-migration-impact",
+    "text": "Operational or Migration Impact\nThis changes the derivation contract and the manifest schema incompatibly, which [foundation versioning](../versioning.md#compatibility-meaning) classifies as a MAJOR foundation change.\nProjects derived under ADR-0014 have a schema version 1 manifest; `pnpm orion:check` refuses it with directions to the migration steps in the [derivation guide](../project-derivation.md#migrate-a-project-from-schema-version-1).\n"
+  },
+  {
+    "id": "repository/docs/adr/0017-start-derived-projects-from-a-clean-foundation-baseline",
+    "title": "ADR-0017: Start Derived Projects from a Clean Foundation Baseline",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "References",
+    "anchor": "references",
+    "text": "References\n[Project derivation and Orion upgrades](../project-derivation.md)\n[ADR-0014: derive projects through Git ancestry](0014-derive-projects-from-orion-through-git-ancestry-with-recorded-provenance.md)\n[Foundation versioning](../versioning.md)\n[API modules](../../apps/api/README.md#modules) and [web modules](../../apps/web/README.md#modules)\n"
+  },
+  {
+    "id": "repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution",
+    "title": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "anchor": "adr-0018-isolate-internal-documentation-from-product-distribution",
+    "text": "ADR-0018: Isolate Internal Documentation from Product Distribution\n**Status:** accepted\n**Date:** 2026-10-23\n"
+  },
+  {
+    "id": "repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution",
+    "title": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Context",
+    "anchor": "context",
+    "text": "Context\nThe owner requires a complete engineering knowledge system for developers and AI agents while separating it from product UI and public documentation. The existing portal uses the React/Vite application, deterministic generated references, a lazy UI import, local search, and synthetic previews. Lazy loading still emits its entire internal catalog and downloads into production artifacts. Removing navigation or adding a browser route guard would leave those files downloadable.\nADR-0008 already selects Vite and code splitting. Development-only identity behavior already uses build-time exclusion. ADR-0017 retains the portal and its sources in projects and makes composition and brand assets project-owned; it does not require shipping engineering assets in product builds. This decision complements that source-retention contract by defining distribution and publication explicitly. These mechanisms can support the requested separation without selecting another framework, authentication provider, or deployment topology.\n"
+  },
+  {
+    "id": "repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution",
+    "title": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Decision",
+    "anchor": "decision",
+    "text": "Decision\nRetain the full internal source catalog, generators, local `/docs` routes, search, previews, and AI-readable references. Treat the portal as a development tool. Exclude its routes, imports, UI styles, generated pages, search assets and reference downloads from every default production web build, in Orion and derived projects. Fail the product build if an accidental included import bypasses that boundary.\nAllow explicit internal builds only with an operator acknowledgement that a trusted external host enforces access to the entire artifact. This build selection grants no permission and supplies no authentication. A real internal deployment requires authorization and verified host controls over assets and downloads as well as routes; API controls remain unchanged.\nProduct documentation belongs to the product's UI, audience, ownership and release process. Public API documentation uses a separately approved source inventory, including referenced schemas and examples. Neither public surface inherits or filters the internal catalog automatically. The foundation does not introduce a public publisher in this change.\nKeep portal layout/navigation/styles inside its optional import boundary. Applications retain control of their shell, home, modules, brand and documentation presentation. Preserve the existing toolchain, repository/manifest contract, local URLs, and generated-source ownership.\n"
+  },
+  {
+    "id": "repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution",
+    "title": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Rationale",
+    "anchor": "rationale",
+    "text": "Rationale\nCompile-time selection removes actual emitted bytes and reuses Vite rather than introducing an application boundary solely for packaging. Independent publication sources prevent an internal addition from becoming a public disclosure. Retaining complete generation keeps engineering discovery and agent context intact. External hosting enforcement accommodates an explicitly authorized internal deployment without inventing a provider or pretending static client checks protect downloads.\n"
+  },
+  {
+    "id": "repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution",
+    "title": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Alternatives Considered",
+    "anchor": "alternatives-considered",
+    "text": "Alternatives Considered\n"
+  },
+  {
+    "id": "repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution",
+    "title": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Hide links or require a browser login",
+    "anchor": "hide-links-or-require-a-browser-login",
+    "text": "Hide links or require a browser login\nThis changes navigation but leaves static references and search content downloadable. It does not establish the required distribution or trust boundary.\n"
+  },
+  {
+    "id": "repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution",
+    "title": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Remove the portal and internal sources during derivation",
+    "anchor": "remove-the-portal-and-internal-sources-during-derivation",
+    "text": "Remove the portal and internal sources during derivation\nThis reduces product bytes but also removes developer and agent capabilities, generated-reference validation, and a reusable engineering workflow.\n"
+  },
+  {
+    "id": "repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution",
+    "title": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Introduce a separate documentation application immediately",
+    "anchor": "introduce-a-separate-documentation-application-immediately",
+    "text": "Introduce a separate documentation application immediately\nA separate application may be justified by future independent hosting requirements. It is unnecessary for current build exclusion and would add workspace, routing, and validation responsibilities before a concrete deployment exists.\n"
+  },
+  {
+    "id": "repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution",
+    "title": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Consequences",
+    "anchor": "consequences",
+    "text": "Consequences\n"
+  },
+  {
+    "id": "repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution",
+    "title": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Positive",
+    "anchor": "positive",
+    "text": "Positive\nDefault products contain no internal portal or generated documentation assets.\nLocal engineering workflows and canonical AI-readable knowledge remain available.\nProduct and public documentation can evolve independently of engineering navigation and branding.\nArtifact and browser tests cover exclusion, explicit inclusion, accidental imports, and existing local behavior.\n"
+  },
+  {
+    "id": "repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution",
+    "title": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Negative",
+    "anchor": "negative",
+    "text": "Negative\nInternal deployment operators must explicitly select and protect a distinct artifact; the build cannot verify their real host's access controls.\nProducts that previously used `/docs` as end-user help must migrate those links and content.\nPublic documentation requires an approved source inventory and a product-owned publication implementation when needed.\n"
+  },
+  {
+    "id": "repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution",
+    "title": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Operational or Migration Impact",
+    "anchor": "operational-or-migration-impact",
+    "text": "Operational or Migration Impact\nProduction `/docs` availability intentionally changes; source, local routes, generators, SDKs, database and manifest schemas remain compatible. Rebuild and remove stale deployed assets rather than only changing links. Existing intentional internal deployments must select the protected internal build. The [migration policy](../architecture/living-documentation.md#existing-project-migration) describes adoption. No derived repository, release, remote push, provider, or deployment is changed by this implementation.\n"
+  },
+  {
+    "id": "repository/docs/adr/0018-isolate-internal-documentation-from-product-distribution",
+    "title": "ADR-0018: Isolate Internal Documentation from Product Distribution",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "References",
+    "anchor": "references",
+    "text": "References\n[Living Documentation policy](../architecture/living-documentation.md)\n[ADR-0008: web stack](0008-select-react-vite-and-tanstack-for-web-applications.md)\n[ADR-0017: clean derived baseline](0017-start-derived-projects-from-a-clean-foundation-baseline.md)\n[Project derivation](../project-derivation.md)\n[Build isolation tests](../../apps/web/scripts/documentation-build.test.mjs)\n"
+  },
+  {
+    "id": "repository/docs/adr/0019-preserve-product-work-during-foundation-upgrades",
+    "title": "ADR-0019: Preserve Product Work During Foundation Upgrades",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "ADR-0019: Preserve Product Work During Foundation Upgrades",
+    "anchor": "adr-0019-preserve-product-work-during-foundation-upgrades",
+    "text": "ADR-0019: Preserve Product Work During Foundation Upgrades\n**Status:** accepted\n**Date:** 2026-12-15\n"
+  },
+  {
+    "id": "repository/docs/adr/0019-preserve-product-work-during-foundation-upgrades",
+    "title": "ADR-0019: Preserve Product Work During Foundation Upgrades",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Context",
+    "anchor": "context",
+    "text": "Context\n[ADR-0017](0017-start-derived-projects-from-a-clean-foundation-baseline.md) classifies files by owner. A reserved path can still contain local work. A conventional clone also brings foundation release tags into a product, and two repositories can allocate the same next decision number before an upgrade.\n"
+  },
+  {
+    "id": "repository/docs/adr/0019-preserve-product-work-during-foundation-upgrades",
+    "title": "ADR-0019: Preserve Product Work During Foundation Upgrades",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Decision",
+    "anchor": "decision",
+    "text": "Decision\nKeep Git ancestry and reviewed merges. Start new products without copying release tags. Give product decisions an independent `PADR` series and index under `docs/project/adr/` while retaining the same review and metadata checks. Preview the cleanup plan before explicit application. Only remove material whose origin and unchanged contents can be established. Stop for local edits, ambiguous ownership or durable migration history.\n"
+  },
+  {
+    "id": "repository/docs/adr/0019-preserve-product-work-during-foundation-upgrades",
+    "title": "ADR-0019: Preserve Product Work During Foundation Upgrades",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Rationale",
+    "anchor": "rationale",
+    "text": "Rationale\nPath ownership answers which files a product should contain. Git evidence establishes which changes came from the upgrade. Explicit application protects contributors and automation from ambiguous flags. A separate series keeps references stable even when independent teams publish decisions concurrently.\n"
+  },
+  {
+    "id": "repository/docs/adr/0019-preserve-product-work-during-foundation-upgrades",
+    "title": "ADR-0019: Preserve Product Work During Foundation Upgrades",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Alternatives considered",
+    "anchor": "alternatives-considered",
+    "text": "Alternatives considered\nCoordinating numeric ranges across independent repositories would couple release schedules. Automatically deleting existing tags or local files by name risks losing unrelated product work. Replacing merges with source exports loses the common ancestry used to review changes.\n"
+  },
+  {
+    "id": "repository/docs/adr/0019-preserve-product-work-during-foundation-upgrades",
+    "title": "ADR-0019: Preserve Product Work During Foundation Upgrades",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Consequences",
+    "anchor": "consequences",
+    "text": "Consequences\nProduct maintainers consult two decision indexes. Older projects adopt the index when adding a decision. Published records keep their identities. The new explicit application step changes upgrade automation and calls for a major foundation release under the [version policy](../versioning.md#compatibility-meaning). Existing tags require manual ownership review. No published release or recorded migration is changed here.\n"
+  },
+  {
+    "id": "repository/docs/adr/0019-preserve-product-work-during-foundation-upgrades",
+    "title": "ADR-0019: Preserve Product Work During Foundation Upgrades",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "References",
+    "anchor": "references",
+    "text": "References\nSee the [upgrade procedure](../project-derivation.md#upgrade-to-a-newer-orion-revision) and [record identity rules](authoring.md#identity-and-metadata).\n"
+  },
+  {
+    "id": "repository/docs/adr/0020-separate-product-design-and-verify-reusable-ui",
+    "title": "ADR-0020: Separate Product Design and Verify Reusable UI",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "ADR-0020: Separate Product Design and Verify Reusable UI",
+    "anchor": "adr-0020-separate-product-design-and-verify-reusable-ui",
+    "text": "ADR-0020: Separate Product Design and Verify Reusable UI\n**Status:** accepted\n**Date:** 2026-12-15\n"
+  },
+  {
+    "id": "repository/docs/adr/0020-separate-product-design-and-verify-reusable-ui",
+    "title": "ADR-0020: Separate Product Design and Verify Reusable UI",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Context",
+    "anchor": "context",
+    "text": "Context\nThe original product starter replaced the mark and application name while retaining the reference layout, home and global styles. A contributor following local conventions could reproduce the foundation's visual identity without an explicit product decision. The curated component catalog left reusable feature controls hard to discover. A displayed snippet could also diverge from its live example.\n"
+  },
+  {
+    "id": "repository/docs/adr/0020-separate-product-design-and-verify-reusable-ui",
+    "title": "ADR-0020: Separate Product Design and Verify Reusable UI",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Decision",
+    "anchor": "decision",
+    "text": "Decision\nKeep the React stack and the private engineering portal. Give the product ownership of the layout, home, visual tokens and theme. Derive neutral initial files and record the product owner's design direction before changing the initial product interface. Keep discovery and prototyping available during this step.\nUse the existing TypeScript compiler and metadata to check component contracts, identify reuse and require documentation at explicit UI boundaries. Register interactive examples in code and publish their source alongside the rendered controls in the internal portal. Demonstrate common interaction patterns with synthetic data. Provide the same navigation, checks and scaffolding to all contributors.\n"
+  },
+  {
+    "id": "repository/docs/adr/0020-separate-product-design-and-verify-reusable-ui",
+    "title": "ADR-0020: Separate Product Design and Verify Reusable UI",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Rationale",
+    "anchor": "rationale",
+    "text": "Rationale\nProduct owners can choose different visual languages without modifying shared routing or losing component semantics. Checking actual JSX references reduces reliance on remembered names and chat history. Rendering compiled TSX keeps public component examples executable with the same types used by the application.\n"
+  },
+  {
+    "id": "repository/docs/adr/0020-separate-product-design-and-verify-reusable-ui",
+    "title": "ADR-0020: Separate Product Design and Verify Reusable UI",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Alternatives considered",
+    "anchor": "alternatives-considered",
+    "text": "Alternatives considered\nA single mandatory visual framework would constrain product choices. A separate catalog server and registry would duplicate the current build and publication boundaries. Cataloging every private function would bury reusable pieces in implementation details. Text-only instructions leave omissions and broken examples hard to detect.\n"
+  },
+  {
+    "id": "repository/docs/adr/0020-separate-product-design-and-verify-reusable-ui",
+    "title": "ADR-0020: Separate Product Design and Verify Reusable UI",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Consequences",
+    "anchor": "consequences",
+    "text": "Consequences\nNew projects maintain a design record. Prior projects retain their existing presentation and can adopt the new layout files deliberately. Teams adopting these checks must classify reusable components and correct incompatible snippets. Type checking adds validation time. Static usage and color samples cannot establish visual quality, human consent or semantic equivalence. Review and real browser checks remain necessary.\n"
+  },
+  {
+    "id": "repository/docs/adr/0020-separate-product-design-and-verify-reusable-ui",
+    "title": "ADR-0020: Separate Product Design and Verify Reusable UI",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "References",
+    "anchor": "references",
+    "text": "References\n[React application ownership](0008-select-react-vite-and-tanstack-for-web-applications.md)\n[Clean derivation](0017-start-derived-projects-from-a-clean-foundation-baseline.md)\n[Internal documentation isolation](0018-isolate-internal-documentation-from-product-distribution.md)\n[Product workflow](../design-system.md) and [component policy](../architecture/web-components.md)\n"
+  },
+  {
+    "id": "repository/docs/adr/AGENTS",
+    "title": "ADR Instructions",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "ADR Instructions",
+    "anchor": "adr-instructions",
+    "text": "ADR Instructions\nConsult the [decision index](README.md) and [authoring policy](authoring.md) before creating or changing an ADR.\nStart new proposals with the [template](template.md) and `proposed` status. Acceptance is distinct from implementation completion.\nPreserve accepted rationale, decisions, dates, and stable identifiers. Architectural changes require a new decision and explicit supersession, not rewritten history.\nRetain meaningful alternatives, negative consequences, constraints, and evidence. Do not invent evaluations to fill the template.\nUpdate current policy and reciprocal supersession references when an accepted architectural change requires them.\n"
+  },
+  {
+    "id": "repository/docs/adr/authoring",
+    "title": "Authoring Architecture Decision Records",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Authoring Architecture Decision Records",
+    "anchor": "authoring-architecture-decision-records",
+    "text": "Authoring Architecture Decision Records\nUse the [decision index](README.md) to search existing decisions and the [template](template.md) to draft a record. ADRs preserve decision history and rationale; current policy describes current architecture. Git, migrations, changelogs, design documents, and runbooks retain their separate responsibilities.\n"
+  },
+  {
+    "id": "repository/docs/adr/authoring",
+    "title": "Authoring Architecture Decision Records",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "When a decision needs an ADR",
+    "anchor": "when-a-decision-needs-an-adr",
+    "text": "When a decision needs an ADR\nCreate an ADR for a significant choice whose rationale a future contributor cannot reliably infer from implementation. Relevant effects include system boundaries, dependency direction, ownership, runtime/deployment topology, security, persistence, public contracts, cross-cutting technology, operational behavior, and long-term maintainability.\nConsider the breadth, reversibility, long-term dependency, plausible alternatives, integrity/security implications, and risk of losing the reasoning. Ordinary local refactors, fixes, tests, small helpers, individual indexes, and routine dependency additions do not each need an ADR. Major technology choices generally do. Existing foundation policies do not each need retroactive ADRs.\nAn ADR records a sufficiently concrete architectural conclusion, not every discussion or rejected idea. It must not become a task tracker, changelog, runbook, detailed implementation design, or snapshot of volatile vendor data. A separate RFC system is not required. Bundle decisions only when their rationale and lifecycle belong together; avoid giant records deciding unrelated parts of the stack.\n"
+  },
+  {
+    "id": "repository/docs/adr/authoring",
+    "title": "Authoring Architecture Decision Records",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Lifecycle and historical integrity",
+    "anchor": "lifecycle-and-historical-integrity",
+    "text": "Lifecycle and historical integrity\nStatus\nMeaning\n`proposed`\nUnder active consideration; implementation must not assume finality unless explicitly exploratory\n`accepted`\nApproved architectural direction; implementation and current documentation should align, allowing an explicit migration period\n`rejected`\nConsidered and deliberately not adopted\n`superseded`\nPreviously accepted, then replaced by another decision; link the replacement\n`deprecated`\nHistorically relevant but no longer appropriate for new architecture; use sparingly when replacement is transitional or incomplete\nDo not add statuses without a clear need. Normal transitions are proposed to accepted/rejected and accepted to superseded/deprecated. Do not normally revert historical decisions to proposed; create a new record when reconsidering them.\nAccepted does not mean implemented or released. Track pending/partial/completed implementation through normal issues, tasks, or pull requests, not extra ADR statuses. Exploratory work and proofs of concept provide evidence but do not themselves establish acceptance. Long-lived production implementation should generally not rely on an unresolved major proposal.\nAccepted substantive history should remain immutable. Non-semantic spelling, formatting, broken-link, and obvious-typo corrections may be acceptable, but must not change historical meaning. When architecture changes, create a new ADR. Retain the old record, mark it superseded, and add reciprocal `Supersedes` / `Superseded by` references. Keep the original date. For partial supersession, identify precisely what remains valid, what changed, and which decision replaces it.\nRejected records can preserve useful evaluation and constraints; a changed context can justify reconsideration in a new ADR. Do not treat rejection as a permanent prohibition. Purely local abandoned proposals may be removed before meaningful shared history; preserve broadly reviewed or referenced proposals as rejected where useful. Do not record every immediately dismissed idea.\n"
+  },
+  {
+    "id": "repository/docs/adr/authoring",
+    "title": "Authoring Architecture Decision Records",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Identity and metadata",
+    "anchor": "identity-and-metadata",
+    "text": "Identity and metadata\nOrion owns `docs/adr/` and the `ADR-NNNN` sequence. Derived projects own `docs/project/adr/` and a separate `PADR-NNNN` sequence, starting at `PADR-0001`. Use the same filename convention, metadata and review process in both series. For a product record, copy the [template](template.md), use a heading such as `# PADR-0001: Choose a Reporting Boundary`, fix relative links and add a direct filename link in that directory's `README.md`. A product decision referring to a foundation decision must identify its applicability in the product. Keep the upstream record intact. See the [upgrade rationale](0019-preserve-product-work-during-foundation-upgrades.md).\nExisting products can create their index from the [index template](../../tooling/project/templates/product-decisions.md.tmpl), replace the name placeholder and link it from the project README. Preserve previously published IDs and references. If a legacy product decision already shares an upstream identifier, qualify its origin explicitly and resolve the historical collision during upgrade review before merging. Do not silently renumber either record.\nUse monotonic numeric identifiers and descriptive English filenames of the form `NNNN-short-decision-title.md`. Numbers identify records, not importance, domain, priority, or version. Gaps are acceptable. Never reuse or renumber identifiers already in shared history. Resolve parallel numbering conflicts before merge; an unshared identifier may be changed.\nRecord title, status, date, context, decision, and consequences. For accepted records, the date should generally be the acceptance date. Titles should describe the decision rather than merely name a topic. Preserve identifiers once merged and referenced.\nSimple Markdown metadata is the current format. `pnpm docs:check` validates filenames, matching titles/IDs, status, ISO dates, required sections, and index membership. Preserve these field names as tooling contracts. Supersession semantics still require review; no automatic numbering or supersession checker is implemented. ADR files remain canonical; avoid duplicate status stores or custom ADR software without a concrete need.\n"
+  },
+  {
+    "id": "repository/docs/adr/authoring",
+    "title": "Authoring Architecture Decision Records",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Content and evidence",
+    "anchor": "content-and-evidence",
+    "text": "Content and evidence\n**Context:** explain the actual problem, relevant constraints, scope, timing, and assumptions. Avoid unnecessary implementation detail.\n**Decision:** state the chosen direction clearly enough to understand independently of the alternatives.\n**Rationale:** explain the material tradeoffs, evidence, and constraints. Distinguish confirmed evidence, reasoned tradeoffs, and assumptions.\n**Alternatives:** describe serious alternatives considered; do not fabricate alternatives or evaluation evidence to fill a template.\n**Consequences:** include benefits, costs, limitations, new responsibilities, security/operational effects, and reversibility or migration costs where relevant. Formal scoring is not required.\n**References:** link relevant repository policy, earlier decisions, designs, benchmarks, proofs of concept, and durable evidence. Avoid unnecessary dependency graphs and large volatile datasets. Preserve enough explanation that disappearing external links do not destroy the rationale.\nUse current evidence at decision time when product capability, support lifecycle, pricing, security status, or provider limits matter. Vendor documentation can support constraints but must not be the sole location of the explanation. Detailed implementation and operational migration steps normally belong outside the ADR.\n"
+  },
+  {
+    "id": "repository/docs/adr/authoring",
+    "title": "Authoring Architecture Decision Records",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Creation, review, and acceptance",
+    "anchor": "creation-review-and-acceptance",
+    "text": "Creation, review, and acceptance\nSearch the index and related policies for the same question, accepted direction, superseded decision, or rejected alternative. Determine whether this is an architectural decision rather than an implementation detail.\nAllocate the next available identifier in the owning series, copy the template, and use `proposed` status.\nDocument context, explicit direction, meaningful alternatives, rationale, constraints, and positive and negative consequences while the context is still known.\nReview in proportion to impact: is the problem real, the complexity justified, and the choice consistent with existing architecture? Identify conflicts and intentional deviations explicitly.\nAccept or reject through repository review. For a small team, review, merge, and accepted status are sufficient; do not add governance ceremony without a concrete need.\nOn acceptance, update affected current documentation and implement the selected direction with relevant verification. Do not retain rejected experimental paths unnecessarily.\nFor supersession, additionally identify changed constraints, reciprocal references, affected current policy, and compatibility/migration work. For rejection, record decisive reasons, preferred alternatives where applicable, and conditions that could justify reconsideration.\nRetrospective ADRs should say the decision was already in effect. Record only known reasoning and state uncertainty rather than inventing a historical evaluation. Significant principle deviations belong in the decision and corresponding current-policy update. When later accepted decisions supersede older records, follow the replacement and current policy rather than treating the superseded record as current architecture.\n"
+  },
+  {
+    "id": "repository/docs/adr/authoring",
+    "title": "Authoring Architecture Decision Records",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Maintenance and deferred mechanisms",
+    "anchor": "maintenance-and-deferred-mechanisms",
+    "text": "Maintenance and deferred mechanisms\nRoutine maintenance should be limited to permitted corrections and supersession metadata. Current architecture must remain discoverable without reading the entire chronological ADR history. Keep descriptive titles, explicit technologies/concepts, and useful related references.\nFrontmatter, automatic numbering, generated indexing, status/supersession validation, approval workflows, and required reviewers remain tooling or organizational decisions. Introduce them only when justified. ADRs should preserve meaningful reasoning without becoming bureaucratic records for every change.\n"
+  },
+  {
+    "id": "repository/docs/adr/README",
+    "title": "Architecture Decision Records",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Architecture Decision Records",
+    "anchor": "architecture-decision-records",
+    "text": "Architecture Decision Records\nUse this index to locate governing decisions without reading the full history. Each linked record owns its status, decision, rationale, and consequences. Acceptance does not imply implementation; see [validation availability](../validation.md) and the [technology map](../architecture/technology-decisions.md).\nFor a new decision, read [authoring policy](authoring.md), inspect related records, and use the [proposed template](template.md). Current behavior belongs in the [policy index](../README.md), not in rewritten historical ADRs.\n"
+  },
+  {
+    "id": "repository/docs/adr/README",
+    "title": "Architecture Decision Records",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Decision index",
+    "anchor": "decision-index",
+    "text": "Decision index\nRecord\nDecision\n[ADR-0001](0001-select-typescript-and-nodejs-as-primary-language-and-runtime.md)\nSelect TypeScript and Node.js as the Primary Language and Runtime\n[ADR-0002](0002-select-pnpm-for-package-and-workspace-management.md)\nSelect pnpm for Package and Workspace Management\n[ADR-0003](0003-establish-repository-validation-and-architecture-enforcement.md)\nEstablish Repository Validation and Architecture Enforcement\n[ADR-0004](0004-select-fastify-as-the-backend-http-framework.md)\nSelect Fastify as the Backend HTTP Framework\n[ADR-0005](0005-select-postgresql-as-the-primary-database.md)\nSelect PostgreSQL as the Primary Database\n[ADR-0006](0006-select-prisma-orm-for-database-access-and-migrations.md)\nSelect Prisma ORM for Database Access and Migrations\n[ADR-0007](0007-establish-api-contract-openapi-sdk-and-configuration-schema-strategy.md)\nEstablish API Contract, OpenAPI, SDK, and Configuration Schema Strategy\n[ADR-0008](0008-select-react-vite-and-tanstack-for-web-applications.md)\nSelect React, Vite, and TanStack for Web Applications\n[ADR-0009](0009-establish-testing-strategy-and-tooling.md)\nEstablish Testing Strategy and Tooling\n[ADR-0010](0010-establish-observability-logging-tracing-metrics-and-error-reporting-strategy.md)\nEstablish Observability, Logging, Tracing, Metrics, and Error Reporting Strategy\n[ADR-0011](0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md)\nEstablish Continuous Integration, Dependency Automation, and Supply Chain Security Strategy\n[ADR-0012](0012-verify-jwt-access-tokens-at-the-first-api-boundary.md)\nVerify JWT Access Tokens at the First API Boundary\n[ADR-0013](0013-keep-agents-md-as-the-agent-neutral-instruction-source.md)\nKeep AGENTS.md as the Agent-Neutral Instruction Source\n[ADR-0014](0014-derive-projects-from-orion-through-git-ancestry-with-recorded-provenance.md)\nDerive Projects from Orion through Git Ancestry with Recorded Provenance\n[ADR-0015](0015-name-stable-orion-foundation-revisions-with-semantic-tags.md)\nName Stable Orion Foundation Revisions with Semantic Tags\n[ADR-0016](0016-license-the-orion-foundation-under-apache-2-0.md)\nLicense the Orion Foundation under Apache-2.0\n[ADR-0017](0017-start-derived-projects-from-a-clean-foundation-baseline.md)\nStart Derived Projects from a Clean Foundation Baseline\n[ADR-0018](0018-isolate-internal-documentation-from-product-distribution.md)\nIsolate Internal Documentation from Product Distribution\n[ADR-0019](0019-preserve-product-work-during-foundation-upgrades.md)\nPreserve Product Work During Foundation Upgrades\n[ADR-0020](0020-separate-product-design-and-verify-reusable-ui.md)\nSeparate Product Design and Verify Reusable UI\n"
+  },
+  {
+    "id": "repository/docs/adr/template",
+    "title": "ADR-NNNN: Decision Title",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "ADR-NNNN: Decision Title",
+    "anchor": "adr-nnnn-decision-title",
+    "text": "ADR-NNNN: Decision Title\n**Status:** proposed\n**Date:** YYYY-MM-DD\n"
+  },
+  {
+    "id": "repository/docs/adr/template",
+    "title": "ADR-NNNN: Decision Title",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Context",
+    "anchor": "context",
+    "text": "Context\nDescribe the architectural problem or constraint that requires a decision.\nInclude only the context necessary to understand:\nwhy a decision is needed;\nwhich systems or boundaries are affected;\nwhich constraints materially influence the choice;\nwhich assumptions matter.\nAvoid turning this section into a complete implementation design.\n"
+  },
+  {
+    "id": "repository/docs/adr/template",
+    "title": "ADR-NNNN: Decision Title",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Decision",
+    "anchor": "decision",
+    "text": "Decision\nState the architectural decision clearly.\nThis section should make it possible to understand the chosen direction without inferring it from the alternatives or rationale.\nExample form:\nThis repository will ...\n\n"
+  },
+  {
+    "id": "repository/docs/adr/template",
+    "title": "ADR-NNNN: Decision Title",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Rationale",
+    "anchor": "rationale",
+    "text": "Rationale\nExplain why this option was selected.\nFocus on the tradeoffs, constraints, and evidence that materially influenced the decision.\nDo not list only advantages.\n"
+  },
+  {
+    "id": "repository/docs/adr/template",
+    "title": "ADR-NNNN: Decision Title",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Alternatives Considered",
+    "anchor": "alternatives-considered",
+    "text": "Alternatives Considered\n"
+  },
+  {
+    "id": "repository/docs/adr/template",
+    "title": "ADR-NNNN: Decision Title",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Alternative A",
+    "anchor": "alternative-a",
+    "text": "Alternative A\nBriefly describe the alternative and why it was not selected.\n"
+  },
+  {
+    "id": "repository/docs/adr/template",
+    "title": "ADR-NNNN: Decision Title",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Alternative B",
+    "anchor": "alternative-b",
+    "text": "Alternative B\nBriefly describe the alternative and why it was not selected.\nRemove unused alternative sections rather than inventing alternatives.\n"
+  },
+  {
+    "id": "repository/docs/adr/template",
+    "title": "ADR-NNNN: Decision Title",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Consequences",
+    "anchor": "consequences",
+    "text": "Consequences\n"
+  },
+  {
+    "id": "repository/docs/adr/template",
+    "title": "ADR-NNNN: Decision Title",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Positive",
+    "anchor": "positive",
+    "text": "Positive\nDescribe meaningful benefits.\n"
+  },
+  {
+    "id": "repository/docs/adr/template",
+    "title": "ADR-NNNN: Decision Title",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Negative",
+    "anchor": "negative",
+    "text": "Negative\nDescribe accepted costs, limitations, or additional responsibilities.\n"
+  },
+  {
+    "id": "repository/docs/adr/template",
+    "title": "ADR-NNNN: Decision Title",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "Operational or Migration Impact",
+    "anchor": "operational-or-migration-impact",
+    "text": "Operational or Migration Impact\nDescribe important deployment, compatibility, data, security, or migration consequences when applicable.\nRemove this subsection when there is no meaningful operational or migration impact.\n"
+  },
+  {
+    "id": "repository/docs/adr/template",
+    "title": "ADR-NNNN: Decision Title",
+    "group": "Decisions",
+    "kind": "repository",
+    "heading": "References",
+    "anchor": "references",
+    "text": "References\nInclude only useful references.\nLink relevant [current policies](../README.md), [related ADRs](README.md), design documents, and evidence. Use actual relative Markdown links to existing records; remove unused references.\nIf this ADR supersedes another accepted ADR, update that ADR to reference this one as its replacement.\n"
+  }
+]

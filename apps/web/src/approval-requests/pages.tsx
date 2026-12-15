@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ErrorNotice } from "../components.js";
+import { Button, ErrorNotice, TextField } from "../components.js";
 import { approvalApi, approvalMessages, type ApprovalRequest } from "./api.js";
 import { useCredential } from "./credential.js";
+import { useDraft } from "./draft.js";
 
 const listApi = getRouteApi("/approval-requests/");
 const detailApi = getRouteApi("/approval-requests/$id");
@@ -13,10 +14,18 @@ export function ListPage() {
   const isActiveView = useActiveView();
   const search = listApi.useSearch();
   const navigate = useNavigate();
-  const qc = useQueryClient();
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const key = useRef(crypto.randomUUID());
+  const {
+    title,
+    setTitle,
+    description,
+    setDescription,
+    recovery,
+    create,
+    submit,
+    startAnother,
+  } = useDraft();
+  const [checked, setChecked] = useState(false);
+  const latestMine = search.scope === "mine" && !search.cursor;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
@@ -26,30 +35,24 @@ export function ListPage() {
     queryFn: () => approvalApi(token!).list(search.scope, search.cursor),
     enabled: !!token,
   });
-  const create = useMutation({
-    mutationFn: () =>
-      approvalApi(token!).create(
-        title.trim(),
-        description.trim() || null,
-        key.current,
-      ),
-    onSuccess: async (item) => {
+  function sendDraft() {
+    setChecked(false);
+    submit((item) => {
       if (!isCurrentSession() || !isActiveView()) return;
-      key.current = crypto.randomUUID();
-      setTitle("");
-      setDescription("");
-      await qc.invalidateQueries({ queryKey: ["approval", "list"] });
-      if (!isCurrentSession() || !isActiveView()) return;
-      await navigate({
+      void navigate({
         to: "/approval-requests/$id",
         params: { id: item.id },
       });
-    },
-  });
+    });
+  }
+  async function refreshList() {
+    const updated = await page.refetch();
+    if (recovery && latestMine && isCurrentSession() && isActiveView())
+      setChecked(updated.isSuccess);
+  }
   function createRequest(event: FormEvent) {
     event.preventDefault();
-    if (!title.trim()) return;
-    create.mutate();
+    if (!recovery) sendDraft();
   }
   return (
     <>
@@ -69,8 +72,8 @@ export function ListPage() {
             <button
               type="button"
               className="button-text"
-              onClick={() => void page.refetch()}
-              disabled={page.isFetching}
+              onClick={() => void refreshList()}
+              disabled={page.isFetching || create.isPending}
             >
               Refresh
             </button>
@@ -136,13 +139,13 @@ export function ListPage() {
           <p className="eyebrow">New request</p>
           <h2 id="create-heading">Start a draft</h2>
           <form className="form-stack" onSubmit={createRequest}>
-            <label htmlFor="new-title">
-              Title <span aria-hidden="true">*</span>
-            </label>
-            <input
+            <TextField
+              label="Title (required)"
               id="new-title"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
+              disabled={create.isPending}
+              readOnly={!!recovery}
               maxLength={200}
               required
             />
@@ -151,22 +154,66 @@ export function ListPage() {
               id="new-description"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
+              disabled={create.isPending}
+              readOnly={!!recovery}
               maxLength={2000}
               rows={5}
             />
-            <button
-              type="submit"
-              className="button-primary"
-              disabled={create.isPending}
-            >
-              {create.isPending ? "Creating…" : "Create draft"}
-            </button>
+            {!recovery && (
+              <Button
+                type="submit"
+                variant="primary"
+                pending={create.isPending}
+              >
+                {create.isPending ? "Creating…" : "Create draft"}
+              </Button>
+            )}
             {create.isError && (
               <ErrorNotice
                 error={create.error}
                 operation="create"
                 messages={approvalMessages}
               />
+            )}
+            {recovery && (
+              <>
+                <p className="hint">
+                  The original draft may already exist. Retry to recover that
+                  same request, or check your recent requests before starting
+                  another.
+                </p>
+                <Button
+                  variant="primary"
+                  pending={create.isPending}
+                  disabled={page.isFetching}
+                  onClick={sendDraft}
+                >
+                  {create.isPending ? "Retrying…" : "Retry same draft"}
+                </Button>
+                {!latestMine ? (
+                  <Link to="/approval-requests" search={{ scope: "mine" }}>
+                    Go to my recent requests
+                  </Link>
+                ) : checked && page.isSuccess && !page.isFetching ? (
+                  <>
+                    <p role="status">
+                      Review the refreshed list. Starting another draft discards
+                      this retry and could create a duplicate.
+                    </p>
+                    <Button disabled={create.isPending} onClick={startAnother}>
+                      Start another draft
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    pending={page.isFetching}
+                    disabled={create.isPending}
+                    onClick={() => void refreshList()}
+                  >
+                    Check my requests
+                  </Button>
+                )}
+              </>
             )}
           </form>
         </section>
@@ -315,8 +362,8 @@ function DetailPage({ id }: { id: string }) {
                   onSubmit={(event) => edit(event, request.data)}
                 >
                   <h3>Edit draft</h3>
-                  <label htmlFor="edit-title">Title</label>
-                  <input
+                  <TextField
+                    label="Title"
                     id="edit-title"
                     name="title"
                     defaultValue={request.data.title}
@@ -331,9 +378,9 @@ function DetailPage({ id }: { id: string }) {
                     maxLength={2000}
                     rows={5}
                   />
-                  <button type="submit" disabled={mutation.isPending}>
+                  <Button type="submit" disabled={mutation.isPending}>
                     Save draft
-                  </button>
+                  </Button>
                 </form>
               )}
             </section>
@@ -345,41 +392,43 @@ function DetailPage({ id }: { id: string }) {
               </p>
               {request.data.status === "DRAFT" && (
                 <div className="action-group">
-                  <button
+                  <Button
                     type="button"
+                    variant="primary"
                     className="button-primary"
                     disabled={mutation.isPending}
                     onClick={() => act("submit", request.data)}
                   >
                     Submit for review
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
                     disabled={mutation.isPending}
                     onClick={() => act("cancel", request.data)}
                   >
                     Cancel request
-                  </button>
+                  </Button>
                 </div>
               )}
               {request.data.status === "SUBMITTED" && (
                 <>
                   <div className="action-group">
-                    <button
+                    <Button
                       type="button"
+                      variant="primary"
                       className="button-primary"
                       disabled={mutation.isPending}
                       onClick={() => act("approve", request.data)}
                     >
                       Approve
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
                       disabled={mutation.isPending}
                       onClick={() => act("cancel", request.data)}
                     >
                       Cancel request
-                    </button>
+                    </Button>
                   </div>
                   <form
                     className="form-stack reject-form"
@@ -397,9 +446,9 @@ function DetailPage({ id }: { id: string }) {
                       required
                       rows={4}
                     />
-                    <button type="submit" disabled={mutation.isPending}>
+                    <Button type="submit" disabled={mutation.isPending}>
                       Reject with reason
-                    </button>
+                    </Button>
                   </form>
                 </>
               )}

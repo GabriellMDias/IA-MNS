@@ -4,6 +4,8 @@
 
 ## Purpose and current state
 
+Product visual direction is a decision for each product owner during onboarding. The derived checklist records that decision. Test fixtures use synthetic approvals and do not establish a real product preference. The independent human exercise remains tracked in [H-17](#h-17).
+
 This checklist records implementation prerequisites of the Orion foundation repository that require a project-owner decision, human-controlled account action, unavailable privilege, or securely supplied external configuration. Every contributor or coding agent performing implementation work must maintain it and must never silently skip work because human intervention is needed.
 
 The actions below were requested and verified for `GabriellMDias/Orion`. This checklist stays in the foundation and is removed during clean-project initialization. The project's own checklist is `docs/project/human-actions.md`, created by [project derivation](project-derivation.md) with pending equivalents. Copies inherited before the clean-baseline contract do not establish Renovate, branch protection, or security settings for the project's repository.
@@ -224,6 +226,24 @@ External settings below were verified on the stated dates. They are evidence of 
 **Verification:** Record the reviewed commit, required remote CI, merged revision, immutable annotated tag and matching Release. For each later product upgrade, retain product code/identity/docs, validate its actual gates, record the verified SHA baseline with ancestry, and require its own reviewed merge PR. Internal documentation hosting remains separately conditional on H-15.
 
 **Evidence / blocker (2026-10-23):** The owner authorized publication; Renovate PRs #23/#24/#25 and release PR #26 merged after their required checks passed. Complete local validation and [merged-revision CI](https://github.com/GabriellMDias/Orion/actions/runs/40041617040) passed. The published [v3.0.0 Release](https://github.com/GabriellMDias/Orion/releases/tag/v3.0.0) and immutable annotated tag resolve to `aafb920a3616f51c0da4b145dbee61a4bf5c3cc7`. See the [publication record](foundation-acceptance.md#authorized-publication) for validation and advisory-state timing. No actual product upgrade or deployment is authorized.
+
+## H-17
+
+- [ ] **Observe the same onboarding task with a human and an agent.**
+
+**Status:** pending. **Owner:** product maintainer and a human contributor. **Dependency / trigger:** [FH5](implementation-plan.md#current-work-and-decisions) provides the exercise. A human comparison requires an actual participant and is independent of the automated foundation checks.
+
+**Request and reason:** When scheduling an onboarding evaluation, give each participant a fresh copy and the [same practice brief](first-module.md#handoff-exercise). An automated run cannot measure a human's discovery time or decisions.
+
+**Configuration:** none. Use synthetic identities and disposable data.
+
+**Verification:** Record the baseline, first-test timing, assumptions, negative and replay cases, review cost and independent handoff in the exercise projects.
+
+**Facilitator clarification.** Keep this answer sheet out of the participant brief. Use one organisation per synthetic actor, uniqueness within an organisation, exact case-sensitive codes and a separate idempotency key per creation intent. A different intent with the same code conflicts. Another organisation may reuse the code.
+
+**Evidence / blocker (2026-12-15):** A separate agent located the baseline example offline, distinguished missing product decisions and proposed denial and replay checks. The pilot exposed the clarifications too early, so they now live here outside the derived working tree. This was a discovery trial only. No human observation or full participant implementation has been recorded.
+
+**Design discovery (2026-12-15).** In a separate read-only walkthrough of a fresh product, an agent located the pending visual decision, three-direction workflow, TextField semantics, examples, usage command and checks. The walkthrough exposed an extra lookup between the recipe index and its source. The [form walkthrough](design-system.md#try-a-form) now links directly to each TSX file. Human observation remains outstanding.
 
 ## New action template
 

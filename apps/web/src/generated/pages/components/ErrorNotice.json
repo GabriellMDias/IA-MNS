@@ -4,31 +4,40 @@
   "scope": "composed",
   "owner": "Web UI",
   "summary": "Displays a public API failure message and an optional reload action.",
+  "avoid": "Place correctable input errors beside their fields. Never offer an automatic retry when the result of a write is unknown.",
+  "responsive": "Allow the message to wrap and keep recovery controls below it. Check long messages and enlarged text without clipping.",
   "props": [
     {
       "name": "error",
       "type": "unknown",
-      "meaning": "Mapped through the shared public failure-message boundary."
+      "meaning": "Mapped through the shared public failure-message boundary.",
+      "required": true
     },
     {
       "name": "operation",
       "type": "read | create | write",
-      "meaning": "Selects the failure wording; failed or lost writes are reported as unknown outcomes. Defaults to read."
+      "meaning": "Selects the failure wording. Failed or lost writes are reported as unknown outcomes.",
+      "required": false,
+      "default": "read"
     },
     {
       "name": "messages",
-      "type": "Record<string, string> (optional)",
-      "meaning": "Module-specific wording for its own stable error codes."
+      "type": "Readonly<Record<string, string>>",
+      "meaning": "Module-specific wording for its own stable error codes.",
+      "required": false
     },
     {
       "name": "onReload",
       "type": "() => void",
-      "meaning": "Optional recovery action when current data can be refreshed."
+      "meaning": "Recovery action when current data can be refreshed.",
+      "required": false
     },
     {
       "name": "reloadLabel",
-      "type": "string (optional)",
-      "meaning": "Accessible name of the reload action; defaults to Reload."
+      "type": "string",
+      "meaning": "Accessible name of the reload action.",
+      "required": false,
+      "default": "Reload"
     }
   ],
   "states": ["Failure message", "Failure message with reload action"],
@@ -38,14 +47,22 @@
     {
       "id": "unavailable-reload",
       "label": "Unavailable service with reload",
-      "description": "A synthetic SERVICE_UNAVAILABLE response; no live request is involved.",
-      "live": true
+      "description": "Compare a failed read and an uncertain write using the same synthetic SERVICE_UNAVAILABLE response.",
+      "source": "apps/web/src/documentation/recipes/unavailable-reload.tsx",
+      "live": true,
+      "code": "import { useState } from \"react\";\nimport { ErrorNotice } from \"../../components.js\";\nimport { ApiFailure } from \"../../api-client.js\";\n\nconst unavailable = new ApiFailure(\n  503,\n  \"SERVICE_UNAVAILABLE\",\n  \"example\",\n  \"The service is unavailable.\",\n);\n\nexport function UnavailableReload() {\n  const [write, setWrite] = useState(false);\n  const [message, setMessage] = useState(\"\");\n  return (\n    <div className=\"recipe\">\n      <label className=\"recipe-row\">\n        <input\n          type=\"checkbox\"\n          checked={write}\n          onChange={(event) => {\n            setWrite(event.target.checked);\n            setMessage(\"\");\n          }}\n        />\n        Show an uncertain update\n      </label>\n      <ErrorNotice\n        error={unavailable}\n        operation={write ? \"write\" : \"read\"}\n        onReload={\n          write\n            ? undefined\n            : () =>\n                setMessage(\n                  \"Demonstration reload selected. No request was made.\",\n                )\n        }\n      />\n      <p role=\"status\">{message}</p>\n    </div>\n  );\n}"
     }
   ],
   "id": "ErrorNotice",
   "exportName": "ErrorNotice",
   "source": "apps/web/src/components.tsx",
   "metadataSource": "apps/web/src/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/approval-requests/pages.tsx",
+      "url": "https://github.com/GabriellMDias/Orion/blob/main/apps/web/src/approval-requests/pages.tsx"
+    }
+  ],
   "kind": "component",
   "sourceUrl": "https://github.com/GabriellMDias/Orion/blob/main/apps/web/src/components.tsx",
   "metadataUrl": "https://github.com/GabriellMDias/Orion/blob/main/apps/web/src/components.docs.json"

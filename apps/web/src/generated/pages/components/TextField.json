@@ -5,11 +5,13 @@
   "owner": "Web UI",
   "summary": "A labeled native input with linked hints and validation messages.",
   "usage": "Use for a single native input with a persistent label. The caller owns value, validation and submission. Keep domain-specific validation and credentials in the feature; use other native controls for multiline text or selection.",
+  "avoid": "Use a textarea for notes and a select or radio group for fixed choices. Keep instructions visible after the user starts typing.",
+  "responsive": "Let the field fill its container. Stack related fields before labels or errors become cramped and allow long messages to wrap.",
   "accessibility": "Associates label and input through a stable id; links hint and error descriptions and sets aria-invalid for errors. Native required, disabled, ref and keyboard behavior are preserved. The feature owns dynamic error summaries or announcements.",
   "props": [
     {
       "name": "type",
-      "type": "Text-entry native input types",
+      "type": "'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number' | 'date' | 'time' | 'datetime-local' | 'month' | 'week'",
       "meaning": "Supports text, email, password, search, tel, url, number and native date/time inputs. Use separate native controls for checkbox, radio, file, range or other selection behavior.",
       "required": false,
       "default": "text"
@@ -57,15 +59,26 @@
     {
       "id": "text-field-states",
       "label": "Labeled input and validation",
-      "description": "Synthetic form input with a hint, validation message and disabled state.",
-      "code": "<TextField label=\"Name\" hint=\"Shown to your colleagues.\" required />\n<TextField label=\"Email\" type=\"email\" error=\"Enter an email address.\" />",
-      "live": true
+      "description": "Type a sample name and try the required, disabled and validation states.",
+      "source": "apps/web/src/documentation/recipes/text-field-states.tsx",
+      "live": true,
+      "code": "import { useState } from \"react\";\nimport { TextField } from \"../../components.js\";\n\nexport function TextFieldStates() {\n  const [required, setRequired] = useState(true);\n  const [disabled, setDisabled] = useState(false);\n  const [showError, setShowError] = useState(true);\n  return (\n    <div className=\"recipe\">\n      <fieldset className=\"recipe-controls\">\n        <legend>Field states</legend>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={required}\n            onChange={(event) => setRequired(event.target.checked)}\n          />\n          Require name\n        </label>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={disabled}\n            onChange={(event) => setDisabled(event.target.checked)}\n          />\n          Disable name\n        </label>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={showError}\n            onChange={(event) => setShowError(event.target.checked)}\n          />\n          Show email error\n        </label>\n      </fieldset>\n      <TextField\n        label=\"Example name\"\n        hint=\"Only used inside this preview.\"\n        required={required && !disabled}\n        disabled={disabled}\n        autoComplete=\"off\"\n      />\n      <TextField\n        label=\"Example email\"\n        type=\"email\"\n        error={showError ? \"Enter an email address.\" : undefined}\n        autoComplete=\"off\"\n      />\n      <TextField\n        label=\"Disabled example\"\n        disabled\n        defaultValue=\"Synthetic value\"\n      />\n    </div>\n  );\n}"
     }
   ],
   "id": "TextField",
   "exportName": "TextField",
   "source": "apps/web/src/components.tsx",
   "metadataSource": "apps/web/src/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/approval-requests/access-token-form.tsx",
+      "url": "https://github.com/GabriellMDias/Orion/blob/main/apps/web/src/approval-requests/access-token-form.tsx"
+    },
+    {
+      "file": "apps/web/src/approval-requests/pages.tsx",
+      "url": "https://github.com/GabriellMDias/Orion/blob/main/apps/web/src/approval-requests/pages.tsx"
+    }
+  ],
   "kind": "component",
   "sourceUrl": "https://github.com/GabriellMDias/Orion/blob/main/apps/web/src/components.tsx",
   "metadataUrl": "https://github.com/GabriellMDias/Orion/blob/main/apps/web/src/components.docs.json"
