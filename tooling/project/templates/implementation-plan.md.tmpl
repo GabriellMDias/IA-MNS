@@ -41,12 +41,15 @@ Every contributor or coding agent performing implementation work must maintain t
 
 ## Current work
 
+The row order follows product dependencies. Keep IDs stable when adding design or implementation tasks. Backend-only work can proceed while the visual direction is pending.
+
 | Task | Scope | Status | Evidence / dependency |
 | --- | --- | --- | --- |
 | PJ-01 | Publish the default branch to this project's `origin`, then verify that `pnpm install --frozen-lockfile` and `pnpm validate` pass and that this repository's required CI gate runs and passes. | pending | [PH-01](human-actions.md#ph-01), [PH-02](human-actions.md#ph-02). |
 | PJ-02 | Define the product scope, actors, first capabilities, data classification, and acceptance criteria; replace the README introduction. | pending | [PH-05](human-actions.md#ph-05). |
-| PJ-03 | Implement the first product module with its schema, migration, API contract, generated SDK use, web workflow, tests, and documentation. | pending | Depends on PJ-02. |
-| PJ-04 | Replace the neutral placeholder brand mark and touch icon with the product's visual identity. | pending | [Web identity](../../apps/web/README.md#identity); product decision. |
+| PJ-06 | Discover and review the [product design](design/README.md). With an open direction, compare three proposals using the same task and synthetic data. Record the selected direction and approval. | pending | PJ-02, [PH-07](human-actions.md#ph-07). |
+| PJ-04 | Apply the agreed visual foundations, [identity assets](../../apps/web/README.md#identity), scoped tokens, layout, component choices and interaction patterns. Verify a representative narrow and wide screen with keyboard access. | pending | PJ-06, [visual identity](design/visual-identity.md), [layout](design/layout.md), [patterns](design/interaction-patterns.md). |
+| PJ-03 | Implement the first product module with its schema, migration, API contract, generated SDK use, web workflow, tests and documentation. Inspect the catalog before composing UI and document reusable controls alongside their source. | pending | PJ-02. Product UI depends on PJ-04. |
 | PJ-05 | Select an identity provider when the product needs one, and establish deployment-specific operation (hosting, secrets, database, telemetry, backups, alerts, runbooks) when real environment requirements exist. | pending | Conditional; add project human actions when triggered. Governing policies: [production access](../security/production-access.md), [secrets](../security/secrets-management.md), [retention](../security/data-retention.md), [alerting](../reliability/alerting.md), [incident response](../security/incident-response.md), [runbook authoring](../runbooks/authoring.md). |
 
 ## Progress and plan changes

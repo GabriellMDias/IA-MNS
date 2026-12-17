@@ -1,0 +1,218 @@
+[
+  {
+    "id": "repository/docs/project/orion-v3-post-upgrade-audit",
+    "title": "Orion v3.0.0 Post-Upgrade Audit",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "Audit matrix",
+    "anchor": "audit-matrix",
+    "text": "Audit matrix\nArea\nComparison and verification\nAssessment\nGit/provenance/derivation\nMerge `2b273e6` has exactly the product and target-foundation parents. Official baseline record `b92df67` changes only `baselineCommit`; initialization is unchanged. Derivation contract is identical to both the previous product and the target foundation; removed reference paths stay absent. `orion-upstream` retains its canonical fetch URL, disabled push URL, no-tags configuration and no tracking branch.\nPreserved; merge-commit integration is mandatory.\nAPI/schema/security\nAll 87 product feature-source files, seven AI source files, 21 evaluation files, 44 product test files, 31 Prisma files, and seven SDK files match the pre-upgrade Git blobs. API/web module composition, configuration parser, authentication and database deployment code also match. The unchanged Prisma set includes all 16 migrations, schema, metadata, grants and the release registry. OpenAPI/database/configuration/error/feature references match their original product contracts after regeneration.\nNo contract, schema, migration, auth or authorization migration is introduced. Dependency compatibility requires the runtime tests below.\nAgent/sales/products/WhatsApp/conversations\nRetain the original state machine, evidence projection, source selection, semantic compiler/resolver, read-only adapters, persisted conversation stores and WhatsApp generation/revocation/delivery logic. API suites exercise HTTP ownership, real migrated disposable PostgreSQL, scoped permissions, source separation, read-only transactions, semantic selections, evidence reuse, persistence/restart, unknown outcomes and synthetic provider traffic.\nSource identity plus behavior verification; no live-provider or real-ERP certification is implied.\nFrontend/identity\nProduct component implementation/styles, global theme tokens, theme logic, brand assets, credentials, providers and route composition are identical. All 12 cataloged component names/IDs, props and states are preserved across seven shared and five feature entries. Shell changes remove only the old documentation header; the internal portal retains the product theme toggle and owns its full-height layout. E2E covers mobile/desktop, sidebar/composer/history, theme persistence/contrast, account menus, second factor, direct/embedded PDT identity and framing.\nExisting product UX and security boundaries retained. Production developer links are intentionally absent.\nComponent architecture\nAdopt the foundation TypeScript-parser export checks, co-located discovery, classification/ownership/reuse scopes, category navigation, source links and inert code examples. Keep IA-MNS `loading`, primary/secondary/ghost/danger variants and its existing composed controls; no competing primitives or stylesheet is installed.\nReconciled with product ownership.\nDocumentation distribution\nDefault actual builds contain no portal modules/CSS, catalog, page/search JSON or internal reference downloads. Explicit internal builds retain search, deep links and previews. AU-01 extends protection to authored sources. Final runtime/migration packaging excludes application README/AGENTS files. Existing independent API runtime refusal of internal builds and embed CSP remain intact.\nSafe product default; intentional internal hosting still needs external access control for the entire artifact.\nDocker/CI/add-on\nDocker changes only select the new documentation flag and omit engineering guides. Compose, deployment scripts/rehearsal, secret separation, runtime roles, backup/restore/rollback logic and all 29 tracked add-on files match the prior product. CI preserves the required aggregate gate and executes the final image check plus a disposable installation rehearsal.\nNo new deployment or ERP operation is needed to audit the upgrade. Java build verification is separate from pnpm.\nDocs/ADRs/references\nFeature-owned domains/docs are unchanged. All prior ADR identifiers and bodies remain, except the explicit partial-supersession backlink on ADR-0029. Imported Orion ADR-0018 is recorded as IA-MNS ADR-0039 with its origin, preserving the original product sales ADR-0018. Project-owned README changes only add the internal/public documentation distinction; plans/human actions retain prior obligations. All generated edits come from canonical sources.\nConsistent with accepted product decisions; link/metadata/drift checks remain required.\n"
+  },
+  {
+    "id": "repository/docs/project/orion-v3-post-upgrade-audit",
+    "title": "Orion v3.0.0 Post-Upgrade Audit",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "Verification evidence",
+    "anchor": "verification-evidence",
+    "text": "Verification evidence\nCheck\nResult\nFrozen install and dependency audit\nNode.js 24.13.0 / pnpm 11.25.0; frozen installation succeeds; `pnpm audit` reports no known vulnerabilities.\nNew isolation regression\nFailed against the original upgraded guard, then passed after AU-01. Both actual-build documentation tests pass, including normal product output, explicit internal output, independent product help and accidental import rejection.\nCanonical gate\nThe complete audit rerun of `pnpm validate` passes: 572 API tests in 45 suites, 79 web unit tests, 20 browser component tests and 42 E2E journeys, plus formatting/lint/types, architecture, documentation/agent instructions, migration release history, 26 derivation tests, API/SDK/generated-reference checks, 24 generator tests, actual default/internal build isolation, builds/bundle checks and both process smokes. Local execution uses two Vitest workers and Git for Windows OpenSSL in the process PATH; no assertions or timeouts are changed.\nScripted conversation corpus\nAll 13 cases pass, zero failures and skips, independently rerun through `tsx evals/conversation.ts --subject scripted` without the local environment loader or real model/ERP access.\nAdd-on\n`gradlew.bat model:test --rerun-tasks` passed with eight Java tests, zero failures/errors and all 12 Gradle tasks executed. `deployAddon` and an actual Om session are outside the authorized audit.\nVisual inspection\nFresh screenshots from the audit E2E run were inspected: light desktop and dark mobile retain IA-MNS identity, source choice and the composer with its internal add control, with no visible overflow. Source/blob comparison and automated responsive/contrast/accessibility assertions provide the preservation evidence; no claim of a pixel-by-pixel historical screenshot comparison is made.\nAudit CI\nThe correction is delivered on the same upgrade branch and PR #13. Its current checks own the complete Linux validation, image/Oracle/non-root/distribution checks, synthetic installation/backup/restore/rollback rehearsal and security-review evidence for this audit.\nPrior upgraded-head CI\n[Run 40108899367](https://github.com/GabriellMDias/IA-MNS/actions/runs/40108899367) passed on the initial audited head: 572 API, 79 web unit, 20 browser component and 42 E2E tests, builds/smokes, documentation isolation, production image and full synthetic installation/backup/restore/rollback rehearsal, dependency review and Orion required gate. CodeQL and GitGuardian also passed. These results establish the incoming baseline; current PR checks own evidence for AU-01.\n"
+  },
+  {
+    "id": "repository/docs/project/orion-v3-post-upgrade-audit",
+    "title": "Orion v3.0.0 Post-Upgrade Audit",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "Readiness and remaining operational limits",
+    "anchor": "readiness-and-remaining-operational-limits",
+    "text": "Readiness and remaining operational limits\nThe implementation is ready for owner review after the full local audit gate and correction. Merge readiness additionally requires green checks on the current PR head. No unresolved code finding remains in the reviewed scope. No production deployment, data mutation, ERP query, add-on deployment or release is performed. API tests use disposable PostgreSQL and synthetic Oracle/provider fixtures; they do not prove live grants, business-data parity, Meta activation, model-provider availability or the production host. Existing human actions remain open. No new credentials or privileges are required by the correction.\nAfter the audit checks pass, the next owner action is to review PR #13 and integrate it using a merge commit. Keep deployment, tag/release publication, live ERP acceptance and any internal-documentation host authorization as separate authorized actions. Before a later deployment, remove stale internal-documentation assets/caches and use a freshly built product artifact.\n"
+  },
+  {
+    "id": "repository/docs/project/orion-v3-upgrade",
+    "title": "Orion v3.0.0 Foundation Upgrade",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "Orion v3.0.0 Foundation Upgrade",
+    "anchor": "orion-v300-foundation-upgrade",
+    "text": "Orion v3.0.0 Foundation Upgrade\n[Project plan](implementation-plan.md#current-work) · [Human actions](human-actions.md) · [Official workflow](../project-derivation.md#upgrade-to-a-newer-orion-revision)\n"
+  },
+  {
+    "id": "repository/docs/project/orion-v3-upgrade",
+    "title": "Orion v3.0.0 Foundation Upgrade",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "Scope and provenance",
+    "anchor": "scope-and-provenance",
+    "text": "Scope and provenance\nPJ-59 adopts the released Orion v3.0.0 commit `aafb920a3616f51c0da4b145dbee61a4bf5c3cc7`. The upgrade branch starts at IA-MNS main `4bed381`, which already contains PR #11. The starting checkout had no tracked or untracked modifications. The merge base and immutable initialization revision are `53bcc705a9f68f01aa1bbea3a0f4df4a009577ea`. The target is on the verified fetch-only `orion-upstream/main`; later publication-record commits are outside this upgrade.\nThe official workflow requires a real merge of the upstream commit, `orion:prune`, source regeneration, complete validation, a clean merge commit, and then `orion:record-baseline` and another validation. Reviewers must integrate this PR with a merge commit to retain foundation ancestry. Do not squash or rebase it. No release or production deployment is part of PJ-59.\n"
+  },
+  {
+    "id": "repository/docs/project/orion-v3-upgrade",
+    "title": "Orion v3.0.0 Foundation Upgrade",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "Reconciliation and preservation",
+    "anchor": "reconciliation-and-preservation",
+    "text": "Reconciliation and preservation\nKeep IA-MNS's composed corporate agent, conversations, identity and permissions, WhatsApp, Semantic Product Resolver, sales, ERP adapters, PDT bridge and Sankhya add-on. API feature source, API/web module composition, SDK contracts, Prisma schema, metadata, grants, migration SQL and release history are unchanged from the starting product commit.\nKeep the product Button/TextField contracts, `loading`, four button variants, SelectField, PageHeader, SectionCard, StatusBadge, ErrorNotice, themes and synthetic feature previews. Adopt classification, ownership, source/export verification, examples and category navigation without installing competing primitives or a parallel stylesheet. Feature metadata is discovered automatically beside its source; the old root registration list is no longer needed.\nKeep the product shell, sidebar and localized workflows. The internal portal owns its layout and retains the existing theme toggle. Both shared and feature-owned catalogs remain available in development.\nResolve the incoming ADR-0018 collision as [IA-MNS ADR-0039](../adr/0039-isolate-internal-documentation-from-product-distribution.md), with explicit upstream provenance. Preserve the existing sales ADR-0018 and every product decision identifier. ADR-0039 partially supersedes only ADR-0029's build selection; its hosting and security decisions remain intact.\nKeep per-surface embed CSP, Referrer-Policy, development proxies, `ia-mns-web.json` and the API's independent `ORION_WEB_DOCS` refusal. Production web builds exclude the internal portal by default. Explicit internal builds require both foundation build controls and external protection for the entire artifact. `VITE_ORION_DOCS` is retired; see [current controls](../architecture/living-documentation.md#build-and-deployment-boundary).\nRemove application README/instruction files from both distributed API images, retain required runtime/migration assets and licenses, and check the final runtime image in CI. Product tests use the default artifact; API-served feature-catalog tests create a separate disposable internal artifact. Process smoke explicitly accepts the default product build with documentation disabled and separately verifies refusal of an internal-manifest fixture. Account-menu expectations require the developer link only in development.\nPrune only foundation reference implementation/history paths and regenerate all derived references from canonical product sources. Preserve the project README, plans, human actions, assets, feature documentation and configurations, including files Git merged automatically.\n"
+  },
+  {
+    "id": "repository/docs/project/orion-v3-upgrade",
+    "title": "Orion v3.0.0 Foundation Upgrade",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "Verification",
+    "anchor": "verification",
+    "text": "Verification\nEvidence recorded on 2026-10-24 in this checkout:\nCheck\nEvidence\nToolchain and dependencies\nNode.js 24.13.0, pnpm 11.25.0; frozen install succeeds; `pnpm audit` reports no known vulnerabilities. Fastify 5.12.6, Vite 8.3.4, Vitest 5.0.5 and markdown-it 15.0.3 adopt the foundation security updates.\nRegeneration\nPrisma client, API/database/configuration/error/feature references, SDK and internal portal regenerated through official commands. API/SDK/database contracts retain their starting content.\nGenerator and distribution tests\n24 generator tests and both actual-build isolation tests pass, including default product, neutral derived composition, product-owned help, explicit internal catalog/search/previews, and rejection of accidental internal imports.\nProduction artifacts\nBoth Docker targets build. Runtime check verifies non-root execution, Oracle Instant Client 19.32 Thick initialization, product-only web and absence of application engineering guides. The migration image preserves all 16 normalized migration SQL files and runs as non-root without application engineering guides. No database connection is made by these image checks.\nSankhya add-on\n`gradlew.bat model:test` passes: eight Java tests, zero failures/errors. No `deployAddon` or Om mutation.\nComplete gate\nThe complete pre-merge `pnpm validate` passed: 572 API, 79 web unit, 20 browser component and 42 end-to-end tests, static/reference/provenance checks, actual-build isolation, builds and both process smokes. Merge `2b273e6a59606edd8fe8857597e5079c37fbc1fd` retains the product and target foundation parents. Official baseline recording is commit `b92df67476fbd3e8bc184fa9bb3d9180ea357487`; initialization provenance is unchanged. The post-baseline gate passed through all 572/79/20 tests and build, then hit the existing 5-second invalid-startup smoke timeout; both process smokes passed on focused repeat. The complete post-baseline [PR CI run 40107974130](https://github.com/GabriellMDias/IA-MNS/actions/runs/40107974130) passed on `b8d3d6cf54522a2c65cd44403a3d7d9eb7f1ce3c`: all 572/79/20/42 tests, both process smokes, production image checks, the entire synthetic installation/backup/restore/rollback rehearsal, dependency review and the Orion required gate. CodeQL and GitGuardian also passed. [PR #13](https://github.com/GabriellMDias/IA-MNS/pull/13) remains open and unmerged; its current checks own subsequent review-state evidence. Local runs use `VITEST_MAX_WORKERS=2` and Git for Windows OpenSSL on the process PATH. No assertion or timeout was weakened.\nThe [post-upgrade audit](orion-v3-post-upgrade-audit.md) compares the complete upgrade against the original product commit, records the authored-source isolation correction and owns its verification evidence.\n"
+  },
+  {
+    "id": "repository/docs/project/orion-v3-upgrade",
+    "title": "Orion v3.0.0 Foundation Upgrade",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "Release and operational boundaries",
+    "anchor": "release-and-operational-boundaries",
+    "text": "Release and operational boundaries\nProduction deployments, real ERP queries/mutations, provider evaluation calls, credentials, tag/release publication and PR integration remain outside this change. Existing human actions and unverified external grants remain open. Synthetic PostgreSQL and host/provider fixtures validate integration boundaries without certifying a live ERP or production installation.\nFuture deployments must rebuild product artifacts and remove stale internal documentation files and caches through the approved deployment procedure. An intentional internal deployment additionally needs verified host authorization over every direct asset and download; build flags and API runtime opt-in do not provide that access control.\n"
+  },
+  {
+    "id": "repository/docs/project/orion-v4-upgrade",
+    "title": "IA-MNS upgrade to Orion v4.0.0",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "IA-MNS upgrade to Orion v4.0.0",
+    "anchor": "ia-mns-upgrade-to-orion-v400",
+    "text": "IA-MNS upgrade to Orion v4.0.0\n[Implementation plan](implementation-plan.md#current-work) · [Human actions](human-actions.md) · [Upgrade procedure](../project-derivation.md#upgrade-to-a-newer-orion-revision)\nPJ-61 integrates [Orion v4.0.0](https://github.com/GabriellMDias/Orion/releases/tag/v4.0.0) at `7b92e4bf338d8c38e4a4b89a4f5db6853e59c7f7`. The comparison point is IA-MNS `9271a5277ba9a2cae8c57b41c72bb0772ff8dd75` on the v3.0.0 baseline `aafb920a3616f51c0da4b145dbee61a4bf5c3cc7`. Keep both parents of the upgrade merge and record the new baseline in a separate commit. The original initialization commit remains unchanged.\n"
+  },
+  {
+    "id": "repository/docs/project/orion-v4-upgrade",
+    "title": "IA-MNS upgrade to Orion v4.0.0",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "Product decisions",
+    "anchor": "product-decisions",
+    "text": "Product decisions\nReviewed the pruning preview before applying it. The product keeps its module registrations, identity providers, permissions, source restrictions, conversation storage, WhatsApp channel and ERP adapters. No database schema, released migration, runtime grant, add-on or production configuration change is required.\nThe shared API verifies request types and declared errors. Invalid JSON input, oversized bodies and unsupported content types have explicit error contracts. Preserve authentication per operation, provider callbacks, signed WhatsApp payloads and deployment path prefixes. See [API principles](../api/principles.md) and the [error contract](../api/error-contract.md).\nThe sales source catalog now owns the common metric type. Queries use the same values without importing the query definition back into the catalog. Calculation, selection and filtering rules stay in place.\nThe existing [design](design/README.md) supplies the product layout, tokens and themes. The [development catalog](../design-system.md) demonstrates real controls with isolated examples. Catalog pages, recipes and engineering documents stay outside the product bundle.\nThe mobile accessibility check caught a mismatch between the attachment badge and the button's accessible name. The button now announces the visible count, including after a reload. Removing the last attachment restores the original name. Consent and upload behavior stay unchanged.\nAll earlier numbered decisions retain their identifiers. Orion decisions 0019 and 0020 are indexed locally as [0040](../adr/0040-preserve-product-work-during-foundation-upgrades.md) and [0041](../adr/0041-separate-product-design-and-verify-reusable-ui.md). Future product decisions have a [separate index](adr/README.md).\n"
+  },
+  {
+    "id": "repository/docs/project/orion-v4-upgrade",
+    "title": "IA-MNS upgrade to Orion v4.0.0",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "Verification and handoff",
+    "anchor": "verification-and-handoff",
+    "text": "Verification and handoff\nUse a frozen install and regenerate Prisma, API and database references, the SDK and the portal in the [documented order](../project-derivation.md#upgrade-to-a-newer-orion-revision). Run `pnpm validate` before the merge commit and after recording the baseline. Compare the generated API operations with the product parent and verify the [release history](../database/migrations.md). Use `pnpm orion:status` to confirm provenance.\nExercise the [scripted conversation suite](../architecture/ai-evaluation.md), the [add-on model tests](../../apps/sankhya-addon/README.md) and the [production image checks](../../infra/production/README.md) separately. The pull request records the results for its revision. Local fixtures do not establish live provider availability or ERP privileges. Merge with a merge commit to keep the foundation ancestor. Release and deployment require separate authorization.\n"
+  },
+  {
+    "id": "repository/docs/project/runtime-access-verification",
+    "title": "ERP Runtime Access Verification",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "ERP Runtime Access Verification",
+    "anchor": "erp-runtime-access-verification",
+    "text": "ERP Runtime Access Verification\n[Access policy](../security/erp-database-access.md) · [Human actions](human-actions.md) · [Implementation plan](implementation-plan.md#current-work)\n"
+  },
+  {
+    "id": "repository/docs/project/runtime-access-verification",
+    "title": "ERP Runtime Access Verification",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "Owner authority and applied scope",
+    "anchor": "owner-authority-and-applied-scope",
+    "text": "Owner authority and applied scope\nOn 2026-10-11 the owner supplied the existing administrative credentials in ignored `.env.discovery`, configured the existing Runtime accounts and explicitly authorized the minimum access needed by the current application. This is separate from read-only Discovery. No account or password was created, replaced or rotated; no business-table rows were written and no application migration was run against an ERP.\nSource review covered the actual composed sales/product adapters and the Sankhya identity directory. The executable canonical grant templates are [Sankhya](../../apps/api/scripts/erp-access/sankhya-runtime.sql) and [VRMaster](../../apps/api/scripts/erp-access/vrmaster-runtime.sql); their placeholders are resolved privately from the connected environment. The access tool validates object existence, target accounts, Oracle owner/name resolution and existing grants before execution. It refuses conflicting synonyms or an existing directory view with a different projection.\nRuntime\nApplied access\nRetained restrictions\n`IA_MNS_RO`\n`CREATE SESSION` already existed. Added `SELECT` on 24 existing sales/product/dictionary tables, 24 private synonyms, and `SELECT`/synonym for the new `IA_MNS_USER_DIRECTORY` view.\nNo ERP table/view ownership, broader system roles, ANY privileges, grant option, DML, DDL or procedure grants to Runtime. No raw `TSIUSU` access.\n`ia_mns`\nPreserved the nine sales-reference table reads and added 11 column reads across `produtocomplemento`, `tipoembalagem` and `familiaproduto` under PH-27.\nNo new ownership, role administration, memberships, table-write or whole-table grants on those three registrations. Other columns, including prices/costs/stock, remain inaccessible there.\nThe Oracle directory view is owned by the existing ERP schema and exposes only `CODUSU`, `NOMEUSU`, `NOMEUSUCPLT`, `EMAIL` and `DTLIMACESSO`. `SANKHYA_DIRECTORY_VIEW=IA_MNS_USER_DIRECTORY` was added to ignored `.env.local`, preserving all other settings and credential values. Restart an already running API to ingest this setting; no deployment or restart of external services was performed.\nOracle executed 51 scoped DDL/grant statements: 25 SELECT grants, 25 synonyms and one view. They are not transactionally reversible; rerunning the planner found zero missing statements. PostgreSQL applied three column-grant statements in one transaction, preserving `PUBLIC`. Before/after metadata and operation reports are kept only in ignored `apps/api/evals/.local/runtime-access`; public evidence omits real schemas, hosts, account secrets, record values and personal data.\n"
+  },
+  {
+    "id": "repository/docs/project/runtime-access-verification",
+    "title": "ERP Runtime Access Verification",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "PostgreSQL security dependency",
+    "anchor": "postgresql-security-dependency",
+    "text": "PostgreSQL security dependency\nActual ACL inspection found `CREATE` on the connected database and `public` schema, plus `TEMPORARY`, granted to `PUBLIC`. Therefore `ia_mns` inherits them despite having no privileged role attributes, memberships, object ownership or effective write privileges on existing `public` tables. Revoking them directly from `ia_mns` cannot deny the inherited permissions.\nThe owner explicitly instructed **preserve PUBLIC and record the security dependency**. No global ACL was changed. [PH-30](human-actions.md#ph-30) tracks a coordinated review with the other ERP clients before any global restriction. Do not claim this account is strictly SELECT-only at the effective DDL boundary or that `default_transaction_read_only=on` guarantees it. Current fixed application queries continue using bounded read-only transactions; this does not resolve the inherited capability.\n"
+  },
+  {
+    "id": "repository/docs/project/runtime-access-verification",
+    "title": "ERP Runtime Access Verification",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "Live verification and limits",
+    "anchor": "live-verification-and-limits",
+    "text": "Live verification and limits\nBoth existing Runtime credentials authenticate. Oracle changed from zero to 24 readable required tables; its guard sees only `CREATE SESSION` and object `SELECT`, without runtime table ownership or roles. The directory projection is separately readable.\nActual Oracle and PostgreSQL sales adapters executed a bounded one-day total query successfully. Only pass/fail was emitted; no totals or record values were exported to console or AI.\nThe actual Sankhya directory adapter executed its five-column query with a random non-personal search. Native metadata verified exactly those five columns and a zero-row read of the raw TSIUSU table was refused (a read-denial check, not a write probe). No personal records were exposed.\n`products:sankhya:sync --runtime-check` reported zero problems without promoting the restricted-visibility snapshot. `products:sankhya:regression --runtime` passed 14 real read-only checks, including exact-set SQL comparisons and the reader guard. Two pre-existing unsupported scenarios remain: additional classification and buyer semantics. No model was called.\n`products:catalog` passed with the VRMaster Runtime account. PH-27 columns are now readable; the catalog records the three paths as awaiting validation, preserving their unavailable behavior and identical model instructions. This grant task does not activate new product semantics; [PJ-36](implementation-plan.md#current-work) remains the corresponding follow-up.\nReplanning both ERPs reported zero missing changes. Credential files remain ignored, and normal application loading never reads either administrative file.\nThese checks establish actual access and finite reader behavior, not broad business reconciliation, BRL/weight-unit confirmation, production approval or an authenticated real-ERP browser acceptance. PH-08 retains its remaining business confirmations. Local full-validation evidence is recorded in PJ-41.\n"
+  },
+  {
+    "id": "repository/docs/project/runtime-access-verification",
+    "title": "ERP Runtime Access Verification",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "Local repository validation",
+    "anchor": "local-repository-validation",
+    "text": "Local repository validation\nComplete `pnpm validate` passed: 410 API tests, 63 web unit tests, 12 browser component tests and 35 end-to-end journeys, builds, internal HTTPS smoke and all static/generated-reference checks. The installed Git OpenSSL directory was added only to the validation process PATH. Grant-scope tests derive the 24 Oracle dependencies from actual sales SQL, enabled catalog paths and dictionary queries; they protect the five-column view and PostgreSQL column-only scope without changing PUBLIC. File-selection tests cover both administrative filenames without merging or Runtime fallback. No remote CI or deployment was run.\n"
+  },
+  {
+    "id": "repository/docs/project/vrmaster-reconciliation",
+    "title": "VRMaster Reconciliation",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "VRMaster Reconciliation",
+    "anchor": "vrmaster-reconciliation",
+    "text": "VRMaster Reconciliation\n[Human actions](human-actions.md#ph-20) · [VRMaster sales semantics](../domains/sales-chat.md#vrmaster-sales-semantics) · [Reference transcription](../../apps/api/src/features/sales/vrmaster-query.ts)\nThese read-only queries let the owner compare the IA-MNS VRMaster source with the official dashboard SQL on the real database ([PH-20](human-actions.md#ph-20)). Run them in a PostgreSQL client connected to the VRMaster database. Sections 2 to 6 also run as `ia_mns`, which has a 30-second statement limit; narrow the period to one month if a query is stopped. Record in the human-action evidence only whether results are equal and row counts, never figures, product names, hosts or credentials: the repository is public.\nEach query starts from the same `params` block. Replace the dates (inclusive) and, in section 6, the product phrase.\n"
+  },
+  {
+    "id": "repository/docs/project/vrmaster-reconciliation",
+    "title": "VRMaster Reconciliation",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "1. Account limits (as ia_mns)",
+    "anchor": "1-account-limits-as-ia_mns",
+    "text": "1. Account limits (as `ia_mns`)\nSHOW default_transaction_read_only;  -- on\nSHOW statement_timeout;              -- 30s\nSELECT has_schema_privilege('public', 'CREATE') AS can_create,\n       has_table_privilege('public.venda', 'INSERT, UPDATE, DELETE, TRUNCATE') AS can_write;  -- current environment: true from PUBLIC, false for writes\nSELECT table_schema, table_name, privilege_type\nFROM information_schema.role_table_grants\nWHERE grantee = 'ia_mns'\nORDER BY 1, 2, 3;  -- table SELECT on nine references; see column grants separately\n\n`default_transaction_read_only` is a session default the account can change; inspect effective grants rather than probing DDL/DML. Current metadata shows inherited PUBLIC CREATE/TEMP permissions; [PH-30](human-actions.md#ph-30) records the owner instruction to preserve PUBLIC pending coordinated review. No real CREATE/write probe is authorized by this reconciliation guide. The three additional registration grants are column-level and do not appear as whole-table SELECT.\n"
+  },
+  {
+    "id": "repository/docs/project/vrmaster-reconciliation",
+    "title": "VRMaster Reconciliation",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "2. Same sales as the official query",
+    "anchor": "2-same-sales-as-the-official-query",
+    "text": "2. Same sales as the official query\nPaste the complete official SQL into `oficial`, without its final `ORDER BY`, replacing `:periodo_start` with `(SELECT ini FROM params)`, `:periodo_end` with `(SELECT fim FROM params)` and `:lojas::int[]` with `(SELECT array_agg(id) FROM public.loja)`. `ia_mns` is the IA-MNS reference with the same dates. Both differences must return no rows; `EXCEPT ALL` also compares how many times each sale appears.\nWITH params AS (SELECT DATE '2026-09-01' AS ini, DATE '2026-09-30' AS fim),\noficial AS (\n  -- official dashboard SQL here\n),\nia_mns AS (\n  SELECT venda.id, venda.id_produto, venda.data, venda.quantidade, venda.valortotal\n  FROM public.venda\n  INNER JOIN public.produto ON venda.id_produto = produto.id\n  INNER JOIN public.loja ON loja.id = venda.id_loja\n  INNER JOIN public.fornecedor fl ON fl.id = loja.id_fornecedor\n  INNER JOIN public.produtoaliquota pa ON pa.id_produto = venda.id_produto AND pa.id_estado = fl.id_estado\n  INNER JOIN public.aliquota a ON a.id = pa.id_aliquotaconsumidor\n  INNER JOIN public.mercadologico m ON m.mercadologico1 = produto.mercadologico1 AND m.nivel = 1\n  LEFT JOIN public.centrocusto cc ON cc.id = m.id_centrocusto\n  LEFT JOIN public.comprador ON comprador.id = venda.id_comprador\n  WHERE venda.data >= (SELECT ini FROM params)\n    AND venda.data < ((SELECT fim FROM params) + INTERVAL '1 day')\n)\nSELECT 'only official' AS side, * FROM (\n  SELECT id, id_produto, data, quantidade, valortotal FROM oficial\n  EXCEPT ALL\n  SELECT id, id_produto, data, quantidade, valortotal FROM ia_mns) x\nUNION ALL\nSELECT 'only IA-MNS', * FROM (\n  SELECT id, id_produto, data, quantidade, valortotal FROM ia_mns\n  EXCEPT ALL\n  SELECT id, id_produto, data, quantidade, valortotal FROM oficial) y;\n\nAn empty result confirms the transcription, including the assumption that the official `calculos` step adds no row filter.\n"
+  },
+  {
+    "id": "repository/docs/project/vrmaster-reconciliation",
+    "title": "VRMaster Reconciliation",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "3. Figures IA-MNS answers",
+    "anchor": "3-figures-ia-mns-answers",
+    "text": "3. Figures IA-MNS answers\nThe totals IA-MNS shows for the same period with `Pilar da Terra (VR Master)` selected. Ask, for example, \"Quanto vendi em setembro de 2026?\", \"Qual a quantidade vendida em setembro de 2026?\" and \"Quanto vendi por mês de julho a setembro de 2026?\", and compare.\nWITH params AS (SELECT DATE '2026-07-01' AS ini, DATE '2026-09-30' AS fim),\nbase AS (\n  SELECT venda.data, venda.quantidade, produto.id_tipoembalagem, venda.valortotal\n  FROM public.venda\n  INNER JOIN public.produto ON venda.id_produto = produto.id\n  INNER JOIN public.loja ON loja.id = venda.id_loja\n  INNER JOIN public.fornecedor fl ON fl.id = loja.id_fornecedor\n  INNER JOIN public.produtoaliquota pa ON pa.id_produto = venda.id_produto AND pa.id_estado = fl.id_estado\n  INNER JOIN public.aliquota a ON a.id = pa.id_aliquotaconsumidor\n  INNER JOIN public.mercadologico m ON m.mercadologico1 = produto.mercadologico1 AND m.nivel = 1\n  LEFT JOIN public.centrocusto cc ON cc.id = m.id_centrocusto\n  LEFT JOIN public.comprador ON comprador.id = venda.id_comprador\n  WHERE venda.data >= (SELECT ini FROM params)\n    AND venda.data < ((SELECT fim FROM params) + INTERVAL '1 day')\n)\nSELECT to_char(data, 'YYYY-MM') AS month,\n       COALESCE('EMBALAGEM:' || id_tipoembalagem::text, 'UNSPECIFIED') AS unit,\n       SUM(valortotal::numeric) AS total_value,\n       SUM(quantidade::numeric) AS quantity\nFROM base\nGROUP BY ROLLUP (to_char(data, 'YYYY-MM')),\n         COALESCE('EMBALAGEM:' || id_tipoembalagem::text, 'UNSPECIFIED')\nORDER BY 1 NULLS LAST, 2;\n\nRows with an empty month are the period totals per packaging type; the value total of the period is their sum, which IA-MNS shows as one value (value is not split by packaging type).\n"
+  },
+  {
+    "id": "repository/docs/project/vrmaster-reconciliation",
+    "title": "VRMaster Reconciliation",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "4. Stores that count",
+    "anchor": "4-stores-that-count",
+    "text": "4. Stores that count\nIA-MNS counts every store. Confirm that each listed store should count; a store that should not (for example a test or closed store) needs a reviewed rule before IA-MNS changes.\nWITH params AS (SELECT DATE '2026-09-01' AS ini, DATE '2026-09-30' AS fim)\nSELECT loja.id, loja.descricao, count(*) AS sales_rows\nFROM public.venda\nINNER JOIN public.loja ON loja.id = venda.id_loja\nWHERE venda.data >= (SELECT ini FROM params)\n  AND venda.data < ((SELECT fim FROM params) + INTERVAL '1 day')\nGROUP BY 1, 2\nORDER BY 1;\n\n"
+  },
+  {
+    "id": "repository/docs/project/vrmaster-reconciliation",
+    "title": "VRMaster Reconciliation",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "5. Sales repeated or dropped by the reference joins",
+    "anchor": "5-sales-repeated-or-dropped-by-the-reference-joins",
+    "text": "5. Sales repeated or dropped by the reference joins\nDiagnostics of the reference itself; IA-MNS reproduces whatever it does. Repeated sales mean several fiscal or level-1 mercadológico rows for one product, which also repeat them in the dashboard. Dropped sales have no fiscal row for the store's state or no level-1 mercadológico.\nWITH params AS (SELECT DATE '2026-09-01' AS ini, DATE '2026-09-30' AS fim),\njoined AS (\n  SELECT venda.id\n  FROM public.venda\n  INNER JOIN public.produto ON venda.id_produto = produto.id\n  INNER JOIN public.loja ON loja.id = venda.id_loja\n  INNER JOIN public.fornecedor fl ON fl.id = loja.id_fornecedor\n  INNER JOIN public.produtoaliquota pa ON pa.id_produto = venda.id_produto AND pa.id_estado = fl.id_estado\n  INNER JOIN public.aliquota a ON a.id = pa.id_aliquotaconsumidor\n  INNER JOIN public.mercadologico m ON m.mercadologico1 = produto.mercadologico1 AND m.nivel = 1\n  LEFT JOIN public.centrocusto cc ON cc.id = m.id_centrocusto\n  LEFT JOIN public.comprador ON comprador.id = venda.id_comprador\n  WHERE venda.data >= (SELECT ini FROM params)\n    AND venda.data < ((SELECT fim FROM params) + INTERVAL '1 day')\n),\nperiod AS (\n  SELECT venda.id FROM public.venda\n  WHERE venda.data >= (SELECT ini FROM params)\n    AND venda.data < ((SELECT fim FROM params) + INTERVAL '1 day')\n)\nSELECT (SELECT count(*) FROM period) AS sales_in_period,\n       (SELECT count(DISTINCT id) FROM joined) AS sales_counted,\n       (SELECT count(*) FROM joined) AS rows_counted,\n       (SELECT count(*) FROM (SELECT id FROM joined GROUP BY id HAVING count(*) > 1) r) AS sales_repeated;\n\n"
+  },
+  {
+    "id": "repository/docs/project/vrmaster-reconciliation",
+    "title": "VRMaster Reconciliation",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "6. Product phrase",
+    "anchor": "6-product-phrase",
+    "text": "6. Product phrase\nIA-MNS matches the phrase as whole words, ignoring accents and case. List what it matches and compare with what the owner expects for that phrase. Set `phrase` without accents in uppercase, as IA-MNS normalizes it (for example `MACA` for \"maçã\").\nWITH params AS (SELECT 'MACA'::text AS phrase)\nSELECT produto.id, produto.descricaocompleta\nFROM public.produto\nWHERE regexp_replace(\n        upper(translate(produto.descricaocompleta,\n          'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇáàâãäéèêëíìîïóòôõöúùûüç',\n          'AAAAAEEEEIIIIOOOOOUUUUCaaaaaeeeeiiiiooooouuuuc')),\n        '[[:space:]]+', ' ', 'g')\n      ~ ('(^|[^[:alnum:]])' || (SELECT phrase FROM params) || '([^[:alnum:]]|$)')\nORDER BY 1\nLIMIT 200;\n\nA phrase with characters such as `.`, `(` or `+` must have them escaped with `\\` here; IA-MNS escapes them itself. IA-MNS lists only the matched products that have sales in the period. Then ask IA-MNS \"Quanto vendi de maçã em setembro de 2026?\" and compare with section 3 restricted to these products.\n"
+  },
+  {
+    "id": "repository/docs/project/vrmaster-reconciliation",
+    "title": "VRMaster Reconciliation",
+    "group": "Product guides",
+    "kind": "repository",
+    "heading": "7. Through IA-MNS",
+    "anchor": "7-through-ia-mns",
+    "text": "7. Through IA-MNS\nWith `Pilar da Terra (VR Master)` selected, the answers must equal sections 3 and 6. With `Tudo`, the VRMaster group must show the same figures and the MNS (Sankhya) group its own, never a sum. A question that names Sankhya while VR Master is selected must still answer from VR Master, with a notice.\n"
+  }
+]

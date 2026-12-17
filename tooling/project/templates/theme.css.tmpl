@@ -1,0 +1,26 @@
+/* Temporary, unbranded layout. Record the visual direction before shipping UI. */
+.product-layout {
+  min-height: 100vh;
+  font-family: var(--ui-font-family);
+  font-size: var(--ui-font-size);
+  color: var(--ui-color-text);
+  background: var(--ui-color-canvas);
+  padding: var(--ui-space-4);
+  overflow-wrap: anywhere;
+}
+.product-layout > nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-4);
+}
+.product-layout > main {
+  max-width: var(--ui-layout-width);
+  margin-inline: auto;
+}
+.product-layout a {
+  color: var(--ui-color-action);
+}
+.product-layout :focus-visible {
+  outline: 3px solid var(--ui-color-focus);
+  outline-offset: 3px;
+}

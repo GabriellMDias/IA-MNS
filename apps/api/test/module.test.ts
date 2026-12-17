@@ -1,18 +1,37 @@
 import { describe, expect, it, vi } from "vitest";
+import rateLimit from "@fastify/rate-limit";
 import pino from "pino";
+import { Type } from "typebox";
+import { generateOpenApi } from "../scripts/openapi.js";
+import { assertModuleRoutes } from "../scripts/route-contracts.js";
 import { createApp } from "../src/app.js";
 import type { AccessTokenVerifier } from "../src/authentication.js";
 import type { Database } from "../src/database.js";
 import { publicErrorRegistry } from "../src/error-registry.js";
-import { coreErrors } from "../src/errors.js";
-import { activateModules, type ApiModule } from "../src/module.js";
+import { coreErrors, errorEnvelopeSchema } from "../src/errors.js";
+import {
+  activateModules,
+  type ApiModule,
+  type ApiOperation,
+} from "../src/module.js";
+
+const example: ApiOperation = {
+  method: "GET",
+  url: "/example",
+  operationId: "getExample",
+  description: "Read the example.",
+  schema: {
+    headers: Type.Object({ "x-optional": Type.Optional(Type.String()) }),
+    response: { 200: Type.Object({ ok: Type.Boolean() }) },
+  },
+};
 
 function exampleModule(overrides: Partial<ApiModule> = {}): ApiModule {
   return {
     name: "example",
     tag: "Example",
     requires: ["database"],
-    operations: [],
+    operations: [example],
     errors: {
       EXAMPLE_CONFLICT: {
         status: 409,
@@ -24,7 +43,9 @@ function exampleModule(overrides: Partial<ApiModule> = {}): ApiModule {
     activate: () => ({
       name: "example",
       register: (app) => {
-        app.get("/example", () => Promise.resolve({ ok: true }));
+        app.get(example.url, { schema: example.schema }, () =>
+          Promise.resolve({ ok: true }),
+        );
       },
     }),
     ...overrides,
@@ -69,6 +90,159 @@ describe("API module composition", () => {
     } finally {
       await app.close();
     }
+  });
+
+  it("checks modules with automatic HEAD routes and preserves optional header semantics", async () => {
+    const module = exampleModule();
+    await assertModuleRoutes([module], database);
+    await assertModuleRoutes([], database);
+    const schema = {
+      ...example.schema,
+      headers: Type.Object({
+        "x-required": Type.String(),
+        "x-optional": Type.Optional(Type.String()),
+      }),
+    };
+    const openapi = JSON.parse(
+      await generateOpenApi([
+        exampleModule({ operations: [{ ...example, schema }] }),
+      ]),
+    ) as { paths: { "/example": { get: { parameters: unknown[] } } } };
+    expect(openapi.paths["/example"].get.parameters).toEqual([
+      {
+        in: "header",
+        name: "x-required",
+        required: true,
+        schema: { type: "string" },
+      },
+      {
+        in: "header",
+        name: "x-optional",
+        required: false,
+        schema: { type: "string" },
+      },
+    ]);
+  });
+
+  it("detects undeclared, missing, misrouted and divergent operations independently of generated files", async () => {
+    const check = (operations: readonly ApiOperation[]) =>
+      assertModuleRoutes([exampleModule({ operations })], database);
+    await expect(check([])).rejects.toThrow(
+      "Undeclared module routes: GET /example",
+    );
+    await expect(check([{ ...example, url: "/elsewhere" }])).rejects.toThrow(
+      "Declared operation has no route: GET /elsewhere",
+    );
+    await expect(check([{ ...example, method: "POST" }])).rejects.toThrow(
+      "Declared operation has no route: POST /example",
+    );
+    await expect(
+      check([{ ...example, schema: { response: { 200: Type.String() } } }]),
+    ).rejects.toThrow("Route schema differs from operation: GET /example");
+  });
+
+  it("tests anonymous access in real hooks without invoking product handlers", async () => {
+    const handler = vi.fn(() => Promise.resolve({ ok: true }));
+    const protectedSchema = {
+      ...example.schema,
+      response: { ...example.schema.response, 401: errorEnvelopeSchema },
+    };
+    const module = (declared: boolean, protectedRoute: boolean) =>
+      exampleModule({
+        requires: declared ? ["authentication"] : [],
+        operations: [{ ...example, schema: protectedSchema }],
+        activate: () => ({
+          name: "example",
+          register(app) {
+            void app.register((plugin, _options, done) => {
+              if (protectedRoute)
+                plugin.addHook("preValidation", async (request, reply) => {
+                  return reply.code(401).send({
+                    error: {
+                      requestId: request.id,
+                      code: "AUTHENTICATION_REQUIRED",
+                      message: "Sign in.",
+                    },
+                  });
+                });
+              plugin.get(example.url, { schema: protectedSchema }, handler);
+              done();
+            });
+          },
+        }),
+      });
+    await assertModuleRoutes([module(true, true)], database);
+    const mixed = (protectedRoute: boolean): ApiModule => ({
+      ...module(false, protectedRoute),
+      operations: [
+        { ...example, schema: protectedSchema, authentication: "bearer" },
+      ],
+    });
+    await assertModuleRoutes([mixed(true)], database);
+    await expect(assertModuleRoutes([mixed(false)], database)).rejects.toThrow(
+      "Anonymous access differs",
+    );
+    await expect(
+      assertModuleRoutes([module(true, false)], database),
+    ).rejects.toThrow("Anonymous access differs");
+    await expect(
+      assertModuleRoutes([module(false, true)], database),
+    ).rejects.toThrow("Anonymous access differs");
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("keeps anonymous probes independent under a shared one-request IP limit", async () => {
+    const operations = [
+      example,
+      { ...example, url: "/another", operationId: "getAnother" },
+    ];
+    const handler = vi.fn(() => Promise.resolve({ ok: true }));
+    const module = exampleModule({
+      operations,
+      activate: () => ({
+        name: "example",
+        register(app) {
+          void app.register(async (plugin) => {
+            await plugin.register(rateLimit, { max: 1, timeWindow: 60_000 });
+            for (const { url, schema } of operations)
+              plugin.get(url, { schema }, handler);
+          });
+        },
+      }),
+    });
+    await assertModuleRoutes([module], database);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("checks the final schema and rejects replacement handlers before any probe runs", async () => {
+    const original = vi.fn(() => Promise.resolve({ ok: true }));
+    const replacement = vi.fn(() => Promise.resolve({ ok: false }));
+    const module = (change: "schema" | "handler") =>
+      exampleModule({
+        activate: () => ({
+          name: "example",
+          register(app) {
+            void app.register((plugin, _options, done) => {
+              plugin.addHook("onRoute", (route) => {
+                if (route.method !== "GET") return;
+                if (change === "schema")
+                  route.schema = { response: { 200: Type.String() } };
+                else route.handler = replacement;
+              });
+              plugin.get(example.url, { schema: example.schema }, original);
+              done();
+            });
+          },
+        }),
+      });
+    await expect(
+      assertModuleRoutes([module("schema")], database),
+    ).rejects.toThrow("Route schema differs from operation: GET /example");
+    await expect(
+      assertModuleRoutes([module("handler")], database),
+    ).rejects.toThrow("Probe handler replaced: GET /example");
+    expect(original).not.toHaveBeenCalled();
+    expect(replacement).not.toHaveBeenCalled();
   });
 
   it("merges module errors into one public registry without redefinition", () => {

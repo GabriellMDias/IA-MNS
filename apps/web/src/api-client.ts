@@ -6,6 +6,8 @@ import { loadClientConfig } from "./config.js";
 export const coreErrorCodes: ReadonlySet<string> = new Set([
   "AUTHENTICATION_REQUIRED",
   "VALIDATION_FAILED",
+  "REQUEST_BODY_TOO_LARGE",
+  "UNSUPPORTED_MEDIA_TYPE",
   "RESOURCE_NOT_FOUND",
   "RATE_LIMITED",
   "SERVICE_UNAVAILABLE",
@@ -68,6 +70,10 @@ export function unwrap<T>(
 
 export type FailureOperation = "read" | "create" | "write";
 
+export function isUnknownWriteOutcome(error: unknown) {
+  return !(error instanceof ApiFailure) || error.status >= 500;
+}
+
 /**
  * User-facing failure text. A failed or lost write is an unknown outcome;
  * `messages` lets a module word its own stable codes.
@@ -77,10 +83,7 @@ export function failureMessage(
   operation: FailureOperation = "read",
   messages: Readonly<Record<string, string>> = {},
 ) {
-  if (
-    operation !== "read" &&
-    (!(error instanceof ApiFailure) || error.status >= 500)
-  )
+  if (operation !== "read" && isUnknownWriteOutcome(error))
     return operation === "create"
       ? "Creation outcome is unknown. Check whether it was created, or retry the same details with the same idempotency key."
       : "Update outcome is unknown. Reload the current data before deciding whether to try again.";

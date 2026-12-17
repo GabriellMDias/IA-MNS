@@ -1,6 +1,8 @@
 import prettier from "prettier";
 import { Buffer } from "node:buffer";
+import { isSchemaMetadata } from "./files.mjs";
 import { readComponents, componentMarkdown } from "./components.mjs";
+import { getComponentUsages } from "../ui/usage.mjs";
 import {
   documentGroup,
   documentId,
@@ -79,8 +81,8 @@ function markdownRows(source, heading) {
     }
     const cells = line
       .slice(1, -1)
-      .split("|")
-      .map((cell) => cell.trim());
+      .split(/(?<!\\)\|/)
+      .map((cell) => cell.trim().replaceAll("\\|", "|"));
     if (cells.every((cell) => /^[-: ]+$/.test(cell))) continue;
     inTable = true;
     rows.push(cells.map((cell) => cell.replaceAll("`", "")));
@@ -133,7 +135,7 @@ function fields(schema, prefix = "") {
   });
 }
 
-export async function buildDocumentation(sources) {
+export async function buildDocumentation(sources, usageSources = sources) {
   const read = async (name) => {
     if (!sources.has(name)) fail(`missing source ${name}`);
     return sources.get(name).replaceAll("\r\n", "\n");
@@ -232,10 +234,26 @@ export async function buildDocumentation(sources) {
   if (new Set(ids).size !== ids.length) fail("duplicate API operationId");
 
   const databaseText = await read("docs/generated/database/schema.md");
-  const tableHeadings = [...databaseText.matchAll(/^## ([a-z][a-z0-9_]*)$/gm)]
+  // The API generator checks these names against migrated PostgreSQL. Compare
+  // the complete set again at the Markdown-to-catalog boundary.
+  const inventory = [...sources]
+    .filter(([path]) => isSchemaMetadata(path))
+    .flatMap(([, text]) => Object.keys(JSON.parse(text).tables ?? {}));
+  const tableHeadings = [...databaseText.matchAll(/^## (.+)$/gm)]
     .map((match) => match[1])
-    .filter((name) => name !== "database_enums");
+    .filter((name) => name !== "Database enums");
+  if (
+    JSON.stringify([...tableHeadings].sort()) !==
+      JSON.stringify(inventory.sort()) ||
+    new Set(tableHeadings.map((name) => name.toLowerCase())).size !==
+      tableHeadings.length
+  )
+    fail(
+      "database table inventory differs from metadata or has colliding page names",
+    );
   const tables = tableHeadings.map((name) => {
+    if (!/^[a-zA-Z_][a-zA-Z0-9_-]*$/.test(name))
+      fail(`unsupported database page name ${name}`);
     const section = databaseText.split(`## ${name}\n`)[1]?.split(/^## /m)[0];
     if (!section) fail(`missing database section ${name}`);
     const description = section
@@ -266,6 +284,9 @@ export async function buildDocumentation(sources) {
   markdownRows(errorsText, "| Code |");
 
   const { components, categories } = readComponents(sources);
+  const usages = getComponentUsages(usageSources, components);
+  for (const component of components)
+    component.usages = usages.get(component.id) ?? [];
   const generatedComponentMarkdown = componentMarkdown(components);
 
   const entries = [];
@@ -373,6 +394,10 @@ export async function buildDocumentation(sources) {
       {
         ...component,
         kind: "component",
+        usages: component.usages.map((file) => ({
+          file,
+          url: sourceBase + file.split("/").map(encodeURIComponent).join("/"),
+        })),
         sourceUrl:
           sourceBase +
           component.source.split("/").map(encodeURIComponent).join("/"),
@@ -413,28 +438,45 @@ export async function buildDocumentation(sources) {
       sections,
     );
   }
+  for (const id of entryIds) {
+    let parent = id;
+    while (parent.includes("/")) {
+      parent = parent.slice(0, parent.lastIndexOf("/"));
+      if (entryIds.has(parent)) fail(`page shadows a collection: ${parent}`);
+    }
+  }
   const shards = [];
-  let batch = [];
-  let size = 0;
-  async function flush() {
-    if (!batch.length) return;
-    const file = `search/${String(shards.length).padStart(4, "0")}.json`;
-    outputs.set(`apps/web/src/generated/${file}`, await formatJson(batch));
-    shards.push({
-      file,
-      count: batch.length,
-      kinds: [...new Set(batch.map((record) => record.kind))].sort(),
-    });
-    batch = [];
-    size = 0;
+  // A guide edit should only repaginate its own collection. Groups come from
+  // documentGroup(), never from user-provided tags or arbitrary filenames.
+  const collections = Map.groupBy(records, (record) =>
+    record.kind === "repository"
+      ? "repository-" + record.group.toLowerCase().replaceAll(" ", "-")
+      : record.kind,
+  );
+  for (const [collection, items] of collections) {
+    let batch = [];
+    let size = 0;
+    let part = 0;
+    async function flush() {
+      if (!batch.length) return;
+      const file = `search/${collection}-${String(part++).padStart(4, "0")}.json`;
+      outputs.set(`apps/web/src/generated/${file}`, await formatJson(batch));
+      shards.push({
+        file,
+        count: batch.length,
+        kinds: [...new Set(batch.map((record) => record.kind))].sort(),
+      });
+      batch = [];
+      size = 0;
+    }
+    for (const record of items) {
+      const recordSize = Buffer.byteLength(JSON.stringify(record), "utf8");
+      if (size + recordSize > 128 * 1024) await flush();
+      batch.push(record);
+      size += recordSize;
+    }
+    await flush();
   }
-  for (const record of records) {
-    const recordSize = Buffer.byteLength(JSON.stringify(record), "utf8");
-    if (size + recordSize > 128 * 1024) await flush();
-    batch.push(record);
-    size += recordSize;
-  }
-  await flush();
   outputs.set(
     "apps/web/src/generated/manifest.json",
     await formatJson({

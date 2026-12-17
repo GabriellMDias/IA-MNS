@@ -1,16 +1,19 @@
 import manifestSource from "../generated/manifest.json";
 import type { Kind, Manifest } from "./types.js";
+import { catalogPage } from "./catalog-model.js";
+
+const folderLabels = new Map([
+  ["docs", "Project knowledge"],
+  ["apps", "Applications"],
+  ["packages", "Packages"],
+  ["adr", "Decisions (ADRs)"],
+  ["api", "API"],
+  ["generated", "Generated references"],
+]);
+
 export function folderLabel(value: string): string {
-  const labels: Record<string, string> = {
-    docs: "Project knowledge",
-    apps: "Applications",
-    packages: "Packages",
-    adr: "Decisions (ADRs)",
-    api: "API",
-    generated: "Generated references",
-  };
   return (
-    labels[value] ??
+    folderLabels.get(value) ??
     value
       .replaceAll("-", " ")
       .replace(/\b\w/g, (letter) => letter.toUpperCase())
@@ -18,6 +21,13 @@ export function folderLabel(value: string): string {
 }
 export const manifest = manifestSource as Manifest;
 export const byId = new Map(manifest.entries.map((entry) => [entry.id, entry]));
+// Keep the rail bounded by the same first page as the knowledge catalog.
+export const knowledge = catalogPage(
+  manifest.entries,
+  "repository/docs",
+  1,
+  "",
+);
 export const labels: Record<Kind, string> = {
   api: "API reference",
   database: "Data dictionary",

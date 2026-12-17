@@ -6,6 +6,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { HomePage } from "./home.js";
+import { ProductLayout } from "./product-layout.js";
 
 function Shell() {
   const isDocumentation = useRouterState({
@@ -17,11 +18,9 @@ function Shell() {
   // The engineering portal owns its layout; application UI stays repository-owned.
   if (__ORION_INTERNAL_DOCS__ && isDocumentation) return <Outlet />;
   return (
-    <div className="app-shell">
-      <main className="main-content product-main">
-        <Outlet />
-      </main>
-    </div>
+    <ProductLayout>
+      <Outlet />
+    </ProductLayout>
   );
 }
 
@@ -47,9 +46,10 @@ function createDocumentationRoutes() {
     () => import("./documentation.js"),
     "DocumentationPage",
   );
+  // The index route owns the empty path ahead of the detail splat.
   const documentationRoute = createRoute({
     getParentRoute: () => rootRoute,
-    path: "/docs",
+    path: "/docs/",
     component: documentationComponent,
     validateSearch: documentationSearch,
   });

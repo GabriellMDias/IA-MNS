@@ -12,25 +12,33 @@ import { upstreamRemote } from "./manifest.ts";
 const usage = `Usage:
   pnpm orion:init-project --name <project name> --repository <git url> [--package-scope <@scope>] [--apply]
   pnpm orion:status
-  pnpm orion:prune
+  pnpm orion:prune [--apply]
   pnpm orion:upstream
   pnpm orion:record-baseline <foundation commit>
   pnpm orion:check`;
 
-function parse(args: string[]) {
+function parse(args: string[], allowed: string[]) {
   const options = new Map<string, string | true>();
   const positional: string[] = [];
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
-    if (argument === "--") continue;
-    if (!argument.startsWith("--")) {
+    if (!argument.startsWith("-")) {
       positional.push(argument);
       continue;
     }
+    if (!argument.startsWith("--")) throw new Error(usage);
     const [key, inline] = argument.slice(2).split(/=(.*)/s, 2);
-    if (key === "apply") options.set(key, true);
-    else if (inline !== undefined) options.set(key, inline);
-    else if (index + 1 < args.length) options.set(key, args[(index += 1)]);
+    if (!allowed.includes(key))
+      throw new Error(`Unknown option --${key}\n\n${usage}`);
+    if (options.has(key))
+      throw new Error(`Duplicate option --${key}\n\n${usage}`);
+    if (key === "apply") {
+      if (argument !== "--apply")
+        throw new Error(`--apply takes no value\n\n${usage}`);
+      options.set(key, true);
+    } else if (inline !== undefined) options.set(key, inline);
+    else if (index + 1 < args.length && !args[index + 1].startsWith("-"))
+      options.set(key, args[(index += 1)]);
     else throw new Error(`Missing value for --${key}\n\n${usage}`);
   }
   return { options, positional };
@@ -45,12 +53,18 @@ function text(options: Map<string, string | true>, key: string): string {
 
 function run(command: string | undefined, args: string[]): number {
   const root = process.cwd();
-  const { options, positional } = parse(args);
+  const { options, positional } = parse(
+    args,
+    command === "init-project"
+      ? ["name", "repository", "package-scope", "apply"]
+      : command === "prune"
+        ? ["apply"]
+        : [],
+  );
+  if (positional.length !== (command === "record-baseline" ? 1 : 0))
+    throw new Error(usage);
   switch (command) {
     case "init-project": {
-      const allowed = new Set(["name", "repository", "package-scope", "apply"]);
-      for (const key of options.keys())
-        if (!allowed.has(key)) throw new Error(`Unknown option --${key}`);
       const result = initializeProject(root, {
         name: text(options, "name"),
         repository: text(options, "repository"),
@@ -75,19 +89,21 @@ function run(command: string | undefined, args: string[]): number {
     case "status":
       for (const line of formatStatus(projectStatus(root))) console.log(line);
       return 0;
-    case "prune":
-      if (positional.length > 0 || options.size > 0) throw new Error(usage);
-      for (const line of pruneProject(root)) console.log(line);
+    case "prune": {
+      const apply = options.get("apply") === true;
+      for (const line of pruneProject(root, apply)) console.log(line);
       console.log(
-        "Next: pnpm install --frozen-lockfile, regenerate references and documentation (docs/project-derivation.md#upgrade-to-a-newer-orion-revision), then pnpm validate.",
+        !apply
+          ? "Preview only. Review the plan, then run pnpm orion:prune --apply to stage changes."
+          : "Next: pnpm install --frozen-lockfile, regenerate references and documentation (docs/project-derivation.md#upgrade-to-a-newer-orion-revision), then pnpm validate.",
       );
       return 0;
+    }
     case "upstream":
       for (const line of configureUpstream(root)) console.log(line);
       console.log(`Next: git fetch ${upstreamRemote} && pnpm orion:status`);
       return 0;
     case "record-baseline": {
-      if (positional.length !== 1 || options.size > 0) throw new Error(usage);
       const { previous, next } = recordBaseline(root, positional[0]);
       console.log(
         `Recorded foundation baseline ${next} (was ${previous}) in .orion/project.json. Run pnpm validate and commit it with the upgrade.`,

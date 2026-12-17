@@ -1,6 +1,10 @@
 import { Type, type Static } from "typebox";
 import type { ApiOperation } from "../../module.js";
-import { errorEnvelopeSchema } from "../../errors.js";
+import {
+  errorEnvelopeSchema,
+  jsonBodyErrors,
+  jsonBodyResponses,
+} from "../../errors.js";
 import {
   attachmentMetadataSchema,
   uploadAttachmentSchema,
@@ -213,7 +217,10 @@ function operation(
     url,
     operationId,
     description,
-    schema,
+    schema: schema.body
+      ? { ...schema, response: { ...jsonBodyResponses, ...schema.response } }
+      : schema,
+    ...(schema.body ? { expectedErrors: jsonBodyErrors } : {}),
     ...(authenticated ? { authentication: "bearer" as const } : {}),
   };
 }

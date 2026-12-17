@@ -4,6 +4,8 @@ Use this index to locate governing decisions without reading the full history. E
 
 For a new decision, read [authoring policy](authoring.md), inspect related records, and use the [proposed template](template.md). Current behavior belongs in the [policy index](../README.md), not in rewritten historical ADRs.
 
+This index retains the original IA-MNS product records ADR-0018 through ADR-0038. Orion ADR-0018 through ADR-0020 appear here as ADR-0039 through ADR-0041, with their upstream identities recorded in each entry. Use the [product decision index](../project/adr/README.md) for new IA-MNS decisions.
+
 ## Decision index
 
 | Record                                                                                                        | Decision                                                                                    |
@@ -47,3 +49,5 @@ For a new decision, read [authoring policy](authoring.md), inspect related recor
 | [ADR-0037](0037-grant-identified-per-source-permissions-to-people-and-groups-with-data-restrictions.md) | Grant Identified Per-Source Permissions to People and Groups with Data Restrictions |
 | [ADR-0038](0038-join-default-user-groups-after-verified-provider-sign-in.md) | Join Default User Groups after Verified Provider Sign-In |
 | [ADR-0039](0039-isolate-internal-documentation-from-product-distribution.md) | Isolate Internal Documentation from Product Distribution (Orion ADR-0018) |
+| [ADR-0040](0040-preserve-product-work-during-foundation-upgrades.md) | Preserve Product Work During Foundation Upgrades (Orion ADR-0019) |
+| [ADR-0041](0041-separate-product-design-and-verify-reusable-ui.md) | Separate Product Design and Verify Reusable UI (Orion ADR-0020) |

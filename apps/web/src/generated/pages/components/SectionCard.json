@@ -5,16 +5,24 @@
     {
       "name": "title",
       "type": "string",
-      "meaning": "Level-two heading and accessible section name."
+      "meaning": "Level-two heading and accessible section name.",
+      "required": true
     },
     {
-      "name": "description / icon",
-      "type": "string / ReactNode (optional)",
-      "meaning": "Supporting text and an aria-hidden decorative icon."
+      "name": "description",
+      "type": "string",
+      "meaning": "Supporting text below the heading.",
+      "required": false
     },
     {
-      "name": "native section props",
-      "type": "ComponentProps<section>",
+      "name": "icon",
+      "type": "ReactNode",
+      "meaning": "Decorative content hidden from assistive technology.",
+      "required": false
+    },
+    {
+      "name": "…sectionProps",
+      "type": "Omit<ComponentProps<\"section\">, \"title\">",
       "meaning": "Includes children, className and native section attributes. The heading owns aria-labelledby."
     }
   ],
@@ -26,17 +34,41 @@
       "id": "ui-section-card",
       "label": "Settings section",
       "description": "A synthetic settings group demonstrating the shared surface and controls.",
-      "code": "<SectionCard title=\"Perfil\"><TextField label=\"Nome\" /></SectionCard>",
+      "code": "import { SectionCard, TextField } from \"./components.js\";\n\nexport const example = <SectionCard title=\"Perfil\"><TextField label=\"Nome\" /></SectionCard>;",
       "live": true
     }
   ],
   "category": "Layout",
   "scope": "composed",
   "owner": "IA-MNS Web UI",
+  "avoid": "Use for a named group of related controls. Avoid wrapping every field in a card.",
+  "responsive": "The inner spacing decreases on narrow screens. Check the contents against the available width.",
   "id": "SectionCard",
   "exportName": "SectionCard",
   "source": "apps/web/src/components.tsx",
   "metadataSource": "apps/web/src/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/features/identity/account.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/account.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/admin.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/admin.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/groups.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/groups.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/parameters.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/parameters.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/security-policy.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/security-policy.tsx"
+    }
+  ],
   "kind": "component",
   "sourceUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/components.tsx",
   "metadataUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/components.docs.json"

@@ -1,0 +1,70 @@
+{
+  "name": "TotpEnrollment",
+  "source": "apps/web/src/features/identity/totp.tsx",
+  "category": "Forms",
+  "scope": "feature-specific",
+  "owner": "identity",
+  "summary": "Authenticator setup shared by account settings and mandatory sign-in enrollment.",
+  "props": [
+    {
+      "name": "start",
+      "type": "() => Promise<Secret>",
+      "meaning": "Begins setup and returns the transient secret and authenticator URI.",
+      "required": true
+    },
+    {
+      "name": "confirm",
+      "type": "(setup: string, code: string) => Promise<Confirmed>",
+      "meaning": "Confirms one code and returns recovery codes and the new session.",
+      "required": true
+    },
+    {
+      "name": "onDone",
+      "type": "(accessToken: string, expiresIn: number) => void",
+      "meaning": "Receives the new in-memory session after the person acknowledges the recovery codes.",
+      "required": true
+    },
+    {
+      "name": "autoStart",
+      "type": "boolean",
+      "meaning": "Starts immediately when enrollment is mandatory.",
+      "required": false,
+      "default": "false"
+    }
+  ],
+  "states": [
+    "Ready to start",
+    "Secret available",
+    "Confirmation failed",
+    "Recovery codes available"
+  ],
+  "usage": "Connect the callbacks to the same enrollment flow. Show recovery codes once and require acknowledgement.",
+  "avoid": "Keep setup secrets and recovery codes out of logs, storage and portal previews.",
+  "responsive": "Allow setup instructions and recovery codes to wrap without clipping on narrow displays.",
+  "accessibility": "Headings label each phase. Keep the code field and final acknowledgement reachable by keyboard.",
+  "examples": [
+    {
+      "id": "identity-totp-enrollment",
+      "label": "Enrollment callbacks",
+      "description": "The static example supplies unavailable callbacks and contains no enrollment data.",
+      "code": "<TotpEnrollment start={() => Promise.reject(new Error(\"Unavailable\"))} confirm={() => Promise.reject(new Error(\"Unavailable\"))} onDone={() => {}} />",
+      "live": false
+    }
+  ],
+  "id": "TotpEnrollment",
+  "exportName": "TotpEnrollment",
+  "metadataSource": "apps/web/src/features/identity/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/features/identity/pages.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/pages.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/session.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/session.tsx"
+    }
+  ],
+  "kind": "component",
+  "sourceUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/totp.tsx",
+  "metadataUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/components.docs.json"
+}

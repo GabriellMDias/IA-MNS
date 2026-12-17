@@ -25,7 +25,7 @@ Persistence records, domain entities, API payloads, events, and UI models have d
 
 ## Canonical API Contract
 
-Maintain wire-oriented TypeBox schemas and route metadata as the authored source. Fastify uses them for validation and serialization; generated OpenAPI 3.1 describes the interoperable boundary; `openapi-typescript` and `openapi-fetch` provide the default typed client. Every exposed operation must have a stable, unique `operationId`.
+Maintain wire-oriented TypeBox schemas and route metadata as the authored source. Fastify uses them for ordinary validation and serialization. Keep any protocol-specific parsing order explicit in the adapter and its tests. Generated OpenAPI 3.1 describes the interoperable boundary. `openapi-typescript` and `openapi-fetch` provide the default typed client. Every exposed operation must have a stable, unique `operationId`.
 
 Define request/response shapes, constraints, authentication, expected errors, and non-structural semantics deliberately before exposing behavior. Do not separately maintain equivalent runtime validators, TypeScript interfaces, OpenAPI schemas, SDK types, or reference tables. Generated artifacts are reproducible representations and must not be hand-edited. Ordinary internal types need not become TypeBox schemas.
 
@@ -37,6 +37,10 @@ Treat bodies, query/path parameters, headers, cookies, uploads, webhooks, and cl
 
 For each field, define meaning, required/optional status, omission versus explicit `null`, type, format, bounds, allowed values, classification, and exposure. Normalize only when domain semantics require it; do not silently modify user content for convenience. Unknown-field behavior must be deliberate and compatible with the consumer contract. Separate create, replacement, partial-update, summary, detail, and privileged schemas where their semantics differ instead of building one universally optional model.
 
+The [HTTP boundary](../../apps/api/src/app.ts) validates ordinary JSON request bodies without converting field types, applying schema defaults or deleting extra fields. Set `additionalProperties: false` on closed objects, including nested objects, to reject unexpected keys. A string containing digits cannot supply a JSON integer. Path, query and header parameters arrive as text and use Fastify's normal conversion before validation. Closed parameter objects also reject unexpected fields. Use lowercase header keys in schemas, leave space for transport headers, and mark optional headers with `Type.Optional` so the OpenAPI required flag matches the wire schema.
+
+Preserve the transport each provider signs or submits. The [Sankhya callback](../../apps/api/src/features/identity/contracts.ts) accepts a bounded `application/x-www-form-urlencoded` form. The [WhatsApp adapter](../../apps/api/src/features/whatsapp/module.ts) verifies Meta's subscription token before returning the plain-text challenge. For notifications it verifies the HMAC over the exact bounded body **before** parsing JSON. The [notification reader](../../apps/api/src/features/whatsapp/webhook.ts) extracts only supported events and ignores unrelated signed fields. Keep the documented wire shape separate from any validation that would consume or transform those bytes prematurely.
+
 Use meaningful text and numeric limits based on product needs and resource cost. Bounded states should use explicit enums; consider extensibility under [versioning](versioning.md). Distinguish instants, calendar dates, local times, time zones, and durations. Money requires currency, units, and precision; exact financial amounts must not rely on ambiguous floating-point representations. Use clear English names and canonical descriptions, positive boolean semantics where practical, and established domain terminology. Product localization does not change machine identifiers.
 
 ## Identifiers
@@ -46,6 +50,8 @@ Public identifiers represent stable resource identity. They may coincide with st
 ## Authentication
 
 Protected operations derive identity and capabilities from the [trusted authentication boundary](../security/authentication.md) and enforce [authorization](../security/authorization.md) on the server. Caller-supplied roles, owner IDs, permissions, tenant IDs, feature flags, or UI visibility cannot grant access. A tenant path alone does not establish membership. Public operations must be explicitly public; administrative/debug capabilities require deliberate privilege, output, and environment controls.
+
+Check both the [module requirements and operation declaration](../../apps/api/src/module.ts). A module requiring `authentication` protects all its operations with bearer authentication. In mixed modules, mark each protected operation with `authentication: "bearer"` and enforce it before structural field validation. Other operations may have their own proofs. For example, the direct PDT and Sankhya callbacks verify the browser binding and flow state together with the provider proof. A route reachable without a bearer token grants no implicit permission.
 
 Make operation security requirements discoverable. Apply stronger controls where credentials, personal data, finances, or administration require them. Hidden resources may deliberately share not-found semantics with absent resources; preserve and test the disclosure policy. Keep bearer credentials out of URLs except for an explicitly designed protocol requiring a short-lived capability. Gateway authentication never replaces application authorization.
 

@@ -5,8 +5,9 @@
   "props": [
     {
       "name": "answer",
-      "type": "SalesAnswer",
-      "meaning": "Generated SDK agent result: the selection and a section per source with its status, reason and result."
+      "type": "SalesAnswerData",
+      "meaning": "Generated SDK agent result: the selection and a section per source with its status, reason and result.",
+      "required": true
     }
   ],
   "states": [
@@ -28,9 +29,17 @@
   "scope": "feature-specific",
   "owner": "sales",
   "category": "Data Display",
+  "avoid": "Keep unavailable sources distinct from answered sources with zero results.",
+  "responsive": "Keep source headings with their results and check long tables on narrow screens.",
   "id": "SalesAnswer",
   "exportName": "SalesAnswer",
   "metadataSource": "apps/web/src/features/sales/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/features/agent/page.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/agent/page.tsx"
+    }
+  ],
   "kind": "component",
   "sourceUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/sales/results.tsx",
   "metadataUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/sales/components.docs.json"

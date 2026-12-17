@@ -1,0 +1,78 @@
+{
+  "name": "ProviderButton",
+  "source": "apps/web/src/features/identity/pages.tsx",
+  "category": "Actions",
+  "scope": "feature-specific",
+  "owner": "identity",
+  "summary": "Starts a direct PDT Connect or Sankhya identity flow and follows the server-provided redirect.",
+  "props": [
+    {
+      "name": "provider",
+      "type": "Provider",
+      "meaning": "Enabled external provider.",
+      "required": true
+    },
+    {
+      "name": "intent",
+      "type": "Intent",
+      "meaning": "Requested login, link, reauthentication or invitation flow.",
+      "required": false,
+      "default": "login"
+    },
+    {
+      "name": "token",
+      "type": "string | null",
+      "meaning": "Current access token for a session-bound intent.",
+      "required": false,
+      "default": "null"
+    },
+    {
+      "name": "invitation",
+      "type": "string",
+      "meaning": "Invitation for the invitation flow.",
+      "required": false
+    },
+    {
+      "name": "resumeFirstAccess",
+      "type": "boolean",
+      "meaning": "Asks the service to resume first access.",
+      "required": false
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "meaning": "Overrides the provider and intent label.",
+      "required": false
+    }
+  ],
+  "states": ["Available", "Redirect pending", "Provider start failed"],
+  "usage": "Choose a provider advertised by the service and supply the intent and corresponding session context.",
+  "avoid": "Use the host handshake for embedded sign-in. Never put provider secrets in browser code.",
+  "responsive": "Allow room for the full provider name and any failure message.",
+  "accessibility": "The native button includes a text label and disables activation while busy.",
+  "examples": [
+    {
+      "id": "identity-provider-button",
+      "label": "PDT Connect sign-in",
+      "description": "Code only. The portal does not initiate a provider redirect.",
+      "code": "<ProviderButton provider=\"pdt\" />",
+      "live": false
+    }
+  ],
+  "id": "ProviderButton",
+  "exportName": "ProviderButton",
+  "metadataSource": "apps/web/src/features/identity/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/features/identity/account.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/account.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/pages.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/pages.tsx"
+    }
+  ],
+  "kind": "component",
+  "sourceUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/pages.tsx",
+  "metadataUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/components.docs.json"
+}

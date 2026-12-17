@@ -1,0 +1,13 @@
+{
+  "kind": "repository",
+  "source": "docs/project/design/layout.md",
+  "title": "IA-MNS workspace layout",
+  "html": "<p><a href=\"/docs/repository/docs/project/design/README\">Design record</a> · <a href=\"https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/product-layout.tsx\" rel=\"noreferrer noopener\">Product layout</a> · <a href=\"https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/modules.tsx\" rel=\"noreferrer noopener\">Route composition</a></p>\n<p>The signed-in home route opens the corporate agent. Keep the conversation full-window with independent scrolling for history and messages. Keep the source selector beside the composer, with results, caveats and next actions close to the relevant message. The <a href=\"/docs/repository/docs/domains/corporate-agent#progress-and-presentation\">workspace specification</a> owns the width and resizing rules.</p>\n<p>Desktop users can resize or collapse history with the pointer or keyboard. Narrow screens use a modal drawer that restores focus on dismissal. Opening it must preserve the underlying chat and composer. Check long Portuguese labels, keyboard navigation, result tables and zoom in both layouts. Account, administration and provider entry points retain their own routes. Preserve the <a href=\"/docs/repository/docs/domains/identity\">host boundaries</a> for PDT and Sankhya.</p>\n",
+  "headings": [
+    {
+      "id": "ia-mns-workspace-layout",
+      "text": "IA-MNS workspace layout",
+      "level": 1
+    }
+  ]
+}

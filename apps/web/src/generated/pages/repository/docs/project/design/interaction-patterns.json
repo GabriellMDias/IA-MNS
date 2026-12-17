@@ -1,0 +1,13 @@
+{
+  "kind": "repository",
+  "source": "docs/project/design/interaction-patterns.md",
+  "title": "IA-MNS interaction patterns",
+  "html": "<p><a href=\"/docs/repository/docs/project/design/README\">Design record</a> · <a href=\"/docs/repository/docs/architecture/web-components\">Component policy</a> · <a href=\"/docs/repository/docs/generated/components/web\">Component catalog</a></p>\n<p>Use native controls and the existing <a href=\"https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/components.tsx\" rel=\"noreferrer noopener\">shared components</a>. Check <code>pnpm ui:usage</code> for consumers before changing a control. Preserve the product button variants, loading state and labeled fields. Keep conversation, sales and product controls with their features.</p>\n<p>Use Portuguese for product guidance and errors. Make the source explicit and keep totals separate. Keep the material menu inside the composer, avoid moving messages when it opens and restore focus on dismissal. Show actual execution progress and retain unconfirmed submissions for safe replay. Confirm destructive actions. Preserve empty results, denials, retry guidance and scope caveats as distinct states. The <a href=\"/docs/repository/docs/domains/corporate-agent\">agent</a> and <a href=\"/docs/repository/docs/domains/identity\">identity</a> specifications own the workflow and authorization details.</p>\n",
+  "headings": [
+    {
+      "id": "ia-mns-interaction-patterns",
+      "text": "IA-MNS interaction patterns",
+      "level": 1
+    }
+  ]
+}

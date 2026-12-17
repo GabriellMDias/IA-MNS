@@ -1,0 +1,57 @@
+{
+  "name": "TotpSetup",
+  "source": "apps/web/src/features/identity/pages.tsx",
+  "category": "Forms",
+  "scope": "feature-specific",
+  "owner": "identity",
+  "summary": "Connects authenticator enrollment to the signed-in account API.",
+  "props": [
+    {
+      "name": "token",
+      "type": "string",
+      "meaning": "In-memory identity access token for the current session.",
+      "required": true
+    },
+    {
+      "name": "onDone",
+      "type": "(accessToken: string, expiresIn: number) => void",
+      "meaning": "Receives the new in-memory session after the person acknowledges the recovery codes.",
+      "required": true
+    }
+  ],
+  "states": [
+    "Ready to start",
+    "Secret available",
+    "Confirmation failed",
+    "Recovery codes available"
+  ],
+  "usage": "Use with an authenticated account and update the active session when setup completes.",
+  "avoid": "For required enrollment during sign-in use the challenge-specific callbacks in LocalSignIn.",
+  "responsive": "Allow setup instructions and recovery codes to wrap without clipping on narrow displays.",
+  "accessibility": "Headings label each phase. Keep the code field and final acknowledgement reachable by keyboard.",
+  "examples": [
+    {
+      "id": "identity-totp-setup",
+      "label": "Account setup",
+      "description": "Static binding without a live session.",
+      "code": "<TotpSetup token=\"\" onDone={() => {}} />",
+      "live": false
+    }
+  ],
+  "id": "TotpSetup",
+  "exportName": "TotpSetup",
+  "metadataSource": "apps/web/src/features/identity/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/features/identity/account.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/account.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/pages.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/pages.tsx"
+    }
+  ],
+  "kind": "component",
+  "sourceUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/pages.tsx",
+  "metadataUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/components.docs.json"
+}

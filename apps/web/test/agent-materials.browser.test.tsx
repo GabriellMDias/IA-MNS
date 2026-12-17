@@ -70,7 +70,10 @@ test("attachment removal is explicit and busy conversations disable changes", as
     </QueryClientProvider>,
   );
   await screen
-    .getByRole("button", { name: "Anexos e preferências", exact: true })
+    .getByRole("button", {
+      name: "Anexos e preferências, 1 de 4 anexos",
+      exact: true,
+    })
     .click();
   await screen.getByRole("button", { name: /^Anexos desta conversa/ }).click();
   await expect

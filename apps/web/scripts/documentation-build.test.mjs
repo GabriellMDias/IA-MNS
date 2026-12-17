@@ -128,6 +128,11 @@ test(
     let browser;
     try {
       browser = await chromium.launch();
+      const bootstrap = `
+// Product bootstrap composition exports used by IA-MNS.
+export const accountMenu = null;
+export function ProductProvider({ children }) { return children; }
+`;
       const projectComposition =
         (await readFile(
           new URL(
@@ -135,12 +140,7 @@ test(
             import.meta.url,
           ),
           "utf8",
-        )) +
-        `
-// Product bootstrap composition exports used by IA-MNS.
-export const accountMenu = null;
-export function ProductProvider({ children }) { return children; }
-`;
+        )) + bootstrap;
       const { foundationOnly } = JSON.parse(
         await readFile(resolve(root, "../../.orion/derivation.json"), "utf8"),
       );
@@ -199,15 +199,20 @@ export function ProductProvider({ children }) { return children; }
                   transform(_code, id) {
                     if (id.replaceAll("\\", "/").endsWith("/src/modules.tsx"))
                       return productHelp
-                        ? `import { createRoute, Link } from '@tanstack/react-router';\n${projectComposition
-                            .replace(
-                              "export const routeTree = rootRoute.addChildren([...coreRoutes]);",
-                              "const helpRoute = createRoute({ getParentRoute: () => rootRoute, path: '/docs', component: () => <h1>Approved product help</h1> });\nexport const routeTree = rootRoute.addChildren([...coreRoutes, helpRoute]);",
-                            )
-                            .replace(
-                              "export const moduleNavigation: readonly ComponentType[] = [];",
-                              'export const moduleNavigation: readonly ComponentType[] = [() => <Link to="/docs">Product help</Link>];',
-                            )}`
+                        ? `import { createRoute, Link } from '@tanstack/react-router';
+                           import { rootRoute } from "./shell.js";
+                           const page = (path, title) => createRoute({
+                             getParentRoute: () => rootRoute,
+                             path,
+                             component: () => <h1>{title}</h1>,
+                           });
+                           export const routeTree = rootRoute.addChildren([
+                             page('/', 'Customer orders'),
+                             page('/docs', 'Approved product help'),
+                             page('/docs/api/getReadiness', 'Product availability'),
+                           ]);
+                           export const moduleNavigation = [() => <Link to="/docs">Product help</Link>];` +
+                            bootstrap
                         : projectComposition;
                   },
                 },
@@ -238,7 +243,16 @@ export function ProductProvider({ children }) { return children; }
               .map((path) => readFile(path, "utf8")),
           )
         ).join("\n");
-        assert.equal(content.includes(".docs-workspace"), internal);
+        for (const selector of [
+          ".docs-workspace",
+          ".ds-palette",
+          ".recipe-controls",
+        ])
+          assert.equal(content.includes(selector), internal, selector);
+        assert.deepEqual(
+          JSON.parse(await readFile(join(outDir, "ia-mns-web.json"), "utf8")),
+          { schemaVersion: 1, documentation: internal },
+        );
         const emittedHashes = new Set(
           await Promise.all(
             emitted.map(async (path) => fingerprint(await readFile(path))),
@@ -265,6 +279,10 @@ export function ProductProvider({ children }) { return children; }
           const url = `http://127.0.0.1:${address.port}`;
           const page = await context.newPage();
           if (productHelp) {
+            await page.goto(url);
+            await page
+              .getByRole("heading", { name: "Customer orders" })
+              .waitFor();
             await page.goto(`${url}/docs`);
             await page
               .getByRole("heading", { name: "Approved product help" })
@@ -289,7 +307,11 @@ export function ProductProvider({ children }) { return children; }
             // Product-owned documentation may use this URL; module/asset
             // inspection proves isolation independently of its route response.
             await page.locator("#root").filter({ hasText: /\S/ }).waitFor();
-            if (derived)
+            if (productHelp)
+              await page
+                .getByRole("heading", { name: "Product availability" })
+                .waitFor();
+            else if (derived)
               await page.getByText("Not Found", { exact: true }).waitFor();
             assert.equal(await page.locator(".docs-workspace").count(), 0);
           }
@@ -320,7 +342,7 @@ export function ProductProvider({ children }) { return children; }
                 {
                   name: "accidental-product-catalog-import",
                   transform(code, id) {
-                    if (id.replaceAll("\\", "/").endsWith("/src/home.tsx"))
+                    if (id.replaceAll("\\", "/").endsWith("/src/main.tsx"))
                       return `${injection}\n${code}`;
                   },
                 },
