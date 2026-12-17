@@ -14,6 +14,7 @@ import {
 import type { Heading } from "./documentation/types.js";
 import {
   byId,
+  knowledge,
   manifest,
   sections,
   labels,
@@ -23,9 +24,12 @@ import { DocLink } from "./documentation/navigation.js";
 import { Detail } from "./documentation/reference-pages.js";
 import { Catalog, Overview } from "./documentation/catalog.js";
 import { SearchPage } from "./documentation/search-page.js";
+import { DesignSystem, designTitle } from "./documentation/design-system.js";
 import "./documentation.css";
 import { ThemeToggle } from "./theme.js";
 import brandMark from "./assets/brand-mark.svg";
+const featureIndex = "repository/docs/features/README";
+
 function safeDecode(value: string): string {
   try {
     return decodeURIComponent(value);
@@ -43,6 +47,7 @@ export function DocumentationPage() {
   );
   const search = useSearch({ strict: false });
   const entry = byId.get(id);
+  const design = designTitle(id);
   const section = sections.find((item) => item.id === id);
   // Top-level sections render even before they have entries, such as a data
   // dictionary in a project without tables yet.
@@ -54,7 +59,8 @@ export function DocumentationPage() {
     ? `${__PROJECT_NAME__} documentation`
     : id === "search"
       ? "Search documentation"
-      : (entry?.title ??
+      : (design ??
+        entry?.title ??
         section?.title ??
         (isCatalog ? folderLabel(id.split("/").at(-1)!) : "Page not found"));
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -81,7 +87,9 @@ export function DocumentationPage() {
       label:
         index === parts.length - 1
           ? title
-          : (sections.find((s) => s.id === part)?.title ?? folderLabel(part)),
+          : (designTitle(parts.slice(0, index + 1).join("/")) ??
+            sections.find((s) => s.id === part)?.title ??
+            folderLabel(part)),
     }));
   useEffect(() => {
     document.title = `${title} · ${__PROJECT_NAME__}`;
@@ -147,9 +155,10 @@ export function DocumentationPage() {
       { id: "constraints", text: "Constraints and indexes", level: 2 },
     ],
     component: [
+      { id: "examples", text: "Examples", level: 2 },
       { id: "props", text: "Props", level: 2 },
       { id: "usage", text: "Usage and accessibility", level: 2 },
-      { id: "examples", text: "Examples", level: 2 },
+      { id: "consumers", text: "Product usage", level: 2 },
     ],
   };
   const outline =
@@ -200,13 +209,13 @@ export function DocumentationPage() {
             onClick={() => setMobileOpen(false)}
           >
             <DocLink current={!id}>Overview</DocLink>
-            <DocLink
-              id="repository/docs/features/README"
-              current={id === "repository/docs/features/README"}
-            >
+            <DocLink id={featureIndex} current={id === featureIndex}>
               Funcionalidades por origem
             </DocLink>
             <p className="docs-nav-label">Reference</p>
+            <DocLink id="design-system" current={Boolean(design)}>
+              Design system
+            </DocLink>
             {sections.slice(0, 3).map((s) => (
               <DocLink
                 id={s.id}
@@ -220,30 +229,28 @@ export function DocumentationPage() {
             <DocLink id="repository" current={id === "repository"}>
               Repository docs
             </DocLink>
-            {[
-              "architecture",
-              "api",
-              "database",
-              "domains",
-              "security",
-              "reliability",
-              "adr",
-              "runbooks",
-            ].map((category) => (
-              <DocLink
-                key={category}
-                id={`repository/docs/${category}`}
-                current={id.startsWith(`repository/docs/${category}`)}
-              >
-                {category === "adr"
-                  ? "Decisions (ADRs)"
-                  : category === "api"
-                    ? "API policies"
-                    : category === "database"
-                      ? "Database policies"
-                      : category.charAt(0).toUpperCase() + category.slice(1)}
+            {knowledge.folders.map(({ name }) => {
+              const path = `repository/docs/${name}`;
+              return (
+                <DocLink
+                  key={path}
+                  id={path}
+                  current={
+                    id === path ||
+                    (id !== featureIndex && id.startsWith(`${path}/`))
+                  }
+                >
+                  {name === "api" || name === "database"
+                    ? `${folderLabel(name)} policies`
+                    : folderLabel(name)}
+                </DocLink>
+              );
+            })}
+            {knowledge.pageCount > 1 && (
+              <DocLink id="repository/docs" current={id === "repository/docs"}>
+                All project knowledge
               </DocLink>
-            ))}
+            )}
           </nav>
           <div className="docs-rail-footer">
             <DocLink id="repository/docs/contributing">
@@ -366,6 +373,8 @@ export function DocumentationPage() {
                 query={search.q ?? ""}
                 scope={search.scope ?? ""}
               />
+            ) : design ? (
+              <DesignSystem key={id} id={id} />
             ) : entry ? (
               <Detail key={entry.id} entry={entry} onHeadings={onHeadings} />
             ) : isCatalog ? (

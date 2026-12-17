@@ -1,0 +1,23 @@
+import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import { useModuleNavigation } from "./module-navigation.js";
+import "./design/tokens.css";
+import "./design/theme.css";
+
+export function ProductLayout({ children }: { children: ReactNode }) {
+  const navigation = useModuleNavigation();
+  return (
+    <div className="product-theme product-layout">
+      {(navigation.length > 0 || __ORION_INTERNAL_DOCS__) && (
+        <nav aria-label="Application">
+          {navigation.length > 0 && <Link to="/">Home</Link>}
+          {navigation.map((Item, index) => (
+            <Item key={index} />
+          ))}
+          {__ORION_INTERNAL_DOCS__ && <Link to="/docs">Documentation</Link>}
+        </nav>
+      )}
+      <main>{children}</main>
+    </div>
+  );
+}

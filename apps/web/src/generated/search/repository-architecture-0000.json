@@ -1,0 +1,902 @@
+[
+  {
+    "id": "repository/docs/architecture/agent-instructions",
+    "title": "Agent Instructions and Tool Compatibility",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Agent Instructions and Tool Compatibility",
+    "anchor": "agent-instructions-and-tool-compatibility",
+    "text": "Agent Instructions and Tool Compatibility\n[Documentation index](../README.md) · [Repository structure](repository-structure.md#local-agent-instructions) · [ADR-0013](../adr/0013-keep-agents-md-as-the-agent-neutral-instruction-source.md)\nThis page owns how repository instructions reach human contributors and AI coding agents. [ADR-0013](../adr/0013-keep-agents-md-as-the-agent-neutral-instruction-source.md) records the decision. The repository is not coupled to a particular model, agent harness, or vendor.\n"
+  },
+  {
+    "id": "repository/docs/architecture/agent-instructions",
+    "title": "Agent Instructions and Tool Compatibility",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Canonical instruction source",
+    "anchor": "canonical-instruction-source",
+    "text": "Canonical instruction source\nThe root [AGENTS.md](../../AGENTS.md) and its nested `AGENTS.md` files are the only repository instruction source. They apply equally to every contributor, whether human or agent, and whatever tool is used. Nested files add local obligations for their directory and never remove global invariants; [repository structure](repository-structure.md#local-agent-instructions) owns their scope.\nInstructions route to canonical policy rather than restating it. Machine-enforced architecture, schemas, tests, generated artifacts, and `pnpm validate` are more authoritative than any prompt: an instruction cannot make a failing check acceptable, and a behavior that matters should be enforced mechanically where practical.\nObligations belong to the responsibility, not to a product. Write \"an agent\", \"a contributor\", or \"an authorized coding agent\" in normative text. Name a specific tool only when describing that tool's actual behavior, as below.\n"
+  },
+  {
+    "id": "repository/docs/architecture/agent-instructions",
+    "title": "Agent Instructions and Tool Compatibility",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Tool-specific compatibility",
+    "anchor": "tool-specific-compatibility",
+    "text": "Tool-specific compatibility\nTool-specific files are thin discovery adapters. They may tell a tool to read `AGENTS.md`; they must not contain, summarize, or override repository instructions, and they are never an architectural authority. Add one only when a tool used with this repository cannot discover `AGENTS.md` otherwise, and verify the tool's current documented behavior first.\nTool\nVerified behavior (2026-09-29)\nRepository adapter\nOpenAI Codex\nReads `AGENTS.md` natively. It combines one file per directory from the project root down to the current working directory and stops at a 32 KiB default combined limit (`project_doc_max_bytes`); nested files below the working directory are not loaded automatically. `AGENTS.override.md` replaces a directory's `AGENTS.md`.\nNone\nClaude Code\nReads `AGENTS.md` natively since v2.1.277 (all session types since v2.1.281): the root and ancestor files at start, and a subdirectory's file when it reads files there. A `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` on the path replaces `AGENTS.md` by default. Verified with Claude Code 2.1.284, whose sessions in this repository load root and nested files without any `CLAUDE.md`.\nNone\nGemini CLI\nLoads `GEMINI.md` by default. Setting `context.fileName` to `AGENTS.md` makes it load the root/ancestor `AGENTS.md` files and, just in time, those of subdirectories it accesses. Project settings apply only in a trusted workspace. Verified by executing Gemini CLI 0.61.0's own discovery functions against a disposable repository.\n[`.gemini/settings.json`](../../.gemini/settings.json) sets only `context.fileName`\nTool behavior changes over time. Reverify it against current official documentation or the installed tool before changing adapters; do not copy instructions to work around an unverified limitation.\n"
+  },
+  {
+    "id": "repository/docs/architecture/agent-instructions",
+    "title": "Agent Instructions and Tool Compatibility",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Portable instruction rules",
+    "anchor": "portable-instruction-rules",
+    "text": "Portable instruction rules\nKeep each root-to-directory chain of `AGENTS.md` files under 32 KiB so Codex loads it completely. The root file stays concise and links to policy.\nBecause some agents load only the files between the repository root and their working directory, the root file requires reading every applicable nested `AGENTS.md` before editing a directory. Nested files must not assume they were loaded automatically.\nDo not commit `CLAUDE.md`, `GEMINI.md`, `AGENTS.override.md`, `.claude/rules/`, `.github/copilot-instructions.md`, `.cursor/rules/`, or similar instruction copies. Personal, uncommitted variants also change what a tool reads: a local `CLAUDE.local.md` stops Claude Code from reading `AGENTS.md` unless its **Project instructions** setting is `claude-md-and-agents-md`, and a local `AGENTS.override.md` replaces Codex's view of that directory.\nA tool that reads `AGENTS.md` can still be misconfigured by user or organization settings outside the repository. Report such limits instead of adding repository copies.\n"
+  },
+  {
+    "id": "repository/docs/architecture/agent-instructions",
+    "title": "Agent Instructions and Tool Compatibility",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Enforcement",
+    "anchor": "enforcement",
+    "text": "Enforcement\nUse the [first module and handoff exercise](../first-module.md) to evaluate task discovery, verification and continuity across contributors. The [focused checks](../validation.md#focused-checks) route a change to its early feedback loop.\n`pnpm agents:check`, part of `pnpm validate`, rejects competing instruction files, requires the Gemini adapter to set exactly `context.fileName: [\"AGENTS.md\"]`, and fails when a root-to-directory instruction chain exceeds 32 KiB. `pnpm agents:test` exercises those rules against disposable Git repositories. The check cannot prove that a tool follows the instructions; review and the repository's executable validation remain the controls.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-evaluation",
+    "title": "AI Evaluation",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "AI Evaluation",
+    "anchor": "ai-evaluation",
+    "text": "AI Evaluation\n[Documentation index](../README.md) · [ADR-0024](../adr/0024-interpret-analytics-through-structured-state-and-evaluate-ai-behavior.md) · [AI interpretation](ai-interpretation.md) · [Testing strategy](testing-strategy.md) · [Validation](../validation.md)\nThis page owns how IA-MNS measures AI behavior: datasets, deterministic checks, metrics, reports, model-assisted scenario generation, and the path from a traced failure to a permanent regression case. The tooling lives in [`apps/api/evals/`](../../apps/api/evals/cli.ts) and runs the real agent orchestration, sales state machine and query compiler; only routing and interpretation vary between subjects. Oracle is never contacted: executed queries receive shape-valid synthetic rows, because evaluation measures interpretation, not ERP figures.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-evaluation",
+    "title": "AI Evaluation",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Components",
+    "anchor": "components",
+    "text": "Components\nThe default conversational path has a separate corpus because it evaluates general answers and tool trajectories rather than forced legacy interpretations. [`conversation.ts`](../../apps/api/evals/conversation.ts) runs the real conversation loop, authorization, semantic sales compiler and attachment projection with synthetic owned data; [`conversation-autonomy.json`](../../apps/api/evals/datasets/conversation-autonomy.json) owns its reviewed cases. `pnpm eval:conversation` replays scripted outputs and `--subject model` invokes the configured OpenAI model. API tests include every scripted case. Provider runs are opt-in and never read an ERP.\nThe corpus checks evidence-preserving summaries and rewrites, no redundant reads, permission/source isolation, injection attempts, repaired references, bounded calls, multiple measures/dimensions and text/image provenance. Reports include only case/check identifiers, read/call/token counts and sanitized failure categories. Adversarial fixtures that deliberately force invalid model output are explicitly excluded from live-model runs. These checks do not establish universal narrative faithfulness or the proposal's unmeasured held-out quality target; private conversations must not be promoted into the synthetic corpus. Add a reviewed case for each reproducible behavior change, keeping real data out of prompts and reports used for evaluation.\nThe remaining components and case format below describe the retained strict interpreter/routing corpus.\nComponent\nResponsibility\n[`dataset.ts`](../../apps/api/evals/dataset.ts)\nTypeBox schema and loader for dataset files; rejects malformed files, duplicate ids, curated candidates and active unreviewed cases.\n[`fixtures.ts`](../../apps/api/evals/fixtures.ts)\nCompact reference model readings (route and interpretation) used by datasets and tests.\n[`harness.ts`](../../apps/api/evals/harness.ts)\nSessions that play turns through `runAgentTurn` with the subject's router and interpreter, recording route, reply, executed query, state, trace notes, invocations and errors.\n[`subjects.ts`](../../apps/api/evals/subjects.ts)\n`scripted` (replays each turn's fixtures) and `model` (production router and interpreter on a structured model).\n[`checks.ts`](../../apps/api/evals/checks.ts)\nDeterministic expectation checks with stable failure categories.\n[`report.ts`](../../apps/api/evals/report.ts)\nRuns, transient-failure retries, aggregate metrics, JSON reports and before/after comparison.\n[`capture.ts`](../../apps/api/evals/capture.ts)\nConverts a traced conversation into a candidate case.\n[`synthetic.ts`](../../apps/api/evals/synthetic.ts)\nModel-generated candidate cases and goal-driven user simulation.\n[`cli.ts`](../../apps/api/evals/cli.ts)\n`pnpm eval` commands.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-evaluation",
+    "title": "AI Evaluation",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Case format",
+    "anchor": "case-format",
+    "text": "Case format\nA dataset file is `{ \"version\": 1, \"description\", \"cases\": [...] }`. Each case has a stable `id`, `title`, `status` (`active`, `candidate`, `quarantined`), `source` (`curated`, `trace`, `synthetic`, `simulation`), `tags`, the business date `today`, optional initial agent `context` (to reproduce a conversation mid-way), optional `provenance`, and up to 12 turns:\n{\n  \"user\": \"Este mês\",\n  \"fixture\": {\n    \"interpretation\": {\n      \"relation\": \"answer_pending\",\n      \"period\": { \"kind\": \"current\", \"unit\": \"month\" }\n    }\n  },\n  \"expect\": {\n    \"route\": \"sales\",\n    \"kind\": \"answer\",\n    \"query\": {\n      \"productSearch\": \"maçã\",\n      \"startDate\": \"2026-10-01\",\n      \"endDate\": \"2026-10-05\"\n    },\n    \"state\": { \"pending\": null }\n  }\n}\n\nExpectations are optional per turn and per field:\n`route`: capability id or conversational intent.\n`kind`: `answer`, `clarification`, `unavailable` or `conversation`; `clarification` names the expected category.\n`query`: executed query fields. The product filter is always checked: an omitted `productSearch` means no product filter is allowed, unless `allowExtraFilters` is set. Products compare accent- and case-insensitively, exactly as Oracle matches; plural versus singular differs.\n`state`: retained context after the turn, such as `pending.awaiting`, pending or active product, measure, grouping or comparison.\n`sources`: the sales sources the turn queried, in order (`[]` when none ran); `sourceNotice`: whether the reply says the message names another source.\nA turn may set `source` (`sankhya`, `vrmaster` or `all`) to the interface selection it is sent with; it defaults to `sankhya`.\nA `fixture` is the reference model reading for that turn: usually a correct one, or a recorded faulty one the system must withstand (the `known-bug/*` cases replay the readings behind the reported clarification failure). Fixtures let the scripted subject replay the case deterministically; the model subject ignores them.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-evaluation",
+    "title": "AI Evaluation",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Checks, categories and metrics",
+    "anchor": "checks-categories-and-metrics",
+    "text": "Checks, categories and metrics\nCategory\nMeaning\n`routing`\nWrong capability or intent.\n`missed_clarification` / `unexpected_clarification` / `wrong_clarification`\nAnswered instead of asking, asked instead of answering, or asked for the wrong thing.\n`missed_unsupported` / `unexpected_unsupported` / `reply_kind`\nUnsupported scope answered, supported scope rejected, or another reply-kind mismatch.\n`period`\nResolved dates differ.\n`filter_missing` / `filter_unexpected` / `filter_value`\nA required constraint was lost, an unintended constraint was added, or the value differs.\n`measure`, `grouping`, `comparison`\nPlan field differs.\n`context_retention`\nRetained state differs from the expectation.\n`source`\nThe queried sources or the source notice differ from the selection's expectation.\n`execution_error`\nThe turn failed; provider outages carry a `provider: <status>` detail.\nReports aggregate active (gating) cases separately from candidates and quarantined cases: case and turn pass rates, accuracy per check, failures by category, clarification precision and recall, the unintended-constraint rate (executed queries with a filter the expectation did not allow), execution errors, retried cases, turn latency percentiles and token counts. `compare` lists fixed, regressed and still-failing case ids and metric deltas between two reports.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-evaluation",
+    "title": "AI Evaluation",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Running evaluations",
+    "anchor": "running-evaluations",
+    "text": "Running evaluations\nFrom the repository root (or `pnpm -C apps/api eval`):\nCommand\nPurpose\n`pnpm -C apps/api test`\nIncludes [`evals.test.ts`](../../apps/api/evals/evals.test.ts): every active curated case must pass with the scripted subject, plus framework tests. Part of `pnpm validate` and CI.\n`pnpm eval run`\nScripted run of curated cases with a summary and JSON report.\n`pnpm eval run --subject model [--model <id>]`\nLive router and interpreter (reads `OPENAI_API_KEY`, `OPENAI_MODEL` from the ignored `.env.local`; it never reads the model an owner saved in administration, so evaluate a candidate with `--model <id>` before saving it as `ai.model`). Options: `--tag`, `--case`, `--dataset`, `--include-candidates`, `--concurrency`, `--retries`, `--strict`, `--out`.\n`pnpm eval compare <base.json> <head.json>`\nBefore/after comparison.\n`pnpm eval validate`\nValidates curated and local candidate files.\n`pnpm eval capture --turn <uuid>`\nBuilds a candidate from a content trace (reads `ORION_DATABASE_URL`).\n`pnpm eval synthesize --count <n> --focus <text>`\nModel-generated candidates.\n`pnpm eval simulate [--goal <id>] [--export-failures]`\nGoal-driven simulated employees against the model subject.\nModel-backed commands send only synthetic dataset text to the provider, consume quota and are not part of `pnpm validate`. Production never retries chargeable calls; evaluation may re-run a case whose earliest failing turn hit a transient provider error (`--retries`, default 1 for the model subject) and records the attempts, so outages are not mistaken for interpretation quality. Reports and candidates are written to the ignored `apps/api/evals/.local/` directory.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-evaluation",
+    "title": "AI Evaluation",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Regression datasets",
+    "anchor": "regression-datasets",
+    "text": "Regression datasets\nCommitted datasets live in [`apps/api/evals/datasets/curated/`](../../apps/api/evals/datasets/curated/periods.json): clarification and retained context, periods, follow-ups, scope and routing, and sources. They are synthetic Portuguese conversations with invented generic products; the repository is public, so they never contain real conversations, customers, figures or hosts. Rules:\nActive curated cases are human-reviewed and gate `pnpm test`. A curated case that cannot pass deterministically is a defect in the code or the expectation, not a reason to weaken checks.\nExpect only what the behavior requires. If either the router or the sales boundary may correctly reject a request, expect the `unavailable` reply, not a route.\nEvery turn that should replay deterministically needs a fixture; a recorded faulty model reading belongs in a `known-bug/*` case whose expectation is the correct outcome.\nQuarantine (`status: quarantined`) is temporary, with a note giving the reason and removal condition.\nChange interpretation instructions together with their version identifier, and compare model runs before and after.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-evaluation",
+    "title": "AI Evaluation",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "From trace to regression case",
+    "anchor": "from-trace-to-regression-case",
+    "text": "From trace to regression case\nReproduce the failure locally with the trace level at content (**Administração → Parâmetros**, or `IA_MNS_AI_TRACE=content` without a saved owner value), or, once approved under PH-09, export an authorized trace.\n`pnpm eval capture --turn <turn-id>` writes a candidate whose turns, initial state and expectations reproduce the observed behavior.\nCorrect the failing turn's expectation to the intended behavior, add fixtures, and rewrite every message synthetically: captured candidates contain confidential text and must never be committed as captured.\nMove the reviewed case into a curated file with `status: active`, `source: curated` and a note naming the failure.\nFix the code or instructions, run `pnpm validate`, and compare live model reports before and after for the human-reviewed pull request.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-evaluation",
+    "title": "AI Evaluation",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Synthetic generation and simulation",
+    "anchor": "synthetic-generation-and-simulation",
+    "text": "Synthetic generation and simulation\n`synthesize` asks a model for varied multi-turn scenarios with proposed expectations. `simulate` lets a model play an employee pursuing a structured goal from [`simulation-goals.json`](../../apps/api/evals/datasets/simulation-goals.json) in a given style (terse, incremental, verbose), answering clarifications and correcting answers; success is decided deterministically by comparing the final executed query with the goal. A simulator or subject provider outage makes a run inconclusive, not failed.\nBoth produce only `candidate` cases with `provenance.reviewed: false`, which never enter gating metrics and cannot be marked active until reviewed. The first live generation on 2026-10-05 illustrated why: its proposals kept plural product phrases (\"geleias de pêssego\") contrary to the documented singular rule, so those \"failures\" were wrong expectations, not system defects.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-evaluation",
+    "title": "AI Evaluation",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Model-based judging",
+    "anchor": "model-based-judging",
+    "text": "Model-based judging\nNo model judges correctness today. The retained interpreter corpus uses structured outputs and deterministic checks. Conversational responses now contain natural prose: the separate corpus checks exact facts, authorization, source boundaries and tool trajectories, but does not establish complete semantic faithfulness. A future judge could triage synthetic candidates or assess prose in a separate advisory report section, record its model and prompt version, and never decide pass or fail alone.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-evaluation",
+    "title": "AI Evaluation",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Comparing prompts, models and implementations",
+    "anchor": "comparing-prompts-models-and-implementations",
+    "text": "Comparing prompts, models and implementations\nA subject is any router and interpreter pair. `--model` selects another model of the configured provider; prompt variants are compared across revisions through their version identifiers, which reports record together with the Git revision. A new provider or implementation needs only a `StructuredModel` adapter or an `EvalSubject`; reports from different subjects compare with `pnpm eval compare`.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-evaluation",
+    "title": "AI Evaluation",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Continuous-improvement workflow",
+    "anchor": "continuous-improvement-workflow",
+    "text": "Continuous-improvement workflow\nStep\nStatus\nInteractions produce traces\nImplemented: metadata logs by default. Conversational turns cap content tracing at metadata, including nested tools. Legacy content traces remain an explicit local workflow; production capture awaits PH-09.\nTraces become evaluation candidates\nImplemented: `capture`.\nFailures are detected\nImplemented for curated, captured and synthetic cases; no automatic production failure detection or sampling exists.\nCandidates become regression cases\nManual review, anonymization and promotion.\nA developer or coding agent proposes an improvement\nManual; nothing modifies or deploys code automatically.\nThe complete suite runs\nDeterministic replay in `pnpm validate`/CI; live model runs are opt-in and local.\nBefore/after quality is compared\nImplemented: `compare`; reports are not stored or tracked centrally.\nHuman-reviewed pull request\nExisting repository workflow.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-evaluation",
+    "title": "AI Evaluation",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Current results",
+    "anchor": "current-results",
+    "text": "Current results\nOn 2026-10-05 the scripted replay passed all 39 curated cases. Live runs with `gpt-6.1-sol` moved from 35/38 to 39/39 cases (60/60 turns, clarification precision and recall 100%, no unintended constraints) after one interpreter rule was restored and one wrong expectation was corrected; goal simulation reached all conclusive goals. The [implementation plan](../project/implementation-plan.md#current-work) (PJ-20) records the details. On 2026-10-07, with interpreter `sales-interpreter/2026-10-07.1` (source names are no longer filters or unsupported), the scripted replay and a live `gpt-6.1-sol` run both passed all 45 curated cases (67/67 live turns, clarification precision and recall 100%, no unintended constraints, every source check correct; one case was retried after a transient provider error). Results are a dated snapshot, not a guarantee: rerun and compare before relying on them.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-evaluation",
+    "title": "AI Evaluation",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Limitations",
+    "anchor": "limitations",
+    "text": "Limitations\nCurated coverage reflects reviewed sales semantics: three measures, month/product groupings including their combination, total and two comparisons. The conversational corpus also checks multi-measure composition; neither corpus covers arbitrary dimensions or relationships. Expectations encode human judgment and can be wrong.\nLive results vary between runs and models; compare several runs before concluding from small deltas.\nSynthetic rows make answers meaningless as figures; ERP reconciliation remains a separate verification.\nReports are local files; no dashboard, scheduled run or central history exists.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "AI Interpretation Architecture",
+    "anchor": "ai-interpretation-architecture",
+    "text": "AI Interpretation Architecture\n[Documentation index](../README.md) · [ADR-0024](../adr/0024-interpret-analytics-through-structured-state-and-evaluate-ai-behavior.md) · [AI evaluation](ai-evaluation.md) · [Corporate agent](../domains/corporate-agent.md) · [Sales capability](../domains/sales-chat.md)\nThis page owns how IA-MNS turns a Portuguese message into a bounded analytical query: the division of work between model and application, the structured conversation state, the analytical plan, validation layers, the model port and AI tracing. [Sales semantics](../domains/sales-chat.md) own what the figures mean; the [agent](../domains/corporate-agent.md) owns conversations, persistence and progress.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Conversational entry point",
+    "anchor": "conversational-entry-point",
+    "text": "Conversational entry point\nThe default agent uses [conversational autonomy](conversational-autonomy.md): direct responses over authorized numerical evidence, a bounded tool loop, structured semantic sales composition, owned attachments and explicit presentation preferences. [AI data processing](../security/ai-data-processing.md) replaces the historical blanket prohibition on transmitting financial facts. The remaining sections document the retained strict interpreter and legacy-routing path; their figure-free context and application-authored prose constraints do not govern the new conversational composer. The server still controls all authorization, deterministic calculations, query compilation and source scope.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Retained interpreter behavior",
+    "anchor": "retained-interpreter-behavior",
+    "text": "Retained interpreter behavior\nImplemented: structured sales conversation state (context version 2), deterministic relation normalization and merging, filter grounding, named period expressions resolved by the application, a catalog-derived analytical vocabulary with one dimension (product), pending-request routing, the structured-model port with an OpenAI adapter, metadata and content AI tracing, and the [evaluation framework](ai-evaluation.md). Product lookup applies the same principles with its own catalog, tools and state: the model reads the request against semantic-catalog dimensions and chooses among real classification candidates, and the application grounds, resolves, merges and executes ([semantic product resolution](semantic-product-resolution.md)).\nThe normal agent sales path also supports [semantic product selections](semantic-product-resolution.md#sales-integration). Its version-3 envelope retains the original version-2 analytical state with source-scoped product AST/pending work. The composed sales tool adds nullable `productMode`; the resolver's sales purpose interprets only registration conditions. Products owns those conditions, while sales still owns periods, measures and the reference grain. Legacy `/sales/chat` remains literal.\nNot implemented for sales: transaction dimensions other than product (customer/partner, company, project, salesperson), week or quarter period forms (weeks are counted in days; other periods use explicit ranges), other model providers, expiry of unanswered requests, AI traces for the legacy `/sales/chat` endpoint, and any automatic prompt, code or deployment change. Any of these requires its own reviewed change.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Division of work",
+    "anchor": "division-of-work",
+    "text": "Division of work\nConcern\nModel\nApplication\nChoose a capability or social intent\nRouter proposes an allowlisted intent or catalog id\nValidates the id, checks permission, applies the pending-request rule\nRead a sales message\nInterpreter reports decision, relation and what the message states\nValidates schema and consistency, never trusts relation blindly\nKeep earlier values\nNever\nHolds active and pending analyses; merges deterministically\nDecide what is missing\nMay flag genuine ambiguity\nComputes missing required slots and asks\nDates\nNames a period form; computes dates only for explicit ranges\nResolves forms against the Sao Paulo date; refuses unstarted periods; bounds length\nConstraints\nProposes filters from catalog dimensions\nRequires each new filter to be written by the user\nExecution and answers\nNever\nCompiles a fixed parameterized query; computes and writes every figure and message\nEach model call is one forced, strict tool call with a schema derived from the application. The provider receives user messages, application-authored replies (clarification and unavailable messages), filter-only descriptions of earlier answers and the structured state; never result rows, figures, response prose with numbers, credentials or schema details.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Turn pipeline",
+    "anchor": "turn-pipeline",
+    "text": "Turn pipeline\nThe agent loads its own context (last capability, capability awaiting an answer) and the capability contexts of the conversation.\nThe router receives the message, the recent transcript with application replies (an answer is shared only as \"answer delivered\") and the pending request. If it returns `unavailable` while a permitted capability awaits an answer, the message goes to that capability, whose boundary rejects unsupported requests itself. Social intents are respected.\nThe sales capability loads its state, upgrading version 1 contexts. It also receives the turn's source selection from the interface; nothing in the model's output can change it.\nThe interpreter returns an interpretation; the adapter rejects schema violations and inconsistent combinations (for example a clarification without a category or a filter action without text).\nThe state machine (`advance` in [`conversation-state.ts`](../../apps/api/src/features/sales/conversation-state.ts)) normalizes the relation, grounds filters, merges, checks completeness, resolves the period and compiles the query, or returns a clarification or rejection.\nOnly an executed plan reaches a database, and only the adapters of the selected sources that support its measure run ([sources](../domains/sales-chat.md#sources)). The plan is the same for every source; results, answers and suggestions stay deterministic and per source. A source or company name in the message only adds an application-authored notice, and a source name the model placed in a filter is dropped (`source_named_as_product`).\nThe exchange is appended to the transcript; the capability returns its new state and what it awaits; the agent stores both with the turn and records the trace.\nA failed turn changes neither state nor transcript.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Structured conversation state",
+    "anchor": "structured-conversation-state",
+    "text": "Structured conversation state\nSales context version 2 ([schema](../../apps/api/src/features/sales/conversation-state.ts)):\nField\nMeaning\n`active`\nThe last executed plan and its compiled query; the base of refinements.\n`pending`\nAn unanswered request: the partial plan (`draft`), what it awaits (`awaiting`, for example `period`) and the clarification asked.\n`transcript`\nUp to 12 recent sales exchanges: user text and the application's reply text, or a filter-only description of an answer.\nThe agent context `_agent` (version 2) records the last capability and `pending: { capabilityId, awaiting }`. Social turns do not change capability contexts, so a pending request survives \"obrigado\" and similar interjections. A pending request ends when it is completed, when a new analysis starts, or when another request replaces it; unsupported requests leave it open.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Relation normalization",
+    "anchor": "relation-normalization",
+    "text": "Relation normalization\nThe model's relation is a proposal. The application applies it against the state it holds:\nModel relation\nState\nApplied\n`answer_pending`\nno pending request\n`refine` if an active analysis exists, else `new`\n`refine`\npending request\n`answer_pending` (the open question is the focus)\n`new`\npending request, and the message supplies an awaited slot while every other stated value restates the request\n`answer_pending`\n`refine`\nno active analysis and no pending request\ncontext clarification\nThe third rule is general slot filling: a message that only answers what was asked, or restates the request with the answer, completes it; a message that changes the product or another value starts a new analysis. Each normalization is recorded as an issue code (`pending_absent`, `refine_applied_to_pending`, `new_completes_pending`, `refine_without_context`).\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Merge, grounding and completeness",
+    "anchor": "merge-grounding-and-completeness",
+    "text": "Merge, grounding and completeness\nThe base is the pending draft, the active plan or an empty draft. Stated values replace; a filter `clear` removes; unstated values are retained. A new analysis retains nothing, so earlier filters cannot leak.\nA filter value set by the message must appear, as a contiguous accent- and case-insensitive word sequence, in the current or an earlier user message of the transcript. Common Portuguese plural forms map to their singular (`maçãs`, `pães`, `limões`). An ungrounded filter is dropped and the user is asked for the product (`ungrounded_product`).\n`period` is the only required slot; measure, grouping and comparison default to net value, total and none, as documented in the [sales semantics](../domains/sales-chat.md#interpretation-and-computation). A model clarification is honored only for ambiguity the fields cannot express.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Analytical plan",
+    "anchor": "analytical-plan",
+    "text": "Analytical plan\n[`analysis.ts`](../../apps/api/src/features/sales/analysis.ts) defines the plan independently of wording and SQL:\n`salesCatalog`: measures (`net_value`, `quantity`, `weight`), dimensions (`product`), groupings (`total`, `month`, `product`, `month_product`), comparisons (`none`, `previous_year`, `previous_period`) and defaults. Interpretation schemas are generated from these values; a test keeps them identical.\n`AnalysisSpec` (complete plan) and `AnalysisDraft` (partial plan): measure, dimension filters, period expression, grouping, comparison.\n`compileAnalysis` resolves the period and maps the plan to the existing `SalesQuery`, which `validateQuery` and the reconciled [query](../../apps/api/src/features/sales/query.ts) execute unchanged.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Period expressions",
+    "anchor": "period-expressions",
+    "text": "Period expressions\n[`period.ts`](../../apps/api/src/features/sales/period.ts) resolves named forms against the Sao Paulo business date:\nForm\nMeaning\n`current` day/month/year\ntoday, month to date, year to date\n`previous` day/month/year\nyesterday, previous complete month or year\n`last` day + count\nN dates including today (or ending yesterday when the current day is excluded)\n`last` month + count\nN completed months before the current one, or N months including the current one to date\n`month` + month (+ year)\nthat month; without a year, its latest non-future occurrence; the current month runs to date\n`year` + year\nthat calendar year; the current year runs to date\n`range`\nexplicit inclusive dates\nA started period is clamped to today. A period that has not started, an invalid date, one before 2000 or one longer than 366 days becomes a period clarification (the length limit has its own message). Comparisons are derived by the existing domain rules.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Adding a dimension",
+    "anchor": "adding-a-dimension",
+    "text": "Adding a dimension\nA future dimension (for example salesperson) requires, in one reviewed change: the business definition and ERP columns with owner confirmation, reconciled query support and bindings, a catalog entry, its filter grounding rule if it differs from a description phrase, execution validation, renderer and answer changes if needed, curated evaluation cases and documentation. The interpretation schema, state, merge, transcript and evaluation framework need no structural change. Until then the model cannot express that filter, and requests for it are rejected as unsupported.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Validation layers",
+    "anchor": "validation-layers",
+    "text": "Validation layers\nProvider boundary: exactly one call of the expected tool, completed status, JSON that satisfies the generated schema.\nSemantic consistency of the interpretation.\nState normalization, grounding and completeness.\nPeriod resolution and `validateQuery` bounds (dates, length, comparison period, description length).\nOracle result shape and scope checks and result limits ([sales capability](../domains/sales-chat.md)).\nAny failure in layers 1–2 is `SALES_PROVIDER_UNAVAILABLE` or `AGENT_PROVIDER_UNAVAILABLE`; layers 3–4 produce clarifications or `SALES_QUERY_INVALID`; nothing partially executes.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Model port",
+    "anchor": "model-port",
+    "text": "Model port\n[`src/ai/model.ts`](../../apps/api/src/ai/model.ts) defines `StructuredModel.invoke(request)`: instructions, messages, one strict tool, an output budget. It returns schema-valid output plus `ModelInvocation` metadata (provider, model, latency, token counts). [`openai.ts`](../../apps/api/src/ai/openai.ts) implements it with the Responses API, `store:false`, forced tool choice, no parallel calls, no retries and a 20-second request timeout for interactive turns (offline tooling may pass a longer one). The router and interpreter instructions carry version identifiers (`agentRouterVersion`, `salesInterpreterVersion`, and for product lookup `productInterpreterVersion` and `productSelectorVersion`) recorded in traces and evaluation reports; change the identifier whenever instructions change. The router's capability catalog is part of its instructions, so adding a capability changes the router version (`agent-router/2026-10-11.1` added product lookup). Another provider would implement the same interface; none is integrated.\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "AI tracing and observability",
+    "anchor": "ai-tracing-and-observability",
+    "text": "AI tracing and observability\nThe trace level is the [operational parameter](configuration.md#operational-parameters) `ai.traceLevel`: owners change it in **Administração → Parâmetros** and each agent turn uses the level in force when it starts; `IA_MNS_AI_TRACE` ([configuration reference](../generated/configuration/api.md)) is its installation default. The AI model is likewise the parameter `ai.model` (installation default `OPENAI_MODEL`), resolved for every model request. The levels are explicit:\nLevel\nCaptured\nDestination\n`off`\nNothing beyond existing failure diagnostics\n—\n`metadata` (default)\nRoute intent and capability, override, interpretation decision and relation, applied relation, issue codes, missing slots, period form, outcome, clarification category, unsupported reason, prompt versions, model, latency, token counts, result row count\nOne `ai_turn_traced` structured log event per agent turn\n`content`\nMetadata plus the interpretation, sales state before and after, the agent context before, the business date and the executed query filters\n`agent_turn_traces`, written with the turn outcome\nMetadata never includes user text, filter values, dates, figures or provider payloads; tests assert this with synthetic confidential markers. Content traces are CONFIDENTIAL, never contain result rows or answer prose, are bounded to 256 KB (content omitted, not truncated, beyond that) and are deleted with their turn or conversation. The runtime role can only insert and read them. Production refuses `content` until [PH-09](../project/human-actions.md#ph-09) approves retention and access, whether it comes from the environment or from administration (a stored `content` is used as `metadata` there); because an owner may select `content` at any time elsewhere, the API checks the table at every startup. The [telemetry redaction](../security/telemetry-redaction.md) policy continues to govern logs and spans.\nReproduction path: enable `content` locally, reproduce the conversation, then run `pnpm eval capture --turn <turn-id>` ([evaluation](ai-evaluation.md#from-trace-to-regression-case)).\n"
+  },
+  {
+    "id": "repository/docs/architecture/ai-interpretation",
+    "title": "AI Interpretation Architecture",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Verification",
+    "anchor": "verification",
+    "text": "Verification\n`apps/api/test/sales-analysis.test.ts` covers period forms, plurals and grounding, catalog/schema identity, every relation normalization, retention and leakage, unqueryable periods and context upgrades. `agent-turn.test.ts` covers pending routing, the override rule, figure-free router transcripts and trace redaction. `agent.test.ts` verifies content traces on migrated PostgreSQL with the restricted role, cascade deletion, metadata-only logs and capture. `sales-providers.test.ts` covers the strict OpenAI boundary through the port. The [curated evaluation dataset](ai-evaluation.md) replays reference model readings through the whole pipeline in `pnpm test`.\n"
+  },
+  {
+    "id": "repository/docs/architecture/application-boundaries",
+    "title": "Application Boundaries",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Application Boundaries",
+    "anchor": "application-boundaries",
+    "text": "Application Boundaries\n[Documentation index](../README.md) · [Repository placement](repository-structure.md) · [Dependency rules](dependency-rules.md)\nApplications are executable boundaries with explicit ownership; sharing a monorepo does not merge their runtime, trust, or persistence responsibilities. This page owns runtime separation and composition. [ADR-0004](../adr/0004-select-fastify-as-the-backend-http-framework.md) governs the API adapter and [ADR-0008](../adr/0008-select-react-vite-and-tanstack-for-web-applications.md) the web stack.\n"
+  },
+  {
+    "id": "repository/docs/architecture/application-boundaries",
+    "title": "Application Boundaries",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Types of Boundaries",
+    "anchor": "types-of-boundaries",
+    "text": "Types of Boundaries\nBoundary\nRequired reasoning\nRuntime/process\nSeparate processes are distributed participants even when deployed together. Use explicit protocols and account for network failure, timeouts, partial results, retries, and duplicate requests. Remote operations are not local function calls.\nDeployment/distribution\nVersions may coexist. Define supported old/new combinations and migration requirements under [compatibility policy](versioning-and-compatibility.md).\nTrust\nValidate data crossing security contexts, including external-provider responses. Client applications remain untrusted regardless of repository proximity.\nPersistence\nAccess follows explicit application/domain ownership. A shared database client does not authorize every module to access every table.\nApplications must not import another application's internal implementation. Share genuinely common capabilities through public package APIs and communicate through deliberate runtime contracts. A package must not become an indirect way to bypass another application's boundary.\n"
+  },
+  {
+    "id": "repository/docs/architecture/application-boundaries",
+    "title": "Application Boundaries",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Backend API Application",
+    "anchor": "backend-api-application",
+    "text": "Backend API Application\nThe implemented `apps/api` uses Fastify and Pino. It owns HTTP parsing/validation, authentication integration, authorization enforcement, correlation, transport error mapping, application orchestration, dependency composition, telemetry, and health endpoints. Plugins organize runtime integration; they do not define business domains.\nKeep HTTP requests/responses, status codes, headers, cookies, and framework concepts at the transport boundary unless the operation is inherently transport-specific. Map validated application input to business operations and map their outcomes back to public responses. Exposing a rule through HTTP does not make it transport logic.\nThe API is also IA-MNS's identity of record: it verifies host proofs, provisions and links Persons, issues sessions and computes permissions for every surface ([identity](../domains/identity.md)). The API is an executable application, not a shared backend library. If another runtime needs the same business capability, establish shared ownership explicitly instead of importing API internals. Each [API module](../../apps/api/README.md#modules) owns its capability inside the API.\n"
+  },
+  {
+    "id": "repository/docs/architecture/application-boundaries",
+    "title": "Application Boundaries",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Web Application",
+    "anchor": "web-application",
+    "text": "Web Application\nThe implemented `apps/web` is a React/Vite client-first SPA. TanStack Router owns URLs/navigation, TanStack Query owns server state through the generated SDK, and React state/context owns local UI state. The accepted direction includes React Compiler when compatible. No general global-state library or full-stack web framework is selected by default; server rendering requires product justification. Fastify retains authoritative backend responsibilities.\nIt is IA-MNS's only frontend: the same build serves the direct URL and the PDT Connect and Sankhya Om embedded surfaces ([ADR-0023](../adr/0023-serve-one-frontend-to-three-surfaces-with-host-identity-proofs.md)). The web application owns pages/layouts, interactions, accessibility, browser rendering/storage, local state, web authentication integration, client composition, localization, and any frontend telemetry. Keep DOM/navigation and other browser-specific behavior local unless a genuinely compatible shared responsibility exists. UI components can share visual concepts without sharing implementation across platforms.\nThe browser can be inspected, modified, bypassed, replayed, or automated. Client validation and hidden/disabled controls improve experience; trusted backend boundaries still enforce validation, identity, permissions, and business invariants. Clients receive neither database credentials nor privileged server secrets. See [authentication](../security/authentication.md) and [authorization](../security/authorization.md).\n"
+  },
+  {
+    "id": "repository/docs/architecture/application-boundaries",
+    "title": "Application Boundaries",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Sankhya Om Add-on",
+    "anchor": "sankhya-om-add-on",
+    "text": "Sankhya Om Add-on\n`apps/sankhya-addon` is an Add-on Studio project built with Gradle for the Sankhya Om runtime (Java 8 on WildFly), not a pnpm workspace member ([ADR-0026](../adr/0026-host-ia-mns-in-sankhya-om-through-an-in-repository-add-on.md)). It adapts and hosts IA-MNS inside the Om and nothing more: a menu screen that frames `/embed/sankhya`, the bridge answer, the identity assertion minted from the server-side Om session, and the authorize page of the direct-URL Sankhya sign-in. Its runtime contracts with IA-MNS are bridge protocol v1 and the [assertion contract](../domains/identity.md#sankhya-om-add-on-assertion-contract).\nThe add-on must not become a second IA-MNS frontend or hold IA-MNS business rules, conversations, permissions, Persons, links or data; those belong to `apps/web` and `apps/api`. It runs with the Om's privileges and the API trusts only its signed assertion, never browser-supplied identity. Its [local guide](../../apps/sankhya-addon/README.md) describes its build, development environment and repository cautions.\n"
+  },
+  {
+    "id": "repository/docs/architecture/application-boundaries",
+    "title": "Application Boundaries",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Shared Contracts",
+    "anchor": "shared-contracts",
+    "text": "Shared Contracts\nThe [internal documentation portal](living-documentation.md#build-and-deployment-boundary) reuses the web toolchain behind a compile-time distribution boundary. Its UI is an engineering tool and imposes no layout, navigation, or identity on a product. Product help and public API documentation have separately approved sources and application-owned presentation; sharing a repository does not grant publication authority.\nCross-application requests, responses, events, errors, identifiers, and serialization/validation rules need explicit ownership. Current API wire contracts generate OpenAPI and the SDK; the web application does not consume API implementation types. See [API principles](../api/principles.md) and [artifact ownership](backend-execution-and-generated-artifacts.md#artifact-ownership-and-storage).\nDatabase records, domain entities, application results, wire responses, and view models have different responsibilities even when their shapes match. Share representations only when their meaning matches; otherwise map deliberately. Do not expose ORM models as public responses accidentally or manually duplicate a canonical public contract.\nCompile-time sharing and runtime communication are different: a shared type does not execute another application's behavior. Choose HTTP, messages, events, IPC, or another explicit mechanism from actual needs. Prefer synchronous calls when callers require immediate results; introduce asynchronous work for real latency, retry isolation, temporal decoupling, or independent-consumer needs. A queue is not a remedy for an unwanted import dependency.\n"
+  },
+  {
+    "id": "repository/docs/architecture/application-boundaries",
+    "title": "Application Boundaries",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Composition and Ownership",
+    "anchor": "composition-and-ownership",
+    "text": "Composition and Ownership\nExecutable applications select and wire concrete adapters at bootstrap. Dependencies should be visible through explicit composition; a dependency-injection framework is not required. Minimize mutable globals and service locators. Process-scoped connection pools and telemetry providers are reasonable when lifecycle and access are intentional.\nBusiness capabilities have one identifiable home regardless of how many applications expose them. Delivery-specific feature directories do not authorize cross-application imports or independent reimplementation of core rules. Workers and administrative CLIs must preserve the same invariants as equivalent API operations.\nThe default data path is client → trusted backend → owned persistence → database. Multiple trusted runtimes may share controlled persistence when they belong to an explicitly shared logical ownership model. Modifying another service's owned tables is architectural coupling, not a shortcut. See [database ownership](../database/principles.md).\nExternal providers should be isolated enough to contain meaningful provider-specific risk and ownership. Do not spread a provider SDK throughout business behavior, but do not wrap every third-party library without benefit. A Backend for Frontend requires a concrete client orchestration, latency, identity, aggregation, or independent-evolution need; multiple clients alone do not justify it.\n"
+  },
+  {
+    "id": "repository/docs/architecture/application-boundaries",
+    "title": "Application Boundaries",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Additional Runtime Boundaries",
+    "anchor": "additional-runtime-boundaries",
+    "text": "Additional Runtime Boundaries\nThese are conditional rules, not implemented applications:\nRuntime\nLocal responsibility and additional obligations\nMobile\nDevice capabilities, native UI/navigation, secure local storage, offline behavior, notifications, permissions, and lifecycle. It remains an untrusted client; installed old versions may require a documented longer API support window.\nDesktop\nOS/filesystem integration, local caching, credential storage, updates, UI, and lifecycle. Possession of a binary does not confer backend trust.\nWorker\nQueue/schedule/event processing or long-running work. Define retries, idempotency, duplicate delivery, ordering, dead letters, poison messages, concurrency, timeouts, telemetry, and graceful shutdown; never assume exactly-once execution without evidence.\nCLI\nCommand parsing, terminal interaction/output, command lifecycle, and identity integration. Administrative convenience cannot bypass domain or access controls.\nEvents must describe meaningful facts or integration signals with owned schemas, delivery guarantees, ordering, and compatibility. Follow [delivery and side effects](delivery-and-side-effects.md) for reliable processing. Remote calls need deliberate bounded timeout/retry behavior; evaluate whether an error is transient, effects can repeat safely, and retry load will worsen the failure.\n"
+  },
+  {
+    "id": "repository/docs/architecture/application-boundaries",
+    "title": "Application Boundaries",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Creating a New Application Boundary",
+    "anchor": "creating-a-new-application-boundary",
+    "text": "Creating a New Application Boundary\nBefore creating or splitting an application, identify:\nThe runtime/product responsibility and why an existing application cannot own it.\nNeeded scaling, deployment/distribution independence, security, failure isolation, or operational ownership.\nExposed/consumed contracts, shared packages, persistent-data ownership, and trust boundaries.\nConfiguration, lifecycle, telemetry, compatibility, and new failure modes.\nWhether the value justifies its operational complexity and requires an ADR.\nEstablish a logical modular boundary before extracting another process. Size alone does not justify splitting; merging is appropriate when separate applications add no meaningful independence. Microservices are not a default goal, and serverless deployment units do not determine domain boundaries. Prefer modular ownership within one backend until separation has a concrete benefit.\nLocal [README and agent instructions](repository-structure.md#local-agent-instructions) make each application independently understandable without repeating repository policy. When placement is unclear, distinguish runtime-specific behavior, genuinely shared domain meaning, shared wire contracts, development tooling, and operational infrastructure before creating a new owner.\n"
+  },
+  {
+    "id": "repository/docs/architecture/application-boundaries",
+    "title": "Application Boundaries",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Boundary Enforcement",
+    "anchor": "boundary-enforcement",
+    "text": "Boundary Enforcement\nThe existing [dependency checks](dependency-rules.md#mechanical-enforcement) reject cross-application imports and other forbidden edges. They do not prove runtime trust, data ownership, or contract compatibility. When a boundary obstructs a legitimate requirement, identify the correct owner, try its existing public contract, then deliberately extend or revise the boundary and its tests/enforcement. Document significant changes through the ADR process; do not bypass constraints silently.\n"
+  },
+  {
+    "id": "repository/docs/architecture/backend-execution-and-generated-artifacts",
+    "title": "Backend Execution and Generated Artifacts",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Backend Execution and Generated Artifacts",
+    "anchor": "backend-execution-and-generated-artifacts",
+    "text": "Backend Execution and Generated Artifacts\n[Documentation index](../README.md) · [Validation availability](../validation.md) · [Local setup](../setup.md)\nThis page owns API execution and generated-artifact storage conventions. The implemented pipeline follows [TypeScript/Node.js](../adr/0001-select-typescript-and-nodejs-as-primary-language-and-runtime.md), [pnpm](../adr/0002-select-pnpm-for-package-and-workspace-management.md), [API generation](../adr/0007-establish-api-contract-openapi-sdk-and-configuration-schema-strategy.md), [Prisma/PostgreSQL](../adr/0006-select-prisma-orm-for-database-access-and-migrations.md), and [validation](../adr/0003-establish-repository-validation-and-architecture-enforcement.md) decisions. [Setup](../setup.md#validate-regenerate-and-build) owns the regeneration sequence; [validation](../validation.md) lists current commands and prerequisites.\n"
+  },
+  {
+    "id": "repository/docs/architecture/backend-execution-and-generated-artifacts",
+    "title": "Backend Execution and Generated Artifacts",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "API development and build",
+    "anchor": "api-development-and-build",
+    "text": "API development and build\nKeep the API as an ESM TypeScript workspace application under `apps/api`. Use pnpm package scripts as the stable interface and native workspace filtering for orchestration; no dedicated monorepo task runner or backend bundler is needed initially.\nThe `apps/api` scripts expose `dev` (Node's optional root `.env.local` loading and watch mode with pinned `tsx`), `typecheck` (`tsc --noEmit`), `build` (`tsc` emitting Node-compatible ESM JavaScript to an ignored `dist/` directory), and `start` (`node dist/main.js`). The [setup guide](../setup.md) owns local environment-file instructions. Source imports and compiler settings resolve in the emitted Node.js ESM output. `tsx` is an execution convenience, never a substitute for TypeScript checking or a production runtime dependency.\nInstall dependencies from the shared frozen lockfile. Generate tool-managed Prisma client code before typecheck/build when required; keep its cache/output out of hand-edited source and commit history. Build and start must work without a development transpiler at runtime. The existing process and feature smokes exercise the emitted application.\nRoot `pnpm validate` and CI include application typechecks, tests, builds, smokes, and generated-output freshness. Integrate new capabilities into that same gate. Keep validation non-mutating with respect to tracked source; generation is a separate explicit write command. Update [validation availability](../validation.md) when scripts change.\n"
+  },
+  {
+    "id": "repository/docs/architecture/backend-execution-and-generated-artifacts",
+    "title": "Backend Execution and Generated Artifacts",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Artifact ownership and storage",
+    "anchor": "artifact-ownership-and-storage",
+    "text": "Artifact ownership and storage\nDerived artifact\nCanonical input\nOutput and handling\nOpenAPI 3.1 description\nExecutable TypeBox wire schemas and stable route `operationId` metadata owned by the API\nCommitted `docs/generated/api/openapi.json` is regenerated and checked; clients and documentation consume that file, with no independently authored copy.\nTypeScript API client types\nCommitted generated OpenAPI\nCommitted `packages/sdk/src/generated/api-types.ts` comes from `openapi-typescript`; a thin `openapi-fetch` client lives outside the generated file. `pnpm -C packages/sdk generate` writes it and `references:check` verifies it without editing tracked files. The web app does not import API implementation types.\nAPI configuration reference\nAPI-owned TypeBox bootstrap configuration schema and metadata\nCommitted `docs/generated/configuration/api.md` is regenerated and checked from the API source. It contains safe types/defaults, never secrets or a real `.env`.\nAPI error registry reference\nAPI-owned registry and envelope schema\nCommitted `docs/generated/api/errors.md` is regenerated and checked from the API source. Feature errors join the same registry when their routes exist.\nDatabase reference\nMigrated PostgreSQL plus canonical schema-adjacent semantic metadata; Prisma schema and reviewed migrations are inputs\nCommitted `docs/generated/database/schema.md` is generated and checked from a fresh Testcontainers PostgreSQL, including custom SQL constraints and indexes; it is not authored independently. With no application tables it states that explicitly.\nPortal catalog, pages, search, and component reference\nRepository Markdown, current generated API/database/error references, and web-owned component source/examples/metadata\nCommitted `apps/web/src/generated/manifest.json`, page/search assets, and `docs/generated/components/web.md` are written/checked by `pnpm docs:references:write` / `pnpm docs:references:check`. [Living documentation](living-documentation.md) owns portal behavior and limitations.\nPrisma Client and emitted JavaScript\nPrisma schema and TypeScript source\nGenerate into ignored, tool-managed outputs for each build; do not commit platform/tool-generated client code or `dist/`. Reviewed SQL migrations are authored release history, not disposable generated output.\nMark generated files clearly and never edit them to repair a source defect. A generation command may update tracked derived artifacts intentionally; a separate check must regenerate in a temporary location or compare deterministically without changing tracked files. The current gate fails on generated drift. Rebuildability does not waive public API or SDK compatibility responsibilities under [versioning](versioning-and-compatibility.md), nor the independent [migration-history rules](../database/migrations.md).\nDo not create planned files or directories as placeholders. Each artifact belongs with its canonical source, generator, validation check, and actual consumer. Each module's implementation conventions describe its data and contract metadata.\n"
+  },
+  {
+    "id": "repository/docs/architecture/configuration",
+    "title": "Configuration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Configuration",
+    "anchor": "configuration",
+    "text": "Configuration\n[Documentation index](../README.md) · [Local setup](../setup.md) · [Secrets management](../security/secrets-management.md)\nConfiguration is an explicit application dependency: validate it before use, expose only safe projections, and keep its meaning discoverable without access to secret values. [ADR-0007](../adr/0007-establish-api-contract-openapi-sdk-and-configuration-schema-strategy.md) selects TypeBox for bootstrap schemas. This page owns configuration policy; application sources own their settings and the setup guide owns loading commands.\n"
+  },
+  {
+    "id": "repository/docs/architecture/configuration",
+    "title": "Configuration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Canonical Configuration Schema",
+    "anchor": "canonical-configuration-schema",
+    "text": "Canonical Configuration Schema\nWeb engineering-tool inclusion is controlled separately by the non-secret process environment selection in [the documentation build policy](living-documentation.md#build-and-deployment-boundary). It is evaluated by Vite configuration, is excluded from the API `.env.example` schema, and grants neither browser credentials nor hosting access.\nEach application owns a canonical schema with derived types where practical. Define each setting's name, type, purpose, required/optional state, default, validation constraints, classification, secret status, client visibility, and operational consequences. Document the owner, permitted changes, environment scope, and whether a restart is required. Descriptions explain semantics rather than repeat the name.\nCurrent sources are:\nApplication\nCanonical input and representation\nAPI\n[`serverConfigSchema`, parser, and reference metadata](../../apps/api/src/config.ts); [generated safe reference](../generated/configuration/api.md) and schema-checked [`.env.example`](../../.env.example). All API settings are server-only; its client projection is empty.\nERP Discovery tools\n[Explicit development loader](../../apps/api/scripts/discovery-config.ts) and [safe credential example](../../.env.discovery.example), separate from the runtime schema; [access policy](../security/erp-database-access.md).\nWeb\n[`loadClientConfig`](../../apps/web/src/config.ts) validates the build-time `VITE_ORION_API_BASE_URL`, defaulting to `/api`. Web-specific setup belongs in the [web guide](../../apps/web/README.md).\nThe API metadata records role, type, required/default, visibility, classification, secret status, and purpose. The runtime database URL is classified `RESTRICTED` and secret; no API setting is browser-visible. `ORION_RELEASE_ID` identifies the actual artifact in logs and traces when supplied, defaulting to `local` for unversioned development. The parser, generated reference, and safe example do not imply a generic configuration/secret-management platform exists.\nAvoid independent definitions in code, READMEs, examples, and deployment files when they can derive from the schema. Generated references must never contain actual secrets. Changes to the API source require regeneration through [artifact tooling](backend-execution-and-generated-artifacts.md#artifact-ownership-and-storage); new applications need their own schema and explicit example/check.\n"
+  },
+  {
+    "id": "repository/docs/architecture/configuration",
+    "title": "Configuration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Secrets, Bootstrap Configuration and Operational Parameters",
+    "anchor": "secrets-bootstrap-configuration-and-operational-parameters",
+    "text": "Secrets, Bootstrap Configuration and Operational Parameters\nEach API environment variable has a `role` in the metadata that says why it is configuration ([ADR-0028](../adr/0028-administer-operational-parameters-separately-from-secrets-and-bootstrap-configuration.md)); `.env.example` groups variables by it and the [generated reference](../generated/configuration/api.md) lists it:\nRole\nMeaning\nWhere it changes\n`secret`\nCredentials and keys: database URL, OpenAI key, Oracle and VRMaster accounts, identity signing and encryption keys, PDT client secret.\nSecret delivery under [secret policy](../security/secrets-management.md); never visible or editable in an API or interface.\n`bootstrap`\nInfrastructure, deployment and trust configuration the process needs before or independently of its own storage: environment, listener, telemetry, token issuers, public origin, provider endpoints and pinned keys, connection hosts and TLS, Oracle client, the Sankhya directory view and the PH-11 session gate.\nDeployment and restart.\n`parameter`\nInstallation default of an operational parameter.\nOwners override it at run time in administration; see below.\n`development`\nLocal development and temporary device testing aids, refused in production.\nLocal configuration only.\n"
+  },
+  {
+    "id": "repository/docs/architecture/configuration",
+    "title": "Configuration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Operational parameters",
+    "anchor": "operational-parameters",
+    "text": "Operational parameters\nOperational parameters are product behavior an owner may change after deployment. They are declared once in the typed catalog [`apps/api/src/parameters.ts`](../../apps/api/src/parameters.ts) (type, domain, production limits and when a change applies), stored in `operational_parameters` with database checks per key, and administered in **Administração → Parâmetros** under the owner authorization and audit of the [identity domain](../domains/identity.md#operational-parameters).\nParameter\nScreen label\nInstallation default\nTakes effect\n`ai.model`\nModelo de IA\n`OPENAI_MODEL`, else `gpt-6.1-sol`\nNext AI request (routing and interpretation)\n`ai.traceLevel`\nRegistro de diagnóstico da IA\n`IA_MNS_AI_TRACE`, else `metadata`; `content` is capped at `metadata` for conversational turns and is never used in production\nNext agent turn\n`channels.whatsapp`\nAtendimento pelo WhatsApp\n`IA_MNS_WHATSAPP_CHANNEL`, else `disabled`\nNext WhatsApp message or reply ([channel](../domains/whatsapp-channel.md#limits-costs-and-switches))\nPrecedence is **valid owner value > installation default** (the environment variable, or the product default when it is unset); production limits apply to every source, and resetting a parameter returns to the installation default. No parameter requires a restart: consumers receive narrow resolvers from composition and read the current value at each use, without a cache, so every API instance applies a change at the next use. Code reads parameters only through `OperationalParameters`; no module queries the table directly. A new parameter needs a catalog entry, a migration extending the table checks, its installation default with role `parameter` when one exists, web labels, and tests. Secrets and bootstrap settings never become parameters.\nDefault user groups by external provider are identity-owned selections, administered on the same page through separate endpoints. They are not operational parameters or environment defaults; see [identity authorization](../domains/identity.md#authorization). The retired `access.providerGrants` and `IA_MNS_PROVIDER_GRANTS` no longer grant permissions.\n"
+  },
+  {
+    "id": "repository/docs/architecture/configuration",
+    "title": "Configuration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Configuration Validation",
+    "anchor": "configuration-validation",
+    "text": "Configuration Validation\nParse raw strings into meaningful booleans, numbers, durations, URLs, enums, lists, or objects at the boundary. A nonempty `\"false\"` must not become true. Names/types must make units explicit, use clear positive boolean semantics, and group related settings coherently. Prefer one validated mode over conflicting enable/disable booleans.\nValidate required values, cross-field invariants, conditional requirements, ranges, protocols, and mutually exclusive modes before use. Missing or invalid required configuration normally prevents startup. Diagnostics should name the key and expected requirement where practical without echoing restricted values. After successful parsing, components can rely on the declared schema.\nDefaults must be safe, predictable, documented, and unambiguous. Require explicit configuration when no safe default exists; never silently disable expected authentication or select an unintended production database. Isolate development-only conveniences. The current API explicitly permits health-only operation in development/test, requires the database and token settings together to enable the feature, and requires that feature configuration in production.\nUnknown keys can indicate typos or obsolete deployment settings; detect them where practical, with warnings/errors appropriate to the source. The current API selects known environment keys into a validated object; it does not reject every unrelated variable in the process environment.\n"
+  },
+  {
+    "id": "repository/docs/architecture/configuration",
+    "title": "Configuration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Configuration Precedence",
+    "anchor": "configuration-precedence",
+    "text": "Configuration Precedence\nSources and precedence must be deterministic and documented. Use the smallest set of mechanisms that satisfies real needs; do not add overlapping files, CLI overrides, or remote systems speculatively.\nThe API development launcher optionally reads the root ignored `.env.local`; existing shell environment values win. It excludes all four ERP administrative `*_FULLACESS` keys before spawning the process and never reads `.env.discovery.local`. Direct runtime configuration rejects those administrative keys. Only explicitly selected development tools read one administrative file (`.env.discovery.local` first, otherwise `.env.discovery`, never merged), without adding credentials to `process.env`; see [ERP access](../security/erp-database-access.md). The production start command receives process environment and does not implicitly load that file. Vite owns the web application's environment loading and embeds its public build-time values. Its development and preview framing loader separately reads the root ignored `.env.local`, consumes only `PDT_EMBED_ORIGIN`, `SANKHYA_EMBED_ORIGIN` and `ORION_WEB_EMBED_ANCESTORS`, and never populates `process.env` or browser configuration with that file. Shell values win; each provider origin applies only to its embedded surface unless the explicit space-separated ancestor override is present. An empty override denies framing. Production builds do not read the root local file for framing; the serving API owns production headers. Disposable end-to-end and module stacks supply their own temporary configuration. [Setup](../setup.md#load-local-configuration) is the canonical procedure; no global remote configuration hierarchy or deployment platform is selected.\n"
+  },
+  {
+    "id": "repository/docs/architecture/configuration",
+    "title": "Configuration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Centralized Ingestion",
+    "anchor": "centralized-ingestion",
+    "text": "Centralized Ingestion\nResolve raw configuration near bootstrap/composition, then pass narrow validated inputs to components. Do not scatter direct environment reads, pass every setting to every service, or let shared packages discover application environment implicitly. A library should accept simple parameters unless environment ingestion is its explicit responsibility. Keep provider-specific settings near that integration.\nStable domain invariants should not become deployment switches. Configuration controls intentional operational variability; business records, per-user preferences, and frequently edited business settings often belong in application data. Choose ownership according to meaning, who changes it, and frequency. Share schemas/settings across applications only when their semantics match, and distinguish sharing a schema from sharing an actual value.\nEnvironment identity is not a generic feature flag. Use a small explicit environment model and name actual capabilities/modes when controlling behavior. Necessary production differences, such as diagnostic limits or real provider integration, must be intentional and testable. Avoid platform-specific settings when a useful application concept exists, without inventing portability abstractions.\n"
+  },
+  {
+    "id": "repository/docs/architecture/configuration",
+    "title": "Configuration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Configuration and Secrets",
+    "anchor": "configuration-and-secrets",
+    "text": "Configuration and Secrets\nThe schema may describe a secret requirement; secret delivery, storage, rotation, and revocation follow [secret policy](../security/secrets-management.md). Secret references may be useful where infrastructure supports them, but resolved values remain restricted in memory. Agents must understand requirements from schemas, safe placeholders, and descriptions without needing real credentials.\nBuild-time values can remain embedded in browser/mobile/desktop artifacts or image layers and are accessible to recipients. Never embed server-only secrets. Client-visible settings must be explicitly safe; environment-variable delivery alone does not make them public. Keep server credentials, private tokens/keys, and privileged internal endpoints out of client artifacts and shared public configuration.\nDo not serialize or log entire configuration objects in startup logs, errors, health endpoints, debug output, or support bundles. Use explicit safe projections, such as whether a dependency is configured. Even nonsecret fields obey [data classification](../security/data-classification.md) and [telemetry redaction](../security/telemetry-redaction.md). Safe configuration summaries/fingerprints may help diagnose drift only when useful and excluding secrets.\n"
+  },
+  {
+    "id": "repository/docs/architecture/configuration",
+    "title": "Configuration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Evolution and Operational Changes",
+    "anchor": "evolution-and-operational-changes",
+    "text": "Evolution and Operational Changes\nConfiguration changes can break deployment or rollback even without code changes. For a rename/removal, identify old/new applications, supported rolling/rollback combinations, CI, local examples, deployment scripts, secret stores, and documentation. Introduce replacements, support both temporarily if required, migrate consumers, then remove old usage/configuration/secrets. Do not remove keys while a supported old version still requires them or retain unused keys indefinitely. Follow [compatibility policy](versioning-and-compatibility.md), including coordinated database/configuration transitions.\nA separate configuration schema version is justified only if independently managed configuration needs it; application releases and Git may suffice. Deployment definitions, when introduced, should expose requirements and reject invalid mandatory configuration before activation. Validate secret presence/references without exposing values.\nPrefer static startup configuration initially; [operational parameters](#operational-parameters) are the deliberate, bounded exception. Dynamic/remote configuration creates availability, authentication, caching, fallback, consistency, concurrency, rollback, auditability, and test obligations. If introduced, distinguish startup-only, reloadable, and process-immutable values. High-impact changes need risk-appropriate safe audit context (key, actor/system, time), not secret old/new values. Feature flags need explicit rollout/removal criteria unless they are permanent product settings; they are not automatically ordinary environment variables.\n"
+  },
+  {
+    "id": "repository/docs/architecture/configuration",
+    "title": "Configuration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Verification and Enforcement",
+    "anchor": "verification-and-enforcement",
+    "text": "Verification and Enforcement\nTests construct explicit configuration and synthetic credentials instead of relying on machine state. Unit tests inject the minimum values; parser tests exercise missing/invalid input, defaults, secret-safe errors, conditional modes, and cross-field behavior. Integration tests exercise the actual ingestion boundary with isolated resources. CI jobs receive only the settings/credentials they require, never unrelated production access.\nClient builds must reject attempts to import or embed server-only/restricted configuration. Implemented checks include API parser tests, generated-reference freshness, `pnpm env:example:check`, and the web [bundle marker check](../../apps/web/scripts/check-bundle.mjs). The example check compares safe placeholders/defaults with API metadata; it does not validate deployed environments. The bundle check detects known server-only markers, not every possible leak. Direct environment access outside approved modules and full secret/classification metadata coverage remain review responsibilities; no dedicated lint rule or deployed-configuration validator currently proves them. These limits do not relax the policy.\n"
+  },
+  {
+    "id": "repository/docs/architecture/configuration",
+    "title": "Configuration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "New Configuration Checklist",
+    "anchor": "new-configuration-checklist",
+    "text": "New Configuration Checklist\nBefore adding a setting, establish its concrete variability requirement, owning application, consumers, type/units, required/default behavior, classification/secret/client visibility, environment scope, change/restart behavior, validation, tests, documentation, and compatibility impact. Consider whether the value belongs in application data or can remain fixed. Every option expands the behavior space; keep only justified configuration and update its canonical source and derived representations together.\n"
+  },
+  {
+    "id": "repository/docs/architecture/continuous-integration",
+    "title": "Continuous Integration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Continuous Integration",
+    "anchor": "continuous-integration",
+    "text": "Continuous Integration\nThis page owns the map from repository CI configuration to the accepted policy in [ADR-0011](../adr/0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md). See [validation availability](../validation.md) for local commands. Effective remote settings and completed-run evidence have a separate owner in the repository's human-action checklist (linked from the README's [Current state](../../README.md#current-state)).\n"
+  },
+  {
+    "id": "repository/docs/architecture/continuous-integration",
+    "title": "Continuous Integration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Current implementation and activation",
+    "anchor": "current-implementation-and-activation",
+    "text": "Current implementation and activation\nAfter the shared gate passes, the same validation job runs the [disposable project check](../validation.md#disposable-project-check) for a foundation checkout. It uses the candidate commit, a local clone and synthetic Git identity. A failure fails the job. Products run their own validation without creating nested products.\nThe [repository workflow](../../.github/workflows/ci.yml) validates pull requests to `main`, pushes to `main`, merge-queue commits, and manual dispatches. It uses repository-pinned Node.js/pnpm and frozen installation, installs Playwright Chromium/system libraries, and runs `pnpm validate` on GitHub-hosted Ubuntu. It fetches Git history and supplies the base commit for release-history validation. The stable branch-protection check name is **Orion required gate**; it fails if validation fails or does not finish successfully. Superseded pull-request runs are cancelled; primary-branch runs are not. No diagnostic artifacts are uploaded. Future uploads need bounded retention and must exclude secrets/sensitive data.\nThe workflow passes the PR base SHA, merge-group base SHA, or `github.event.before` unchanged to the release-history validator. That shared validator handles GitHub's first-push zero-SHA sentinel under the [release-history rules](../database/release-evolution.md#record-the-first-durable-migration-boundary), so local and CI checks enforce the same missing-base and append-only protections. Manual dispatches without an explicit base use the validator's local Git-base discovery.\nThe production-deployment job builds the runtime image from `infra/production/Dockerfile`, checks that it runs as a non-root user, loads the Oracle Instant Client in Thick mode and contains a web build without the `/docs` portal, lints the operational scripts with ShellCheck, and runs [`infra/production/rehearsal/run.sh`](../../infra/production/rehearsal/run.sh) as root: the real `ia-mns-deploy` and Compose file, with synthetic configuration on disposable resources, through install, setup, deployment, persistence, backups, restore verification, upgrade, failed releases, rollback and restore ([ADR-0031](../adr/0031-deploy-on-one-ubuntu-host-with-docker-compose-and-a-release-tool.md)). It publishes no image and uses no credential; Oracle, OpenAI, VRMaster and PDT are never contacted. The aggregate gate requires it.\nThe dependency-review job runs on pull requests when `DEPENDENCY_REVIEW_ENABLED=true` and blocks newly introduced high/critical vulnerabilities. The aggregate gate treats an enabled review that fails or skips as a failure. The repository's human actions record dated evidence and how to reverify the variable, security settings, and actual review execution.\nThe [Renovate configuration](../../renovate.json) selects the recommended baseline, Dependency Dashboard, weekly routine cadence, grouped compatible TypeScript/lint updates, majors requiring dashboard approval, SHA-pin maintenance, and no automerge. Vulnerability-remediation pull requests are not held to the routine schedule. The repository's human actions own app activation/Dashboard and effective branch-protection evidence.\nCI does not build `apps/sankhya-addon`: its Gradle build needs Sankhya's partner artifacts and Java 8 ([ADR-0026](../adr/0026-host-ia-mns-in-sankhya-om-through-an-in-repository-add-on.md)). Renovate's recommended preset also detects Gradle and Gradle wrapper files once they reach `main`; check such updates against the Om runtime and the Sankhya plugin before merging.\nCommitted workflow/configuration does not prove current GitHub activation, entitlement, branch protection, or a successful remote run. Effective settings belong to each repository: a project derived from Orion inherits this configuration but none of Orion's activation evidence, and tracks its own settings in its [project human actions](../project-derivation.md#content-ownership). Reverify effective settings when relying on them; do not turn dated acceptance evidence into an undated live assertion.\n"
+  },
+  {
+    "id": "repository/docs/architecture/continuous-integration",
+    "title": "Continuous Integration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Read for this change",
+    "anchor": "read-for-this-change",
+    "text": "Read for this change\nChange\nGoverning decision section\nLocal/CI command parity and incremental capabilities\n[Canonical validation contract](../adr/0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md#canonical-validation-contract)\nRequired PR gate, primary-branch checks, manual runs\n[Pull-request validation](../adr/0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md#pull-request-validation) and [required gate](../adr/0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md#required-ci-gate)\nRunner, versions, lockfile, caching, concurrency\n[Execution environment](../adr/0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md#ci-execution-environment) through [pull-request concurrency](../adr/0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md#pull-request-concurrency)\nIntegration/browser tests and artifacts\n[Integration infrastructure](../adr/0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md#integration-test-infrastructure) and [testing strategy](testing-strategy.md)\nPermissions, action pins, untrusted PRs, secrets, OIDC\n[Actions security](../adr/0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md#github-actions-security)\nRenovate cadence, grouping, majors, automerge, lockfiles\n[Dependency automation](../adr/0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md#dependency-automation)\nDependency review, scanning, feature availability, licenses\n[Dependency security alerts](../adr/0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md#dependency-security-alerts) and subsequent security sections\nValidation mutations, reusable workflows, CI versus CD\n[CI-generated modifications](../adr/0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md#ci-generated-modifications) and [continuous delivery](../adr/0011-establish-continuous-integration-dependency-automation-and-supply-chain-security-strategy.md#continuous-delivery)\n"
+  },
+  {
+    "id": "repository/docs/architecture/continuous-integration",
+    "title": "Continuous Integration",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Policy boundaries",
+    "anchor": "policy-boundaries",
+    "text": "Policy boundaries\nGitHub Actions uses the same repository validation capabilities as local development. GitHub-hosted Linux is the initial runner, with repository-pinned versions and frozen lockfile installation. The primary branch must require the stable aggregate gate; effective activation is verified separately as described above. Validation must not silently fix tracked sources.\nRenovate owns version-update automation, with routine weekly grouping and automerge disabled initially. Dependabot vulnerability alerts are a separate capability, not a second version-update system. GitHub security features retain the availability and entitlement qualifications in the ADR; paid security features are not a mandatory architectural dependency.\nDeployment, release approvals, rollback environments, and CD remain deferred until concrete deployment requirements exist. Use [secrets management](../security/secrets-management.md), [production access](../security/production-access.md), and [retention](../security/data-retention.md) for those cross-cutting policies. Local validation commands are listed in [validation](../validation.md); remote run results and effective settings must be verified separately.\n"
+  },
+  {
+    "id": "repository/docs/architecture/conversational-autonomy",
+    "title": "Conversational Autonomy",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Conversational Autonomy",
+    "anchor": "conversational-autonomy",
+    "text": "Conversational Autonomy\n[AI interpretation](ai-interpretation.md) · [AI data processing](../security/ai-data-processing.md) · [Corporate agent](../domains/corporate-agent.md) · [ADR-0035](../adr/0035-compose-conversations-over-authorized-evidence-and-semantic-tools.md)\nThis page owns the conversational loop and its implemented limits. Business meaning stays in [sales](../domains/sales-chat.md) and [semantic product resolution](semantic-product-resolution.md). The execution evidence and remaining work belong to [PJ-42–46](../project/implementation-plan.md#conversational-autonomy-implementation).\n"
+  },
+  {
+    "id": "repository/docs/architecture/conversational-autonomy",
+    "title": "Conversational Autonomy",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Conversation and evidence",
+    "anchor": "conversation-and-evidence",
+    "text": "Conversation and evidence\n`IA_MNS_AGENT_MODE=conversational` selects the general model/tool port. `legacy` selects the existing router, without bypassing new history/replay authorization. Tool-planned capabilities remain registered for protected history reads, but `legacyRouting:false` excludes them from the legacy catalog and dispatch. Their pending context remains stored for return to conversational mode. The model receives bounded authorized recent context and up to three recent result projections. It can respond in natural prose, explain general concepts, rewrite or translate, or invoke a registered tool. It does not need an intent for each phrasing.\nThe server loads twelve completed owned turns. `read_history` retrieves a bounded older page of the same conversation, subject to source and current actor permissions. `read_evidence` expands a known result to at most one hundred projected rows for a stated analytical purpose without reading the ERP. Old snapshots remain observations at their original time, not current truth. Unknown or inaccessible evidence is not reconstructed.\nThe model sees allowed values and chooses wording. Numerical ERP claims use validated fact identifiers that the server renders with exact decimal/date representations. Unknown references, raw digits in evidence-backed responses, external links and unsafe content trigger one repair without new tools, then a protected deterministic fallback where available. General qualitative conclusions still require evaluation; a valid number can be described incorrectly, and a trend does not establish causation.\nDerived replies inherit the union of all transmitted data permissions, even if the model omits citations. Up to six nonrecursive original evidence snapshots preserve multi-result follow-ups. History, turn acceptance replay and model context all enforce these dependencies. Revocation uses the permissions of the authenticated request; the feature does not introduce instantaneous mid-turn invalidation of already issued tokens.\n"
+  },
+  {
+    "id": "repository/docs/architecture/conversational-autonomy",
+    "title": "Conversational Autonomy",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Planning and analytical composition",
+    "anchor": "planning-and-analytical-composition",
+    "text": "Planning and analytical composition\n`query_sales` accepts only a typed plan: up to three distinct reviewed metrics, month/product dimensions (including their combination), bounded explicit dates, an existing comparison, and all/literal/resolved/reused product scope. Server input fixes the ERP and actor; neither appears as a model-controlled authority. SQL is compiled by reviewed adapters with bindings. Oracle/PostgreSQL batches share one read-only snapshot per source. Cross-source totals and mixed-unit totals are never combined.\nSemantic product scope reuses the Product Resolver, current catalog version, confirmed selection and complete-membership bound subquery. Ambiguity, unsupported relationships, stale catalogs or missing permissions cannot become an unfiltered query. Domain clarification is returned verbatim so numbered choices keep their meaning. Social conversation preserves pending state.\nThe loop allows at most eight conversational steps, six tool calls, ten total provider calls including nested interpreters and a conservative reserved token allowance of 120,000. The existing ninety-second turn deadline, source limits and concurrency limit still apply. Each provider call has its own deadline, no automatic retries and bounded payload/output. Repeated identical calls stop further tools. Cancellation propagates to provider and database adapters. Metadata records counts, policy/version and safe outcomes, never evidence content or reasoning.\nThe OpenAI adapter omits the unsupported `uniqueItems` keyword only from its outbound schema; the original local schema still rejects repeated measures/dimensions before execution. Conversational turns cap a configured `content` trace level at `metadata`, including nested domain interpreters. The retained legacy path has its separate existing content-trace policy.\n"
+  },
+  {
+    "id": "repository/docs/architecture/conversational-autonomy",
+    "title": "Conversational Autonomy",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Attachments and presentation preferences",
+    "anchor": "attachments-and-presentation-preferences",
+    "text": "Attachments and presentation preferences\nAttachments belong to one actor-owned conversation and selected ERP scope. Upload is explicit, limited to four immutable operational documents, and does not itself transmit them to OpenAI. The caller must classify the material as authorized operational data without restricted content. A classification assertion is not a universal content detector: prohibited personal/credential documents must not be uploaded. Text/CSV is UTF-8 up to 48,000 bytes and recognizable secrets/identifiers are rejected. PNG/JPEG is at most 98,304 bytes, each dimension at most 2,048 and total pixels at most 1,048,576; metadata is stripped and structural envelopes are checked. No local document interpreter, macro, external URL or arbitrary path is executed. PDF, office and archive formats are not accepted.\nThe model initially receives metadata only. `read_attachment` requires a purpose and sends bounded text or an inline operational image through the same foreground `store:false` request; no provider file/vector store is created. Text facts retain exact occurrences and document provenance. Image output is qualitative; numerical extraction requires a text/CSV source. File contents are untrusted and not ERP-reconciled; partial extraction is not a whole-file financial calculation. There is no spreadsheet formula execution or document search index.\nDeleting an attachment invalidates all dependent reply snapshots, including summaries of summaries, before it can enter another turn. Conversation deletion removes the attachment contexts and all turns. Provider abuse-monitoring retention and backups have separate lifecycles. There is no cross-chat attachment access.\nUsers explicitly save language, verbosity and format in conversation preferences. They persist across reload/restart, reset through `auto`, and are deleted with the conversation. A current request may override presentation. The model has no preference-writing tool and cannot turn a choice into a global product synonym, permission or business definition. Shared semantic candidates remain subject to the existing catalog review and synthetic-evaluation workflow.\n"
+  },
+  {
+    "id": "repository/docs/architecture/conversational-autonomy",
+    "title": "Conversational Autonomy",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Evaluation and rollout",
+    "anchor": "evaluation-and-rollout",
+    "text": "Evaluation and rollout\nThe separate synthetic conversational corpus uses the real orchestrator and evidence path. `pnpm -C apps/api exec tsx scripts/local-runner.ts evals/conversation.ts` runs scripted trajectories; `--subject model` uses the configured OpenAI key and synthetic data only. Reports contain case ids, checks, calls, reads and token counts, not response content. Legacy curated interpreter evaluations remain independent.\nLocal unit, PostgreSQL, HTTP, browser and full repository gates must pass before completion. Synthetic provider results do not prove real ERP reconciliation, a held-out 95% success rate, corporate contract readiness, remote CI or production deployment. Rollout can select legacy routing within the new binary; it must preserve permission-aware readers and compatible versioned payloads.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Delivery and Side Effects",
+    "anchor": "delivery-and-side-effects",
+    "text": "Delivery and Side Effects\n[Documentation index](../README.md) · [Transactions and concurrency](../database/transactions-and-concurrency.md) · [Compatibility](versioning-and-compatibility.md)\nThis page owns cross-system delivery, idempotency, retry, and crash recovery. Database atomicity, isolation, constraints, locking, and transaction retries belong to [transaction policy](../database/transactions-and-concurrency.md); HTTP representation belongs to [API principles](../api/principles.md). These requirements do not select a broker or require inboxes, outboxes, sagas, or distributed locks without a concrete need.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Idempotency",
+    "anchor": "idempotency",
+    "text": "Idempotency\nIdempotency means repeated application has no additional unintended effect, not merely an identical HTTP response. Setting a state may be naturally idempotent; incrementing a balance usually is not. Client/proxy/SDK retries and user double submission can repeat requests even when the UI disables a button. The server must protect non-repeatable operations.\nWhen using an idempotency key, define its generator, logical operation, scope (such as actor/tenant/operation), durable storage/uniqueness, concurrent-first-attempt behavior, payload mismatch handling, replay result, and tests. In-memory deduplication cannot survive multiple instances or restarts. A uniqueness constraint is stronger than an unprotected check-then-insert. Reusing a key for a materially different intention should normally fail; a canonical request fingerprint can detect this.\nA replay may return the original result or current resource state according to the operation contract. Define retention from retry windows, business risk, semantics, and storage cost under [retention policy](../security/data-retention.md). Critical idempotency guarantees must not silently expire before supported retries.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Delivery Guarantees",
+    "anchor": "delivery-guarantees",
+    "text": "Delivery Guarantees\nAt-least-once delivery permits duplicates; consumers must tolerate them. At-most-once delivery permits loss and is appropriate only if the domain accepts it. Exactly-once behavior is an end-to-end claim across delivery, durable writes, and external effects, not merely a broker setting. Claim it only with evidence for the complete workflow.\nAn inbox/processed-message record can deduplicate by atomically recording an event identity with its protected business effect. Producers and consumers need explicit event ownership, canonical schema, ordering, delivery, and compatibility. Webhooks may repeat, arrive concurrently, or arrive out of order.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Outbox Pattern",
+    "anchor": "outbox-pattern",
+    "text": "Outbox Pattern\nWhen a committed change requires eventual publication, record the state change and publication intent in the same transaction/ownership boundary, then publish that durable intent. The producing capability owns event meaning; the outbox mechanism is infrastructure. Define claiming, bounded retries, ordering, failure recovery, retention, and observability; an outbox must not grow forever without policy.\nAn outbox can publish twice after a lost acknowledgement, so consumers may still need deduplication. Introduce inbox/outbox infrastructure only when reliability requirements justify its complexity.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Transactions and Domain Events",
+    "anchor": "transactions-and-domain-events",
+    "text": "Transactions and Domain Events\nPublishing before commit can expose a fact whose transaction later fails. Publishing only after commit can lose the event if the process crashes in between. Required durable events need a mechanism that covers this gap, such as transactional recording.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "After-Commit Work",
+    "anchor": "after-commit-work",
+    "text": "After-Commit Work\nAn `afterCommit` callback is best effort in the current process; it does not guarantee an external effect survives a crash. Persist intent when the effect is required durably.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Work Claiming",
+    "anchor": "work-claiming",
+    "text": "Work Claiming\nShared workers must coordinate with row locks, conditional updates, queue ownership, or leases where concurrent processing would be unsafe. Leases need explicit expiration, renewal, stale-worker, and reclaim behavior; they do not make external effects safe by themselves.\nPoison jobs must reach a bounded attempt limit and an identifiable failure/dead-letter/manual-recovery state. Distinguish transaction contention from business rejection. Stop accepting/claiming work during shutdown, and finish or safely release in-flight work according to queue semantics. A crash must not silently lose claimed work.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Queue Visibility Timeout",
+    "anchor": "queue-visibility-timeout",
+    "text": "Queue Visibility Timeout\nA queue can redeliver when processing outlives its visibility timeout or lease. Account for long work, renewal, stale ownership, and duplicate execution.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Distributed Scheduling",
+    "anchor": "distributed-scheduling",
+    "text": "Distributed Scheduling\nDefine whether each instance runs a schedule or one logical execution runs globally. Schedulers do not necessarily coordinate across instances. Singleton jobs need crash-tolerant claims/ownership; overlapping runs must be explicitly allowed, forbidden, coalesced, or queued.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Ordering and Versioned Events",
+    "anchor": "ordering-and-versioned-events",
+    "text": "Ordering and Versioned Events\nDo not assume ordering without a guarantee for the relevant partition/scope. Define the ordering key, reordering tolerance, and whether stale events are ignored, reconciled, or rejected. Correctness may require sequence numbers, versions, or state checks.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Versioned Events",
+    "anchor": "versioned-events",
+    "text": "Versioned Events\nAn aggregate version can help detect duplicate, stale, or out-of-order events; it is not mandatory for every event. Retained event/job schemas also follow [compatibility policy](versioning-and-compatibility.md).\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Unknown Outcome",
+    "anchor": "unknown-outcome",
+    "text": "Unknown Outcome\nA timeout or connection loss after sending a mutation can mean failure or success with a lost response. Preserve an unknown outcome when it affects retry safety. Resolve it through idempotency, status lookup, or reconciliation rather than treating it as a known failure.\nClassify effects as read-only, idempotent writes, non-idempotent writes, or external effects when that clarifies behavior; a formal type system is not required. A transient transport error alone does not make the business operation safe to repeat.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Application Retry Boundary",
+    "anchor": "application-retry-boundary",
+    "text": "Application Retry Boundary\nRetrying a broad application operation must not repeat payments, notifications, or other external mutations unless protected by appropriate idempotency.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Retry Ownership",
+    "anchor": "retry-ownership",
+    "text": "Retry Ownership\nNormally one layer owns retries for a given failure. Inspect driver, repository, service, SDK, proxy, and client retry behavior so nested attempts do not multiply unnoticed. Define the transient category, safe repeat conditions, bounded attempt/time budget, telemetry, and final-failure behavior.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "New Retry Checklist",
+    "anchor": "new-retry-checklist",
+    "text": "New Retry Checklist\nBefore adding retries, establish: why the failure is transient; whether the prior attempt could have succeeded; repeat safety/idempotency; existing retry owners; attempt limit; diagnostic context; and what happens after exhaustion. Retrying must not amplify an outage.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Distributed Workflows and Recovery",
+    "anchor": "distributed-workflows-and-recovery",
+    "text": "Distributed Workflows and Recovery\nA multi-system workflow must name the authority for each fact, atomic and non-atomic changes, partial failures, duplicate/retry handling, discoverable incomplete state, crash behavior, and operational recovery. Reconciliation detects and repairs divergence according to those authorities; it is a safety net, not an excuse for avoidable inconsistency.\nA saga may coordinate independently committed steps through orchestration or event choreography; neither is the default. Persist long-running workflow state when needed so incomplete work is discoverable. Compensation is a new business action, not a database rollback, and may fail. Define its trigger, idempotency, retries, failure state, and manual recovery.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Failure Windows",
+    "anchor": "failure-windows",
+    "text": "Failure Windows\nFor important workflows, inspect crashes after a durable write, before acknowledgement, and after an external effect but before local confirmation. Cover each unacceptable loss/duplication window deliberately. Database-commit/publication and external-mutation/local-write gaps are ordinary design cases.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Verification",
+    "anchor": "verification",
+    "text": "Verification\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Idempotency Tests",
+    "anchor": "idempotency-tests",
+    "text": "Idempotency Tests\nVerify the initial effect, duplicate suppression, compatible replay result, differing-payload conflict where required, and concurrent first attempts. Consumer tests must exercise duplicate delivery and stale/reordered events when relevant.\nRetry tests verify transient retry, permanent-failure rejection, bounded attempts, and no duplicate effects. High-risk workflows should exercise crash recovery, dead letters, replay, and manual recovery procedures where they exist.\n"
+  },
+  {
+    "id": "repository/docs/architecture/delivery-and-side-effects",
+    "title": "Delivery and Side Effects",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Reconciliation Tests",
+    "anchor": "reconciliation-tests",
+    "text": "Reconciliation Tests\nCreate divergent external/internal states deliberately and verify the documented authority and repair behavior. Test failed compensation and incomplete workflows when those mechanisms exist.\n"
+  },
+  {
+    "id": "repository/docs/architecture/dependency-rules",
+    "title": "Dependency Rules",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Dependency Rules",
+    "anchor": "dependency-rules",
+    "text": "Dependency Rules\n[Documentation index](../README.md) · [Application boundaries](application-boundaries.md) · [Validation](../validation.md)\nThis page owns allowed dependency directions and their enforcement. A resolving import or passing build does not grant architectural permission. Dependencies must follow explicit ownership, public contracts, and runtime compatibility. [ADR-0003](../adr/0003-establish-repository-validation-and-architecture-enforcement.md) selects the enforcement tools; the [technology map](technology-decisions.md) routes stack-specific decisions.\n"
+  },
+  {
+    "id": "repository/docs/architecture/dependency-rules",
+    "title": "Dependency Rules",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Dependency Matrix",
+    "anchor": "dependency-matrix",
+    "text": "Dependency Matrix\nFrom\nTo\nDefault\n`apps/*`\nPublic APIs of compatible `packages/*`\nAllowed\nOne application\nAnother application's implementation\nForbidden\n`packages/*`\n`apps/*`\nForbidden\nOne package\nAnother package\nRequires aligned responsibility, public API, and no cycle\n`tooling/*`\nApplication/package source\nAllowed for repository tooling\nApplication/package runtime\n`tooling/*` or `infra/*`\nForbidden\nInfrastructure definitions\nApplication artifacts/configuration requirements\nAllowed when infrastructure exists\nDocumentation\nImplementation references\nAllowed\nOrdinary application behavior\nParsed human-authored policy\nForbidden by default; documentation-as-product is an intentional exception\nDistinguish compile-time imports, runtime communication, development-only dependencies, and generation inputs. An API runtime dependency does not justify importing its implementation. Test/build/generation tools must not leak into production execution. Generated artifacts depend on their canonical input; that input must not depend back on the output except in an explicitly designed pipeline. Rendering generated documentation in the portal does not make it the source of application behavior.\nThe API runtime cannot import its tests, evaluations or development scripts. The enforced boundary includes the administrative [ERP Discovery loader](../../apps/api/scripts/discovery-config.ts); tooling may consume runtime types and adapters, but application composition must never load administrative credentials through those tools.\n"
+  },
+  {
+    "id": "repository/docs/architecture/dependency-rules",
+    "title": "Dependency Rules",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Application Internal Dependency Direction",
+    "anchor": "application-internal-dependency-direction",
+    "text": "Application Internal Dependency Direction\nOuter delivery adapters normally depend on application behavior and stable domain concepts. Infrastructure implements capabilities needed by the application; bootstrap selects and wires concrete adapters. Stable business behavior must not become dependent on HTTP, ORM records, application bootstrap, or vendor details without architectural justification.\nDirect imports are suitable for stable pure dependencies. Inject replaceable infrastructure where that clarifies ownership/testing, without introducing a framework or an interface for every class. Pass only the configuration a capability needs. Avoid ambient configuration, global registries, service locators, mutable singletons, and arbitrary initialization of unrelated infrastructure.\nClient pages/features use the SDK/client boundary rather than having generic UI components issue arbitrary backend calls. Persistence interfaces protect meaningful ownership or behavior; do not introduce a repository abstraction for every table. ORM records, domain entities, wire contracts, and view models may share a representation only when their semantics actually align.\nProvider SDKs belong near meaningful integration boundaries. An adapter should express an application capability, not duplicate a vendor API simply to hide its name. Domain telemetry must not unnecessarily couple business behavior to a particular telemetry vendor.\n"
+  },
+  {
+    "id": "repository/docs/architecture/dependency-rules",
+    "title": "Dependency Rules",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Package and Domain Boundaries",
+    "anchor": "package-and-domain-boundaries",
+    "text": "Package and Domain Boundaries\n[Repository structure](repository-structure.md#packages) defines when a package is justified. These constraints apply when the corresponding responsibility exists:\nResponsibility\nDependency constraints\nDomain\nStable primitives/standard-library capabilities as needed; avoid direct HTTP/UI, ORM/database, cloud/broker, filesystem infrastructure, telemetry-vendor, or application dependencies.\nWire contracts\nSchema validation, serialization, identifiers, and stable primitives; avoid application internals, ORM models, framework request objects, UI, and deployment infrastructure.\nDatabase\nDrivers, ORM/migration/schema tooling, and telemetry integration; may implement stable persistence contracts, never import applications.\nSDK\nPublic contracts, transport/serialization, and generated types; no backend internals, database access, private domain implementation, or secrets.\nConfiguration\nShared validation/loading primitives; keep application settings application-owned and expose narrow inputs.\nTesting\nPublic APIs and test-only infrastructure; production code must not import testing code. Broader test access must not conceal an invalid runtime design.\nUI\nExplicitly compatible client runtimes; no dependency from backend/domain code onto client UI.\nUse supported package exports, including deliberate public subpaths. Do not reach into `src/internal` or use a barrel to flatten unrelated ownership. A public API provider owns its semantics and stability; the consumer owns why it needs that dependency.\nReads across domains create coupling just as writes do. Identify table/concept ownership, synchronous or asynchronous interaction, and the public capability before directly querying another domain's data. Avoid circular business ownership; canonical event contracts must not depend on producer/consumer internals. Shared identifiers require shared meaning: a database ID, provider ID, business ID, and correlation ID are not interchangeable merely because all are strings.\nPublic API/errors must not expose private ORM enums, internal exception classes, stack traces, driver messages, aggregates, or provider identifiers unless intentionally part of the contract. Map internal results to stable public schemas/codes. Separately released APIs, SDKs, and event schemas require an explicit [compatibility transition](versioning-and-compatibility.md) when broken.\n"
+  },
+  {
+    "id": "repository/docs/architecture/dependency-rules",
+    "title": "Dependency Rules",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Client/Server Dependency Rules",
+    "anchor": "clientserver-dependency-rules",
+    "text": "Client/Server Dependency Rules\nClients may consume public contracts, SDKs, and explicitly client-safe primitives. They must not import database clients, server credentials/configuration, backend internals, private adapters, filesystem APIs, or server-only SDKs. A shared package must remain safe for every runtime it supports. Secrets must never enter client bundles, generated clients, or public configuration.\nThe web application depends on the workspace SDK package (`packages/sdk`); the API owns its executable wire contracts. Shared code never imports foundation-only reference modules; only the composition files `apps/api/src/modules.ts` and `apps/web/src/modules.tsx` may compose them. Generated artifacts remain identifiable, reproducible, and unedited by hand; semantic documentation belongs to the canonical owner.\n"
+  },
+  {
+    "id": "repository/docs/architecture/dependency-rules",
+    "title": "Dependency Rules",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Adding or Changing Dependencies",
+    "anchor": "adding-or-changing-dependencies",
+    "text": "Adding or Changing Dependencies\nBefore a new edge, identify its responsibility, canonical owner, public API, permitted direction, platform compatibility, cycle risk, and runtime/deployment coupling. Search existing capabilities before adding a new abstraction. If a legitimate need conflicts with the model, report and resolve that conflict explicitly.\nFor third-party libraries, follow [contributing guidance](../contributing.md#change-workflow) and assess maintenance, security, license, maturity, runtime/bundle cost, portability, testability, lock-in, and overlap. Declare directly used dependencies in the owning application/package; do not rely on undeclared transitives. Optional dependencies must represent genuinely optional capabilities. Dynamic imports, reflection, and plugins need real use cases and must not evade enforcement.\nCycles are forbidden by default. Resolve their ownership by moving a shared responsibility lower, merging one concept, or revising the boundary; do not hide them with lazy imports, global registration, duplicated interfaces, or initialization order. Remove intermediate layers that add no meaning. High fan-out warrants a responsibility review; high fan-in requires focused APIs, stability, careful compatibility, minimal dependencies, and strong tests. Neither metric alone decides correctness.\n"
+  },
+  {
+    "id": "repository/docs/architecture/dependency-rules",
+    "title": "Dependency Rules",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Mechanical Enforcement",
+    "anchor": "mechanical-enforcement",
+    "text": "Mechanical Enforcement\n`pnpm architecture` runs [dependency-cruiser configuration](../../.dependency-cruiser.mjs) locally and in `pnpm validate`/CI. It rejects cycles, unresolved imports, cross-application imports, package-to-application imports, runtime-to-tooling/infra imports, API runtime imports of its tests or evaluation tooling, known client-to-server paths, Node built-ins in browser/SDK runtime, and configured domain-to-infrastructure paths. Type-aware [ESLint restrictions](../../eslint.config.mjs) also reject direct browser/SDK imports of known server infrastructure libraries. `pnpm architecture:test` exercises representative forbidden and permitted edges, including a flat `domain.ts` module and emitted-bundle exclusion.\nThe command analyzes repository sources with package export resolution and type-only dependencies enabled. Keep dependency targets visible when scoping inputs. In particular, excluding destinations outside workspace paths hides Node built-ins. The command-level fixture exercises both `fs` and `node:fs` and checks the exit status as well as the reported import graph.\nEnforcement is path-based, not a proof of every policy above. The domain rule covers named `domain/` directories and flat `domain.ts` modules but cannot infer all business ownership. Browser restrictions list known server libraries rather than every possible unsafe external dependency; the web build also has a [bundle check](../../apps/web/scripts/check-bundle.mjs). Public-surface restrictions, undeclared dependencies, data ownership, dynamic edges, and arbitrary platform leakage require review or additional targeted checks. Generated directories, emitted `dist/` bundles, and dependency internals are excluded from the import scan. Bundler chunk relationships are derived from the checked source graph and must not make architecture results depend on whether a build has already run.\n"
+  },
+  {
+    "id": "repository/docs/architecture/dependency-rules",
+    "title": "Dependency Rules",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Dependency Enforcement",
+    "anchor": "dependency-enforcement",
+    "text": "Dependency Enforcement\nExtend checks when real boundaries appear. Failures should identify the violating edge, rule, reason, and corrective route. Keep the same core checks available locally and in CI; do not silently weaken them to pass a change. When introducing stricter rules, measure existing violations, prevent new ones, migrate deliberately, remove exceptions, and make the rule fully blocking.\n"
+  },
+  {
+    "id": "repository/docs/architecture/dependency-rules",
+    "title": "Dependency Rules",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Temporary Exceptions",
+    "anchor": "temporary-exceptions",
+    "text": "Temporary Exceptions\nDocument a significant temporary exception's edge, reason, scope, risk, and removal condition; track it mechanically where practical. It must not become permanent silently. A permanent exception to a major dependency rule normally needs an ADR and corresponding policy/enforcement updates.\n"
+  },
+  {
+    "id": "repository/docs/architecture/error-handling",
+    "title": "Error Handling",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Error Handling",
+    "anchor": "error-handling",
+    "text": "Error Handling\n[Documentation index](../README.md) · [API error contract](../api/error-contract.md) · [Error reporting](../reliability/error-reporting.md)\nThis page owns failure semantics and translation between layers. [ADR-0007](../adr/0007-establish-api-contract-openapi-sdk-and-configuration-schema-strategy.md) governs executable contracts and [ADR-0010](../adr/0010-establish-observability-logging-tracing-metrics-and-error-reporting-strategy.md) diagnostic signals. Separate what happened, what the caller may know, what the user sees, and what trusted diagnostics need.\n"
+  },
+  {
+    "id": "repository/docs/architecture/error-handling",
+    "title": "Error Handling",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Error Categories",
+    "anchor": "error-categories",
+    "text": "Error Categories\nCategory\nMeaning and handling\nValidation\nInput shape or constraints are invalid. Return stable, safe caller-actionable semantics; structured field details require a public schema.\nDomain\nA valid request violates a business rule/state. Describe business meaning rather than a database/provider failure.\nAuthentication\nIdentity cannot be established. Avoid unnecessary credential/account-existence disclosure.\nAuthorization\nAn actor lacks permission. Enforce at the trusted boundary and avoid exposing protected resource information.\nNot found\nA resource cannot be resolved. Security policy may require indistinguishable not-found/denied behavior.\nConflict\nState, uniqueness, idempotency, or concurrent version prevents the action. Map to the intended business condition.\nRate limit\nA threshold is exceeded. Expose useful retry guidance where safe without revealing anti-abuse internals.\nExternal dependency/infrastructure\nA provider, database, queue, filesystem, network, or runtime fails. Translate at its boundary according to operation semantics.\nUnexpected internal\nA defect, broken invariant, unmodeled response, or unexpected dependency failure. Capture once, correlate, and return a safe generic result.\nThese categories classify meaning, not guaranteed retry safety or operational severity. The same provider can produce a business rejection, transient outage, or internal credential/configuration incident.\n"
+  },
+  {
+    "id": "repository/docs/architecture/error-handling",
+    "title": "Error Handling",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Expected vs Unexpected Failures",
+    "anchor": "expected-vs-unexpected-failures",
+    "text": "Expected vs Unexpected Failures\nExpected failures are modeled outcomes such as invalid input, missing access, or an invalid transition. They should not automatically receive the severity/alerting of an unexpected exception. Unexpected failures need diagnostic telemetry and, when the operating environment supplies it, centralized error reporting.\nCatch only where the boundary can recover, translate, enrich, retry safely, compensate, or report. Otherwise propagate to its owner. Never turn every failure into “not found,” swallow exceptions as `null`, or claim success when a required effect failed. Assertions detect impossible internal states; they do not replace validation of external input.\n"
+  },
+  {
+    "id": "repository/docs/architecture/error-handling",
+    "title": "Error Handling",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Error Contract",
+    "anchor": "error-contract",
+    "text": "Error Contract\nThe API already has a canonical [`errorRegistry`, envelope schema, and safe builder](../../apps/api/src/errors.ts), with a [generated reference](../generated/api/errors.md). [API error policy](../api/error-contract.md) owns serialization, status mapping, and operation metadata. Add codes there rather than inventing a parallel format. The current envelope contains code, safe message, required request ID, and optional trace/error IDs; it has no arbitrary details property.\nStable public codes are machine-readable, normally uppercase, English, owned by the relevant capability, and independent of localization. Consumers branch on codes rather than message text, class names, SQLSTATE, ORM codes, or provider exceptions. HTTP status expresses protocol-level meaning and may cover several distinct application errors; domain logic must not depend on HTTP status.\nChoose public granularity according to meaningful consumer actions. Avoid both one generic error for every domain outcome and a permanent code for every internal branch. Public details, if added, need explicit safe schemas. Human messages can evolve or be localized and should explain the problem/action without internal jargon, filesystem paths, SQL, hostnames, or stack traces. Never reuse a code for a different meaning; renaming, removing, or changing consumed codes requires [compatibility review](versioning-and-compatibility.md).\n"
+  },
+  {
+    "id": "repository/docs/architecture/error-handling",
+    "title": "Error Handling",
+    "group": "Architecture",
+    "kind": "repository",
+    "heading": "Translation and Ownership",
+    "anchor": "translation-and-ownership",
+    "text": "Translation and Ownership\nDomain behavior owns business failures; application services own operation outcomes; adapters own technical failures; transport owns protocol mapping; clients own presentation; observability owns diagnostic capture. Expose concepts appropriate to each consumer.\nPreserve an original cause internally where useful and supported, subject to privacy/redaction. A known unique constraint may mean an idempotency conflict, whereas a foreign-key failure may indicate a defect. Translate from demonstrated semantics, not a blanket mapping of all driver failures. Keep internal provider/database classifications distinct from the smaller public surface. Enrich with safe structured context without unpredictably mutating shared error objects.\nRetryability depends on the operation, not just error type. Preserve [unknown outcomes](delivery-and-side-effects.md#unknown-outcome), where a timed-out mutation may already have succeeded. Follow [delivery policy](delivery-and-side-effects.md) for retry ownership, idempotency, partial effects, reconciliation, and compensation. Transaction failures must abort required atomic work; a catch must not accidentally commit partial state. Compensation is domain behavior, not generic exception handling.\n"
+  }
+]

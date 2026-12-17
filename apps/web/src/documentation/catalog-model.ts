@@ -36,11 +36,17 @@ export function catalogPage(
   const current = Math.min(Math.max(page, 1), pageCount);
   const start = (current - 1) * size;
   const end = current * size;
+  // Keep the project's own plan and human actions visible on the first page.
+  const ordered = [...folders];
+  if (id === "repository/docs") {
+    const project = ordered.findIndex(([name]) => name === "project");
+    if (project > 0) ordered.unshift(...ordered.splice(project, 1));
+  }
   return {
     entryCount,
     current,
     pageCount,
-    folders: [...folders]
+    folders: ordered
       .slice(start, end)
       .map(([name, count]) => ({ name, count })),
     entries: listed.slice(

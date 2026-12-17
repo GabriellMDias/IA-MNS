@@ -5,16 +5,24 @@
     {
       "name": "label",
       "type": "string",
-      "meaning": "Visible accessible name associated with the select."
+      "meaning": "Visible accessible name associated with the select.",
+      "required": true
     },
     {
-      "name": "hint / error",
-      "type": "string (optional)",
-      "meaning": "Described-by text; error also marks the control invalid. The owning form controls announcements."
+      "name": "hint",
+      "type": "string",
+      "meaning": "Help text linked to the field with aria-describedby.",
+      "required": false
     },
     {
-      "name": "native select props",
-      "type": "ComponentProps<select>",
+      "name": "error",
+      "type": "string",
+      "meaning": "Validation text linked to the invalid field. The owning form controls announcements.",
+      "required": false
+    },
+    {
+      "name": "…selectProps",
+      "type": "ComponentProps<\"select\">",
       "meaning": "Includes options as children, value/defaultValue, disabled, id, handlers, ref and ARIA attributes. An omitted id is generated uniquely."
     }
   ],
@@ -39,10 +47,26 @@
   "category": "Inputs",
   "scope": "composed",
   "owner": "IA-MNS Web UI",
+  "avoid": "Prefer text search when users cannot scan the available choices.",
+  "responsive": "Keep the control within the available width. Keep choices short enough to read in the native selector.",
   "id": "SelectField",
   "exportName": "SelectField",
   "source": "apps/web/src/components.tsx",
   "metadataSource": "apps/web/src/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/features/agent/materials.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/agent/materials.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/parameters.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/parameters.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/security-policy.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/security-policy.tsx"
+    }
+  ],
   "kind": "component",
   "sourceUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/components.tsx",
   "metadataUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/components.docs.json"

@@ -128,7 +128,7 @@ export function createWhatsappModule(ports: WhatsappPorts): ApiModule {
             scope.get<{ Querystring: Record<string, string | undefined> }>(
               verifyWebhookOperation.url,
               {
-                schema: { response: verifyWebhookOperation.schema.response },
+                schema: verifyWebhookOperation.schema,
                 config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
               },
               (request, reply) => {
@@ -150,7 +150,7 @@ export function createWhatsappModule(ports: WhatsappPorts): ApiModule {
             scope.post(
               receiveWebhookOperation.url,
               {
-                schema: { response: receiveWebhookOperation.schema.response },
+                schema: receiveWebhookOperation.schema,
                 bodyLimit: 2_000_000,
                 config: { rateLimit: { max: 600, timeWindow: "1 minute" } },
               },

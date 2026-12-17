@@ -105,7 +105,54 @@ function bindingNames(binding) {
   );
 }
 
-/** Read only metadata-selected sources and the re-exports needed to verify them. */
+/** Resolve the registered renderer without evaluating any example or metadata. */
+function recipeCode(example, sources, live) {
+  if (
+    !live ||
+    example.code !== undefined ||
+    typeof example.source !== "string" ||
+    !/^apps\/web\/src\/documentation\/recipes\/[A-Za-z][A-Za-z0-9-]*\.tsx$/.test(
+      example.source,
+    )
+  )
+    fail(`invalid recipe source for ${example.id}`);
+  const code = sources.get(example.source);
+  if (!text(code)) fail(`missing recipe source for ${example.id}`);
+  const registry = syntax(exampleSource, sources.get(exampleSource) ?? "");
+  const bindings = imports(registry);
+  let registered = false;
+  function visit(node) {
+    if (
+      ts.isCaseClause(node) &&
+      ts.isStringLiteral(node.expression) &&
+      node.expression.text === example.id
+    ) {
+      const statement = node.statements[0];
+      if (
+        !statement ||
+        !ts.isReturnStatement(statement) ||
+        !statement.expression
+      )
+        return;
+      let result = statement.expression;
+      while (ts.isParenthesizedExpression(result)) result = result.expression;
+      if (!ts.isJsxSelfClosingElement(result)) return;
+      const binding = bindings.get(result.tagName.getText(registry));
+      registered = Boolean(
+        binding &&
+        resolveComponentModule(exampleSource, binding.module, sources) ===
+          example.source &&
+        componentExports(example.source, sources).has(binding.name),
+      );
+    } else ts.forEachChild(node, visit);
+  }
+  visit(registry);
+  if (!registered)
+    fail(`registered renderer differs from recipe source for ${example.id}`);
+  return code.replaceAll("\r\n", "\n").trimEnd();
+}
+
+/** Follow the re-exports needed to verify the public surface. */
 export function componentDependencies(name, content, available) {
   if (isComponentMetadata(name)) {
     const metadata = JSON.parse(content);
@@ -270,6 +317,8 @@ export function readComponents(sources) {
         !/^[A-Z][A-Za-z0-9]*$/.test(item.name) ||
         !text(item.summary) ||
         !text(item.usage) ||
+        (item.avoid !== undefined && !text(item.avoid)) ||
+        (item.responsive !== undefined && !text(item.responsive)) ||
         !text(item.accessibility) ||
         !Array.isArray(item.props) ||
         !Array.isArray(item.states) ||
@@ -346,6 +395,8 @@ export function readComponents(sources) {
           fail(`missing or duplicate example metadata for ${component.name}`);
         examples.add(example.id);
         const live = example.live ?? example.code === undefined;
+        if (example.source !== undefined)
+          return { ...example, live, code: recipeCode(example, sources, live) };
         if (
           live &&
           !sources.get(exampleSource)?.includes(`case "${example.id}":`)
@@ -373,46 +424,66 @@ export function readComponents(sources) {
 }
 
 export function componentMarkdown(components) {
-  return [
-    "# Web Component Reference",
-    "",
-    "<!-- Generated from owned components.docs.json files and verified against named component exports. Do not edit. -->",
-    "",
-    "[Component architecture](../../architecture/web-components.md) · [Living documentation](../../architecture/living-documentation.md)",
-    "",
-    ...components.flatMap((component) => [
-      `## ${component.name}`,
+  return (
+    [
+      "# Web Component Reference",
       "",
-      component.summary,
+      "<!-- Generated from owned components.docs.json files and verified against named component exports. Do not edit. -->",
       "",
-      `Category: ${component.category}. Scope: ${component.scope}. Owner: ${component.owner}.`,
+      "[Component architecture](../../architecture/web-components.md) · [Living documentation](../../architecture/living-documentation.md)",
       "",
-      `Source: [${component.source}](../../../${component.source}) (export \`${component.exportName}\`). Metadata: [${component.metadataSource}](../../../${component.metadataSource}).`,
-      "",
-      "### Props",
-      "",
-      "| Name | Type | Meaning | Required | Default |",
-      "| --- | --- | --- | --- | --- |",
-      ...component.props.map(
-        (prop) =>
-          `| \`${prop.name.replaceAll("|", "\\|")}\` | \`${prop.type.replaceAll("|", "\\|")}\` | ${prop.meaning.replaceAll("|", "\\|")} | ${prop.required === undefined ? "See type" : prop.required ? "Yes" : "No"} | ${(prop.default ?? "—").replaceAll("|", "\\|")} |`,
-      ),
-      "",
-      "### States",
-      "",
-      ...component.states.map((state) => `- ${state}`),
-      "",
-      `Accessibility: ${component.accessibility}`,
-      "",
-      `Usage: ${component.usage}`,
-      "",
-      "### Examples",
-      "",
-      ...component.examples.flatMap((example) => [
-        `- **${example.label}** (\`${example.id}\`): ${example.description}`,
-        ...(example.code ? ["", "```tsx", example.code, "```", ""] : []),
+      ...components.flatMap((component) => [
+        `## ${component.name}`,
+        "",
+        component.summary,
+        "",
+        `Category: ${component.category}. Scope: ${component.scope}. Owner: ${component.owner}.`,
+        "",
+        `Source: [${component.source}](../../../${component.source}) (export \`${component.exportName}\`). Metadata: [${component.metadataSource}](../../../${component.metadataSource}).`,
+        "",
+        "### Props",
+        "",
+        "| Name | Type | Meaning | Required | Default |",
+        "| --- | --- | --- | --- | --- |",
+        ...component.props.map(
+          (prop) =>
+            `| \`${prop.name.replaceAll("|", "\\|")}\` | \`${prop.type.replaceAll("|", "\\|")}\` | ${prop.meaning.replaceAll("|", "\\|")} | ${prop.required === undefined ? "See type" : prop.required ? "Yes" : "No"} | ${(prop.default ?? "—").replaceAll("|", "\\|")} |`,
+        ),
+        "",
+        "### States",
+        "",
+        ...component.states.map((state) => `- ${state}`),
+        "",
+        `Accessibility: ${component.accessibility}`,
+        "",
+        `Usage: ${component.usage}`,
+        ...(component.avoid ? ["", `Avoid: ${component.avoid}`] : []),
+        ...(component.responsive
+          ? ["", `Responsive behavior: ${component.responsive}`]
+          : []),
+        "",
+        "### Product usage",
+        "",
+        ...(component.usages?.length
+          ? component.usages.map(
+              (file) =>
+                `- [${file}](../../../${file.split("/").map(encodeURIComponent).join("/")})`,
+            )
+          : ["No static product usage found."]),
+        "",
+        "### Examples",
+        "",
+        ...component.examples.flatMap((example) => [
+          `- **${example.label}** (\`${example.id}\`): ${example.description}`,
+          ...(example.source
+            ? ["", `[Example source](../../../${example.source})`]
+            : []),
+          ...(example.code ? ["", "```tsx", example.code, "```", ""] : []),
+        ]),
+        "",
       ]),
-      "",
-    ]),
-  ].join("\n");
+    ]
+      .join("\n")
+      .trimEnd() + "\n"
+  );
 }

@@ -86,6 +86,7 @@
 }
 .docs-rail nav > a {
   display: block;
+  overflow-wrap: anywhere;
   color: var(--muted);
   font-size: 0.86rem;
   text-decoration: none;

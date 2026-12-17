@@ -33,13 +33,16 @@ To inspect available product functions by origin, start with the [feature catalo
 | Reproduce development setup, local execution, and the validation gate | [Development setup](setup.md) |
 | Run the living API/data/component portal and understand its architecture | [Portal setup](setup.md#living-documentation-portal), [living documentation](architecture/living-documentation.md) |
 | Resolve owner decisions, external access, or other human prerequisites | The human-action checklist linked from the README's [Current state](../README.md#current-state) |
-| Add an API module or web workflow | [API runtime](../apps/api/README.md#modules), [web workflow](../apps/web/README.md#modules) |
+| Add an API module or web workflow | [First module](first-module.md), [API runtime](../apps/api/README.md#modules), [web workflow](../apps/web/README.md#modules) |
+| Pick a focused check for a table, route, component, fix or upgrade | [Change and verification routes](validation.md#focused-checks) |
+| Evaluate a human or agent handoff without prior chat context | [Repeatable onboarding exercise](first-module.md#handoff-exercise) |
 | Study a complete implemented example across database, API, SDK, and UI | [Orion's reference implementation](project-derivation.md#orions-reference-implementation) |
 | Evaluate architectural tradeoffs or exceptions | [Principles](architecture/principles.md) |
 | Find selected technology decisions | [Technology decisions](architecture/technology-decisions.md) |
 | Place code or create an application/package | [Repository structure](architecture/repository-structure.md), [application boundaries](architecture/application-boundaries.md) |
 | Add imports or shared dependencies | [Dependency rules](architecture/dependency-rules.md) |
 | Reuse or create React components, extend their catalog, or define product styling/themes | [Component architecture and design practices](architecture/web-components.md) |
+| Choose a visual direction, try interactive patterns, inspect usage or contribute UI | [Design system walkthrough](design-system.md) |
 | Model failures and translate boundaries | [Error handling](architecture/error-handling.md) |
 | Add configuration | [Configuration](architecture/configuration.md) |
 | Choose test coverage and execution layers | [Testing strategy](architecture/testing-strategy.md), [validation availability](validation.md) |

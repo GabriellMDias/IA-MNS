@@ -1,7 +1,11 @@
 import type { RecordedAccess } from "../../access.js";
 import { Decimal } from "decimal.js";
 import { SalesFailure } from "./errors.js";
-import { sourceCatalog, type SalesSource } from "./sources.js";
+import {
+  sourceCatalog,
+  type SalesMetric,
+  type SalesSource,
+} from "./sources.js";
 import type { SalesProductSelection } from "./product-scope.js";
 
 Decimal.set({ precision: 50 });
@@ -9,7 +13,7 @@ export type SalesQuery = Readonly<{
   productSearch: string | null;
   startDate: string;
   endDate: string;
-  metric: "net_value" | "quantity" | "weight";
+  metric: SalesMetric;
   groupBy: "month" | "product" | "month_product" | "total";
   comparison: "none" | "previous_year" | "previous_period";
 }>;

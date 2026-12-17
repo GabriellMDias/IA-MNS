@@ -1,0 +1,39 @@
+{
+  "name": "SidebarIcon",
+  "source": "apps/web/src/features/agent/sidebar.tsx",
+  "category": "Navigation",
+  "scope": "feature-specific",
+  "owner": "agent",
+  "summary": "Decorative panel icon for the conversation sidebar controls.",
+  "props": [],
+  "states": ["Inherits the current text color"],
+  "usage": "Place inside an accessible control that opens or closes the conversation sidebar.",
+  "avoid": "Keep toggle behavior and state on the button.",
+  "responsive": "Keep the 20-pixel drawing inside a larger interactive target on small screens.",
+  "accessibility": "The SVG is hidden from assistive technology. Name the enclosing control.",
+  "examples": [
+    {
+      "id": "agent-sidebar-icon",
+      "label": "Sidebar toggle",
+      "description": "Decorative icon in a named button.",
+      "code": "<button type=\"button\" aria-label=\"Abrir painel\"><SidebarIcon /></button>",
+      "live": false
+    }
+  ],
+  "id": "SidebarIcon",
+  "exportName": "SidebarIcon",
+  "metadataSource": "apps/web/src/features/agent/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/features/agent/page.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/agent/page.tsx"
+    },
+    {
+      "file": "apps/web/src/features/agent/sidebar.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/agent/sidebar.tsx"
+    }
+  ],
+  "kind": "component",
+  "sourceUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/agent/sidebar.tsx",
+  "metadataUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/agent/components.docs.json"
+}

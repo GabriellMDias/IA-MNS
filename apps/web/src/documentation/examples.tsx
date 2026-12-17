@@ -4,18 +4,21 @@ import { ConversationMaterials } from "../features/agent/materials.js";
 import "../features/agent/agent.css";
 import {
   Button,
-  ErrorNotice,
   PageHeader,
   SectionCard,
   SelectField,
   StatusBadge,
   TextField,
 } from "../components.js";
-import { ApiFailure } from "../api-client.js";
 import { SalesAnswer, SalesResults } from "../features/sales/results.js";
 import "../features/sales/sales.css";
 import { ProductAnswer, ProductOptions } from "../features/products/results.js";
 import "../features/products/products.css";
+
+import { ButtonStates } from "./recipes/button-states.js";
+import { TextFieldStates } from "./recipes/text-field-states.js";
+import { UnavailableReload } from "./recipes/unavailable-reload.js";
+import "./patterns.css";
 
 export function Example({ id }: { id: string }) {
   const [message, setMessage] = useState("");
@@ -58,7 +61,7 @@ export function Example({ id }: { id: string }) {
       );
     case "ui-buttons":
       return (
-        <div className="docs-preview">
+        <>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             <Button
               onClick={() =>
@@ -75,7 +78,7 @@ export function Example({ id }: { id: string }) {
             <Button loading>Salvando</Button>
           </div>
           {message && <p role="status">{message}</p>}
-        </div>
+        </>
       );
     case "ui-text-fields":
       return (
@@ -282,7 +285,7 @@ export function Example({ id }: { id: string }) {
       );
     case "product-options-choice":
       return (
-        <div className="docs-preview">
+        <>
           <ProductOptions
             options={{
               kind: "product_options",
@@ -305,27 +308,14 @@ export function Example({ id }: { id: string }) {
             }
           />
           {message && <p role="status">{message}</p>}
-        </div>
+        </>
       );
+    case "button-states":
+      return <ButtonStates />;
+    case "text-field-states":
+      return <TextFieldStates />;
     case "unavailable-reload":
-      return (
-        <div className="docs-preview">
-          <ErrorNotice
-            error={
-              new ApiFailure(
-                503,
-                "SERVICE_UNAVAILABLE",
-                "example",
-                "The service is unavailable.",
-              )
-            }
-            onReload={() =>
-              setMessage("Demonstration reload selected; no request was made.")
-            }
-          />
-          {message && <p role="status">{message}</p>}
-        </div>
-      );
+      return <UnavailableReload />;
     default:
       return null;
   }

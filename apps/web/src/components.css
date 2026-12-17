@@ -4,14 +4,14 @@
   justify-content: center;
   gap: 8px;
   min-height: 40px;
-  padding: 9px 15px;
+  padding: var(--ui-space-2, 9px) var(--ui-space-4, 15px);
   border: 1px solid transparent;
-  border-radius: 9px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.4;
+  border-radius: var(--ui-radius, 9px);
+  background: var(--ui-color-action, var(--accent));
+  color: var(--ui-color-on-action, var(--on-accent));
+  font-size: var(--ui-font-size, 0.875rem);
+  font-weight: var(--ui-font-weight-semibold, 600);
+  line-height: var(--ui-line-height, 1.4);
   /* Theme text and background tokens must change together to retain contrast. */
   transition: border-color 120ms;
 }
@@ -19,25 +19,25 @@
   background: var(--accent-hover);
 }
 .ui-button.ui-button-secondary {
-  background: var(--surface);
-  border-color: var(--border-strong);
-  color: var(--ink);
+  background: var(--ui-color-surface, var(--surface));
+  border-color: var(--ui-color-border, var(--border-strong));
+  color: var(--ui-color-text, var(--ink));
 }
 .ui-button.ui-button-ghost {
   background: transparent;
-  color: var(--muted);
+  color: var(--ui-color-muted, var(--muted));
 }
 .ui-button-secondary:hover:not(:disabled),
 .ui-button-ghost:hover:not(:disabled) {
   background: var(--surface-muted);
 }
 .ui-button.ui-button-danger {
-  background: var(--error-bg);
-  color: var(--error-ink);
-  border-color: var(--error-border);
+  background: var(--ui-color-danger-surface, var(--error-bg));
+  color: var(--ui-color-danger, var(--error-ink));
+  border-color: var(--ui-color-danger-border, var(--error-border));
 }
 .ui-button-danger:hover:not(:disabled) {
-  border-color: var(--error-ink);
+  border-color: var(--ui-color-danger, var(--error-ink));
 }
 .ui-button.ui-button:disabled {
   cursor: not-allowed;
@@ -62,23 +62,23 @@
   min-width: 0;
 }
 .ui-field label {
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: var(--ui-font-size, 0.875rem);
+  font-weight: var(--ui-font-weight-semibold, 600);
 }
 .ui-field .ui-input {
   width: 100%;
   min-width: 0;
   min-height: 42px;
-  padding: 10px 12px;
-  color: var(--ink);
-  background: var(--input);
-  border: 1px solid var(--border-strong);
-  border-radius: 9px;
+  padding: var(--ui-space-3, 10px) var(--ui-space-3, 12px);
+  color: var(--ui-color-text, var(--ink));
+  background: var(--ui-color-surface, var(--input));
+  border: 1px solid var(--ui-color-border, var(--border-strong));
+  border-radius: var(--ui-radius, 9px);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--ui-font-size, 0.9375rem);
 }
 .ui-input::placeholder {
-  color: var(--muted);
+  color: var(--ui-color-muted, var(--muted));
 }
 .ui-page-header {
   margin-bottom: 4px;
@@ -141,20 +141,20 @@
   }
 }
 .ui-field .ui-input:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline: var(--ui-focus-width, 2px) solid var(--ui-color-focus, var(--focus));
+  outline-offset: var(--ui-focus-width, 2px);
 }
 .ui-field .ui-input[aria-invalid="true"] {
-  border-color: var(--error-ink);
+  border-color: var(--ui-color-danger, var(--error-ink));
 }
 .ui-field-hint,
 .ui-field-error {
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: var(--muted);
+  color: var(--ui-color-muted, var(--muted));
 }
 .ui-field-error {
-  color: var(--error-ink);
+  color: var(--ui-color-danger, var(--error-ink));
 }
 .ui-card {
   min-width: 0;

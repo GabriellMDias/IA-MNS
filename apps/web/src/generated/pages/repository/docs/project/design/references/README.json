@@ -1,0 +1,13 @@
+{
+  "kind": "repository",
+  "source": "docs/project/design/references/README.md",
+  "title": "IA-MNS design references",
+  "html": "<p><a href=\"/docs/repository/docs/project/design/README\">Design record</a> · <a href=\"/docs/repository/docs/project/design/visual-identity\">Visual identity</a> · <a href=\"/docs/repository/docs/project/design/layout\">Layout</a></p>\n<p>Use the <a href=\"/docs/repository/docs/visual-identity\">product-owned marks and palette</a> and the existing application as the reference for this migration. Preserve the established artwork and usage rules. The <a href=\"/docs/repository/docs/project/orion-v3-post-upgrade-audit\">previous audit</a> describes the baseline workspaces and access boundaries.</p>\n<p>Review the <a href=\"https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/test/e2e/agent.spec.ts\" rel=\"noreferrer noopener\">agent journeys</a> for source selection, conversation states and responsive behavior, and the <a href=\"https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/test/e2e/identity.spec.ts\" rel=\"noreferrer noopener\">identity journeys</a> for sign-in, administration and embedding. Use synthetic fixtures only. Keep credentials, production conversations and ERP records out of screenshots and the catalog.</p>\n",
+  "headings": [
+    {
+      "id": "ia-mns-design-references",
+      "text": "IA-MNS design references",
+      "level": 1
+    }
+  ]
+}

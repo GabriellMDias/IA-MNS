@@ -5,13 +5,15 @@
   "props": [
     {
       "name": "options",
-      "type": "ProductOptions",
-      "meaning": "Generated SDK agent result with the dimension, the asked words and numbered option labels."
+      "type": "ProductOptionsData",
+      "meaning": "Generated SDK agent result with the dimension, the asked words and numbered option labels.",
+      "required": true
     },
     {
       "name": "onChoose",
-      "type": "(number: number) => void (optional)",
-      "meaning": "Sends the chosen number as the next message; absent for earlier turns, which show the options as text."
+      "type": "(number: number) => void",
+      "meaning": "Sends the chosen number as the next message; absent for earlier turns, which show the options as text.",
+      "required": false
     }
   ],
   "states": ["Choosable", "Historical"],
@@ -28,9 +30,17 @@
   "scope": "feature-specific",
   "owner": "products",
   "category": "Data Display",
+  "avoid": "Do not send labels as part of subsequent reply text. Submit only a selected number.",
+  "responsive": "Allow choice labels to wrap while keeping the option number visible.",
   "id": "ProductOptions",
   "exportName": "ProductOptions",
   "metadataSource": "apps/web/src/features/products/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/features/agent/page.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/agent/page.tsx"
+    }
+  ],
   "kind": "component",
   "sourceUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/products/results.tsx",
   "metadataUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/products/components.docs.json"

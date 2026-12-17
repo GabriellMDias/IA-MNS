@@ -387,12 +387,17 @@ export function createIdentityModule(
                 (requestOrigin === undefined || requestOrigin === origin)
               );
             };
+            const sessions = new WeakMap<FastifyRequest, string>();
             const bearerSession = async (
               request: FastifyRequest,
             ): Promise<string | undefined> => {
+              const verified = sessions.get(request);
+              if (verified) return verified;
               const principal = await resources.verifier?.verify(
                 request.headers.authorization,
               );
+              if (principal?.sessionId)
+                sessions.set(request, principal.sessionId);
               return principal?.sessionId;
             };
             const requireSession = async (
@@ -406,6 +411,22 @@ export function createIdentityModule(
               }
               return sessionId;
             };
+            // Public provider and cookie routes have their own protocols. For
+            // bearer operations run after onRequest rate limits and before
+            // validating request fields.
+            const protectedRoutes = new Set(
+              contracts.identityOperations
+                .filter((operation) => operation.authentication === "bearer")
+                .map(
+                  (operation) =>
+                    `${operation.method} ${scope.prefix}${operation.url}`,
+                ),
+            );
+            scope.addHook("preValidation", async (request, reply) => {
+              const method = request.method === "HEAD" ? "GET" : request.method;
+              if (protectedRoutes.has(`${method} ${request.routeOptions.url}`))
+                await requireSession(request, reply);
+            });
             /** The refresh cookie lives exactly as long as the session may. */
             const sessionCookieSeconds = (expiresAt: Date | null) =>
               expiresAt
