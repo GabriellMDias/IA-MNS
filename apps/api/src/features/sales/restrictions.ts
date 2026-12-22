@@ -25,8 +25,8 @@ type Definition = Readonly<{
 }>;
 
 // Oracle expressions over the alias T. Every table is already read by the
-// sales reference, except TSICUS (centros de resultado), whose Runtime grant
-// awaits the owner (PH-36).
+// sales reference, except TSICUS (centros de resultado), which requires
+// the separate Runtime grant and private synonym documented in PH-36.
 const sankhya: Readonly<Record<string, Definition>> = {
   company: {
     table: "TSIEMP",

@@ -3843,12 +3843,12 @@
       },
       {
         "file": "search/repository-product-guides-0001.json",
-        "count": 37,
+        "count": 38,
         "kinds": ["repository"]
       },
       {
         "file": "search/repository-product-guides-0002.json",
-        "count": 24,
+        "count": 25,
         "kinds": ["repository"]
       },
       {
@@ -3872,6 +3872,6 @@
         "kinds": ["repository"]
       }
     ],
-    "count": 2086
+    "count": 2088
   }
 }

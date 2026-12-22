@@ -94,7 +94,7 @@ A grant may be restricted. The sales module enforces each dimension inside the r
 | Sankhya | Projeto/setor (PRJ) | `NVL(ITE.AD_CODPROJ, 0)` in the selected `TCSPRJ` projects and their subprojects (`CODPROJPAI`); project 0 holds items without project |
 | Sankhya | Vendedor (VEN) | `CAB.CODVEND`; 0 holds sales without seller |
 | Sankhya | Grupo de produto (GRP) | `PRO.CODGRUPOPROD` in the selected `TGFGRU` groups and their subgroups (`CODGRUPAI`) |
-| Sankhya | Centro de resultado (CR) | `CAB.CODCENCUS` in the selected `TSICUS` centers and those below (`CODCENCUSPAI`); needs the PH-36 grant |
+| Sankhya | Centro de resultado (CR) | `CAB.CODCENCUS` in the selected `TSICUS` centers and those below (`CODCENCUSPAI`); requires the [PH-36 reader grant](../project/human-actions.md#ph-36) |
 | VR Master | Loja (LOJ) | `venda.id_loja` |
 | VR Master | Comprador (COM) | `venda.id_comprador`, the buyer recorded on the sale, as PDT Connect's buyer indicators use it |
 | VR Master | Centro de custo (CC) | the level-1 section's `m.id_centrocusto` in the selected cost centers and those below (prefix codes); sections without cost center are excluded |
