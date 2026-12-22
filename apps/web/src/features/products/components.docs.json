@@ -7,8 +7,9 @@
       "props": [
         {
           "name": "answer",
-          "type": "ProductAnswer",
-          "meaning": "Generated SDK agent result: each criterion with the records or classification paths it resolved to, exclusions and the business rule of its relationship; counts per section, notes, the exact total and up to 200 products."
+          "type": "ProductAnswerData",
+          "meaning": "Generated SDK agent result: each criterion with the records or classification paths it resolved to, exclusions and the business rule of its relationship; counts per section, notes, the exact total and up to 200 products.",
+          "required": true
         }
       ],
       "states": [
@@ -28,7 +29,9 @@
       ],
       "scope": "feature-specific",
       "owner": "products",
-      "category": "Data Display"
+      "category": "Data Display",
+      "avoid": "Use ProductOptions to request clarification before rendering resolved products.",
+      "responsive": "Check long classifications and the result table on narrow screens."
     },
     {
       "name": "ProductOptions",
@@ -37,13 +40,15 @@
       "props": [
         {
           "name": "options",
-          "type": "ProductOptions",
-          "meaning": "Generated SDK agent result with the dimension, the asked words and numbered option labels."
+          "type": "ProductOptionsData",
+          "meaning": "Generated SDK agent result with the dimension, the asked words and numbered option labels.",
+          "required": true
         },
         {
           "name": "onChoose",
-          "type": "(number: number) => void (optional)",
-          "meaning": "Sends the chosen number as the next message; absent for earlier turns, which show the options as text."
+          "type": "(number: number) => void",
+          "meaning": "Sends the chosen number as the next message; absent for earlier turns, which show the options as text.",
+          "required": false
         }
       ],
       "states": ["Choosable", "Historical"],
@@ -58,7 +63,9 @@
       ],
       "scope": "feature-specific",
       "owner": "products",
-      "category": "Data Display"
+      "category": "Data Display",
+      "avoid": "Do not send labels as part of subsequent reply text. Submit only a selected number.",
+      "responsive": "Allow choice labels to wrap while keeping the option number visible."
     }
   ]
 }

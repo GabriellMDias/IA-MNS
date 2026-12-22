@@ -55,6 +55,8 @@ export function documentationPaths(trackedPaths) {
 }
 
 export function documentGroup(source) {
+  if (source.startsWith("docs/project/adr/")) return "Product decisions";
+  if (source.startsWith("docs/project/")) return "Product guides";
   if (source.startsWith("docs/architecture/")) return "Architecture";
   if (source.startsWith("docs/adr/")) return "Decisions";
   if (source.startsWith("docs/security/")) return "Security";

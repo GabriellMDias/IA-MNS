@@ -29,6 +29,18 @@ export const coreErrors = defineErrors({
     category: "validation",
     retryable: false,
   },
+  REQUEST_BODY_TOO_LARGE: {
+    status: 413,
+    message: "The request body exceeds the allowed size.",
+    category: "validation",
+    retryable: false,
+  },
+  UNSUPPORTED_MEDIA_TYPE: {
+    status: 415,
+    message: "The request content type is not supported.",
+    category: "validation",
+    retryable: false,
+  },
   RESOURCE_NOT_FOUND: {
     status: 404,
     message: "The resource was not found.",
@@ -72,6 +84,19 @@ export const errorEnvelopeSchema = Type.Object(
   { additionalProperties: false },
 );
 export type ErrorEnvelope = Static<typeof errorEnvelopeSchema>;
+
+/** Transport failures common to all operations with a JSON request body. */
+export const jsonBodyErrors = [
+  "VALIDATION_FAILED",
+  "REQUEST_BODY_TOO_LARGE",
+  "UNSUPPORTED_MEDIA_TYPE",
+] as const satisfies readonly CoreErrorCode[];
+
+export const jsonBodyResponses = {
+  [coreErrors.VALIDATION_FAILED.status]: errorEnvelopeSchema,
+  [coreErrors.REQUEST_BODY_TOO_LARGE.status]: errorEnvelopeSchema,
+  [coreErrors.UNSUPPORTED_MEDIA_TYPE.status]: errorEnvelopeSchema,
+};
 
 /** Builds public envelopes for one registry, rejecting unregistered codes. */
 export function errorResponder<

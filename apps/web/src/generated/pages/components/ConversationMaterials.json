@@ -1,42 +1,49 @@
 {
   "name": "ConversationMaterials",
   "source": "apps/web/src/features/agent/materials.tsx",
-  "summary": "Manages owned operational attachments and explicit presentation preferences within one conversation.",
+  "summary": "Manages owned operational attachments and explicit presentation preferences within one conversation. The button includes the visible attachment count in its accessible name.",
   "props": [
     {
       "name": "token",
       "type": "string | null",
-      "meaning": "In-memory credential supplied by the workspace, never retained in storage."
+      "meaning": "In-memory credential supplied by the workspace, never retained in storage.",
+      "required": true
     },
     {
       "name": "conversationId",
-      "type": "string (optional)",
-      "meaning": "Owned conversation; a new one is created before the first explicit save when absent."
+      "type": "string",
+      "meaning": "Owned conversation; a new one is created before the first explicit save when absent.",
+      "required": false
     },
     {
       "name": "source",
       "type": "SalesSourceSelection",
-      "meaning": "ERP scope of new user-supplied material."
+      "meaning": "ERP scope of new user-supplied material.",
+      "required": true
     },
     {
       "name": "attachments",
       "type": "Attachment[]",
-      "meaning": "Server metadata only; never inline attachment bodies."
+      "meaning": "Server metadata only; never inline attachment bodies.",
+      "required": true
     },
     {
       "name": "preferences",
-      "type": "PresentationPreferences (optional)",
-      "meaning": "Explicitly saved language, detail and format; omitted values use automatic presentation."
+      "type": "PresentationPreferences",
+      "meaning": "Explicitly saved language, detail and format; omitted values use automatic presentation.",
+      "required": false
     },
     {
       "name": "disabled",
       "type": "boolean",
-      "meaning": "Disables writes while access or conversation lifecycle prevents changes."
+      "meaning": "Disables writes while access or conversation lifecycle prevents changes.",
+      "required": true
     },
     {
       "name": "onCreated",
       "type": "(id: string) => Promise<void>",
-      "meaning": "Navigates to a newly persisted conversation before material is saved."
+      "meaning": "Navigates to a newly persisted conversation before material is saved.",
+      "required": true
     }
   ],
   "states": [
@@ -70,9 +77,17 @@
   "scope": "feature-specific",
   "owner": "agent",
   "category": "Forms",
+  "avoid": "Keep saved preferences and uploads in their conversation context. Require explicit approval before saving.",
+  "responsive": "Keep the trigger and popover usable at mobile widths with a long file name.",
   "id": "ConversationMaterials",
   "exportName": "ConversationMaterials",
   "metadataSource": "apps/web/src/features/agent/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/features/agent/page.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/agent/page.tsx"
+    }
+  ],
   "kind": "component",
   "sourceUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/agent/materials.tsx",
   "metadataUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/agent/components.docs.json"

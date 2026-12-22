@@ -6,7 +6,7 @@ IA-MNS is MNS's corporate AI agent, so its identity belongs to the MNS family: t
 
 ## Brand colors
 
-Sampled from the MNS logo. They are the same in both display themes and are exposed as `--brand-blue` and `--brand-red` in [`styles.css`](../apps/web/src/styles.css).
+Sampled from the MNS logo. They are the same in both display themes and are exposed as `--brand-blue` and `--brand-red` in [`tokens.css`](../apps/web/src/design/tokens.css).
 
 | Name      | Value     | Role                                                                      |
 | --------- | --------- | ------------------------------------------------------------------------- |
@@ -48,7 +48,7 @@ Below 28 pixels the letters inside the symbol stop being legible, which is why t
 
 ## Interface palette
 
-The web application reads colors only from the custom properties in [`styles.css`](../apps/web/src/styles.css); feature styles must use these tokens rather than literal colors. The light theme is white and cool gray with MNS blue as the accent. The dark theme is a deep navy derived from MNS blue, with a light periwinkle accent and dark text on it, because MNS blue itself is too dark to carry text or focus on a dark surface.
+The web application reads colors only from the custom properties in [`tokens.css`](../apps/web/src/design/tokens.css); feature styles must use these tokens rather than literal colors. The light theme is white and cool gray with MNS blue as the accent. The dark theme is a deep navy derived from MNS blue, with a light periwinkle accent and dark text on it, because MNS blue itself is too dark to carry text or focus on a dark surface.
 
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
@@ -83,5 +83,5 @@ Interface text uses `Inter, ui-sans-serif, system-ui, sans-serif`; no web font i
 
 1. Edit the SVG sources in `apps/web/src/assets`, keeping the lockups in step with the symbol.
 2. Regenerate the touch icon as described in the [web guide](../apps/web/README.md#identity).
-3. Change interface colors only through the tokens in `styles.css`, verify contrast in both themes, and review desktop and mobile screens in light and dark.
+3. Change interface colors only through the tokens in `design/tokens.css`, verify contrast in both themes, and review desktop and mobile screens in light and dark.
 4. Update this document in the same change.

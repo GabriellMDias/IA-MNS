@@ -6,12 +6,15 @@
     {
       "name": "result",
       "type": "SalesResult",
-      "meaning": "Generated SDK response containing server-owned rows, exact decimal totals, comparison periods and warnings."
+      "meaning": "Generated SDK response containing server-owned rows, exact decimal totals, comparison periods and warnings.",
+      "required": true
     },
     {
       "name": "source",
-      "type": "sankhya | vrmaster (optional)",
-      "meaning": "Source of the result; selects its measure labels. Defaults to sankhya."
+      "type": "SalesSource",
+      "meaning": "Source of the result; selects its measure labels. Defaults to sankhya.",
+      "required": false,
+      "default": "sankhya"
     }
   ],
   "states": [
@@ -34,9 +37,17 @@
   "scope": "feature-specific",
   "owner": "sales",
   "category": "Data Display",
+  "avoid": "Do not compare incompatible units in a chart or combine their totals.",
+  "responsive": "Keep tables usable at narrow widths. Retain units and month labels in chart view.",
   "id": "SalesResults",
   "exportName": "SalesResults",
   "metadataSource": "apps/web/src/features/sales/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/features/sales/results.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/sales/results.tsx"
+    }
+  ],
   "kind": "component",
   "sourceUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/sales/results.tsx",
   "metadataUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/sales/components.docs.json"

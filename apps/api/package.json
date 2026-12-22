@@ -35,8 +35,9 @@
     "erp:runtime:verify": "tsx scripts/runtime-access-verify.ts"
   },
   "dependencies": {
-    "@fastify/otel": "0.21.0",
-    "@fastify/rate-limit": "11.2.0",
+    "@fastify/ajv-compiler": "4.0.6",
+    "@fastify/otel": "0.21.4",
+    "@fastify/rate-limit": "11.3.0",
     "@fastify/type-provider-typebox": "6.1.0",
     "@opentelemetry/api": "1.9.1",
     "@opentelemetry/core": "2.11.0",
@@ -47,12 +48,12 @@
     "@opentelemetry/sdk-metrics": "2.11.0",
     "@opentelemetry/sdk-node": "0.222.0",
     "@opentelemetry/sdk-trace-base": "2.11.0",
-    "@prisma/adapter-pg": "7.10.0",
-    "@prisma/client": "7.10.0",
-    "@prisma/instrumentation": "7.10.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@prisma/instrumentation": "7.10.1",
     "decimal.js": "10.6.0",
-    "fastify": "5.12.6",
-    "jose": "6.2.12",
+    "fastify": "5.12.9",
+    "jose": "6.3.1",
     "openai": "7.25.0",
     "oracledb": "7.0.1",
     "pg": "8.16.3",
@@ -63,9 +64,9 @@
     "@types/oracledb": "7.0.3",
     "@types/pg": "8.16.0",
     "prettier": "3.9.8",
-    "prisma": "7.10.0",
+    "prisma": "7.10.1",
     "testcontainers": "12.1.0",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "vitest": "5.0.5"
   }
 }

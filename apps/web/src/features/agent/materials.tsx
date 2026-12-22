@@ -242,7 +242,11 @@ export function ConversationMaterials({
         ref={trigger}
         type="button"
         className="agent-materials-trigger"
-        aria-label="Anexos e preferências"
+        aria-label={
+          attachments.length > 0
+            ? `Anexos e preferências, ${attachments.length} de 4 anexos`
+            : "Anexos e preferências"
+        }
         title="Anexos e preferências"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -266,7 +270,7 @@ export function ConversationMaterials({
         )}
       </button>
       <span id={`${sectionId}-hint`} className="agent-materials-sr-only">
-        {attachments.length} de 4 anexos.{" "}
+        {attachments.length === 0 && "0 de 4 anexos. "}
         {customized
           ? "Preferências personalizadas."
           : "Preferências automáticas."}{" "}

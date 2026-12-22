@@ -64,4 +64,20 @@ describe("API error boundary", () => {
       ),
     ).toBe("Module wording");
   });
+  it.each([
+    [413, "REQUEST_BODY_TOO_LARGE"],
+    [415, "UNSUPPORTED_MEDIA_TYPE"],
+  ] as const)("handles %i as a known request rejection", (status, code) => {
+    const error = {
+      error: { code, message: "Request rejected.", requestId: "r" },
+    };
+    const response = new Response(null, { status });
+    expect(() => unwrap({ error, response })).toThrow("Request rejected.");
+    expect(
+      failureMessage(
+        new ApiFailure(status, code, "r", "Request rejected."),
+        "create",
+      ),
+    ).toBe("Request rejected.");
+  });
 });

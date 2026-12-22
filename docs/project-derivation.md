@@ -6,7 +6,7 @@ This is the practical reference for turning a revision of Orion into a new, inde
 
 ## Model
 
-The canonical `GabriellMDias/Orion` repository is the upstream development foundation. A derived project is an independent Git repository with its own `origin`, branches, pull requests, CI history, human actions, product decisions, and releases. It starts from a clean clone of Orion and keeps Orion's commit history, so Git can compute what changed upstream and merge it later, but its first commit removes Orion's own reference implementation and development history and gives the repository the project's identity.
+The canonical `GabriellMDias/Orion` repository is the upstream development foundation. A derived project is an independent Git repository with its own `origin`, branches, pull requests, CI history, human actions, product decisions, and releases. It starts from a clean clone of Orion and keeps Orion's commit history so Git can compute what changed upstream and merge it later. The first product commit removes the example, plan, human actions and acceptance report from the working tree and applies the project identity. Those files remain available at the recorded foundation commit.
 
 | Concern | Mechanism |
 | --- | --- |
@@ -44,21 +44,21 @@ Only the first two inputs are required. Product decisions such as scope, license
 
 ## Start a new project
 
-1. Clone Orion and install its dependencies. To start from an older published Orion revision, run `git reset --hard <commit>` on `main` before initializing.
+1. Clone the full history without Orion's release tags to keep version names available for the product. To start from an older published Orion revision, use its commit SHA and run `git reset --hard <commit>` on `main` in this fresh clone before initializing.
 
    ```sh
-   git clone https://github.com/GabriellMDias/Orion.git acme-ledger
+   git clone --no-tags https://github.com/GabriellMDias/Orion.git acme-ledger
    cd acme-ledger
    pnpm install --frozen-lockfile
    ```
 
-2. Run a dry run. It checks every precondition and lists the actions without changing anything.
+2. Preview the changes. Initialization checks local preconditions and lists the actions. It warns about existing local tags and leaves them untouched. In an older clone, inspect `git tag --list` before publishing any product tags. The upstream's fetch settings affect future fetches only.
 
    ```sh
    pnpm orion:init-project --name "Acme Ledger" --repository git@github.com:acme/acme-ledger.git
    ```
 
-3. Initialize. Add `--package-scope @acme` to choose a scope other than the default.
+3. Initialize. Add `--package-scope @acme` to choose a scope other than the default. Only the literal flag `--apply` requests changes. Omit it to preview. Both initialization and pruning reject `--apply=false`, `--apply false`, duplicate options and extra arguments before writing.
 
    ```sh
    pnpm orion:init-project --name "Acme Ledger" --repository git@github.com:acme/acme-ledger.git --apply
@@ -80,7 +80,7 @@ Only the first two inputs are required. Product decisions such as scope, license
 
 Initialization refuses, without changing anything, when:
 
-- the checkout is not the repository root, is shallow, or has uncommitted or untracked changes (ignored files such as `node_modules/` and `.env.local` are allowed);
+- the checkout is not the repository root, is shallow, or has uncommitted or untracked changes (ignored files such as `node_modules/` and `.env.local` are allowed outside removal targets);
 - the manifest already describes a project, `docs/project/` exists, or an `orion-upstream` remote exists;
 - `main` is not checked out, any configured `origin` URL does not identify the canonical Orion repository, or `HEAD` has commits that are not on `origin/main`;
 - the project name is invalid, the package scope is not a valid npm scope or equals the foundation scope, the repository URL embeds credentials, uses a non-default SSH port (see [repository identities](#remote-rules)), or identifies the Orion repository;
@@ -105,7 +105,7 @@ It never creates remote repositories or pushes. If a step before the commit fail
 | --- | --- |
 | Preserved from the foundation | Architecture, principles, policies, accepted ADRs, setup and validation guides, runbook guidance, and this guide; the validation gate, agent instructions, CI workflow, and Renovate configuration; the API runtime (configuration, telemetry, health, error registry, module contract, PostgreSQL client, optional JWT verification); the web shell and Living Documentation Portal; the SDK package; the derivation tooling and contract; Orion's full Git history |
 | Removed as foundation-only | Orion's Approval Request reference implementation: its API feature, Prisma models, migration, metadata, runtime grants, smoke, tests, web module, browser tests and journeys, and domain documentation. Orion's own implementation plan, human actions, and acceptance and release history |
-| Adapted or created for the project | The manifest (`kind: project`, name, package scope, provenance); `README.md`; the API and web composition files, which compose no modules; a neutral brand mark and touch icon; the project's plan and human actions in `docs/project/`; workspace package names, the lockfile, and imports; generated OpenAPI, SDK types, configuration, error, and database references, and portal data; the remotes `origin` and `orion-upstream` |
+| Adapted or created for the project | The manifest (`kind: project`, name, package scope, provenance), `README.md`, empty API and web composition files, neutral identity assets, page, layout and theme, the project's plan, design brief, human actions and [product decision index](adr/authoring.md#identity-and-metadata) under `docs/project/`, workspace package names, lockfile, imports, generated references, portal data and the remotes `origin` and `orion-upstream` |
 | Kept as the foundation's technical namespace | `ORION_*` configuration names, `orion_*` token claims and database role names, the `Orion required gate` check name, the `.orion/` directory, the `orion:*` commands, and the `orion-upstream` remote. Renaming them would touch shared files throughout the repository and conflict on every upgrade; the check name is also referenced by branch protection. Accepted ADRs keep their original wording |
 
 The [content ownership](#content-ownership) contract defines these categories precisely and how each behaves during upgrades.
@@ -121,8 +121,8 @@ Immediately after initialization the repository contains:
 | Identity | `README.md`, `<title>`, the web shell, the portal, the OpenAPI title (`<name> API`), and the telemetry service name (from `@<scope>/api`) use the project name; workspace packages are `@<scope>/api`, `@<scope>/web`, and `@<scope>/sdk`; the brand mark is a neutral placeholder |
 | API | The shared runtime with health endpoints, configuration, telemetry, error registry, module contract, PostgreSQL client, and optional JWT verification; `apps/api/src/modules.ts` composes no modules |
 | Database | The Prisma schema folder with only shared configuration, no migrations, no metadata or grants, an empty release registry, and a generated database reference stating that no application tables exist |
-| Web | The shell, home page, and Living Documentation Portal; `apps/web/src/modules.tsx` mounts no module routes |
-| Documentation | Shared architecture, policies, ADRs, setup, validation, runbook guidance, this guide, and the project's README, plan (PJ-01 to PJ-05), and human actions (PH-01 to PH-06); no Orion plan, human actions, acceptance report, or reference-feature documentation |
+| Web | Shared routing and the Living Documentation Portal. A neutral home page, product layout and theme replace the demonstration. `apps/web/src/modules.tsx` mounts no module routes. |
+| Documentation | Shared architecture, policies, foundation ADRs, setup, validation, runbook guidance, this guide, the project's README, plan (PJ-01 to PJ-06), human actions (PH-01 to PH-07), [design record](#product-design-approval) and product decision index at `docs/project/adr/README.md` |
 | Tooling and CI | Unchanged validation gate, agent instructions, CI workflow, Renovate configuration, and derivation commands |
 | Provenance | Orion's full history plus the initialization commit; `foundation.initializedFromCommit` and `foundation.baselineCommit` both name the Orion commit; `orion-upstream` fetch-only; `origin` the project repository |
 | Worktree | Clean; nothing is pushed until you publish |
@@ -137,12 +137,21 @@ The project's [README](../README.md) routes to its plan and human actions, which
 2. **Protect the repository (PH-02 to PH-04).** Require pull requests and the `Orion required gate` check on `main`, keep merge commits available for foundation upgrades, enable Renovate, and enable the applicable GitHub security controls. Settings verified for Orion do not apply to the new repository.
 3. **Onboard contributors.** Each clone needs `pnpm install --frozen-lockfile` and the local configuration from [setup](setup.md). Run `pnpm orion:upstream` and `git fetch orion-upstream` in any clone that will inspect or perform foundation upgrades; clones receive no `orion-upstream` remote automatically.
 4. **Define the product (PH-05, PJ-02).** Record the product scope, actors, first capabilities, data classification, and acceptance criteria, then replace the README introduction and current state.
-5. **Build the first module (PJ-03).** Add its schema, reviewed migration, contract, SDK use, web workflow, tests, and documentation as described for [API modules](../apps/api/README.md#modules) and [web modules](../apps/web/README.md#modules), and compose it in `apps/api/src/modules.ts` and `apps/web/src/modules.tsx`. [Orion's reference implementation](#orions-reference-implementation) shows a complete module.
-6. **Replace the placeholder identity (PJ-04).** Replace the brand mark and regenerate the touch icon as described under [web identity](../apps/web/README.md#identity).
-7. **Decide the product license (PH-06)** before distribution requires it.
-8. **Add conditional work when it becomes real (PJ-05).** An identity provider, durable releases, or a deployment environment become new tasks and human actions in the project's own files.
+5. **Review visual direction (PH-07, PJ-06).** Follow [product design approval](#product-design-approval) before starting product screens.
+6. **Apply the agreed foundations (PJ-04).** Establish the theme, layout and shared interaction patterns. Replace the brand mark and regenerate the touch icon as described under [web identity](../apps/web/README.md#identity).
+7. **Build the first module (PJ-03).** Add its schema, reviewed migration, contract, SDK use, web workflow, tests, and documentation as described for [API modules](../apps/api/README.md#modules) and [web modules](../apps/web/README.md#modules), and compose it in `apps/api/src/modules.ts` and `apps/web/src/modules.tsx`. [Orion's reference implementation](#orions-reference-implementation) shows a complete module.
+8. **Decide the product license (PH-06)** before distribution requires it.
+9. **Add conditional work when it becomes real (PJ-05).** An identity provider, durable releases, or a deployment environment become new tasks and human actions in the project's own files.
 
 Keep the project's plan and human actions current as work proceeds; `AGENTS.md` routes contributors and agents to them through the README's Current state.
+
+## Product design approval
+
+Open `docs/project/design/README.md` in the derived checkout. Its [template](../tooling/project/templates/design/README.md.tmpl) links visual identity, layout, interaction patterns and references. Inspect existing decisions, then review the primary users and task, target devices, desired density, brand materials, accessibility, theming and library constraints with the owner. For an undecided owner, show three distinct proposals of the same realistic screen with synthetic data. `pnpm ui:catalog` exposes illustrative directions at `/docs/design-system/directions`. Tailor proposals to the actual task. Record the owner's choice or requested adjustments and retain review evidence. Apply the agreed foundations through [product-owned files](#content-ownership) and follow [component reuse practices](architecture/web-components.md#inspect-before-implementing).
+
+For projects initialized with this brief, `pnpm orion:check` checks the four decision fields immediately after the title as separate Markdown paragraphs. Keep `pending` during discovery. While pending, leave `apps/web/src/modules.tsx`, `home.tsx` and `product-layout.tsx` at their initial template contents, including comments. The check compares those three files to their templates at `foundation.initializedFromCommit`, with line endings and outer whitespace normalized. Backend changes, UI experiments outside these entry points, catalog work and theme studies can proceed. On approval, set `approved`, record the reviewer or responsible role, a valid ISO calendar date and the chosen direction. The check verifies the record format and the three entry points. Human review still verifies consent, suitability, actual styling and evidence.
+
+Existing projects initialized before the design templates retain their prior workflow. To adopt the process, copy the [design templates](../.orion/derivation.json) to their product paths, substitute the name, link the brief from the README and add the decisions to the existing plan and checklist using available IDs. On upgrade, preserve existing visual assets and custom layouts. Review any changes to `styles.css` and `shell.tsx` and move existing product presentation into `product-layout.tsx` and `design/` as appropriate. Preserve the shared routing and internal portal boundary. The initial-template comparison applies only to new projects.
 
 ## Content ownership
 
@@ -151,8 +160,8 @@ Keep the project's plan and human actions current as work proceeds; `AGENTS.md` 
 | Category | Contents | In Orion | In a new project | Upgrade behavior |
 | --- | --- | --- | --- | --- |
 | Shared foundation | Architecture, policies, ADRs, tooling, CI, the API runtime and module contract, the web shell and portal, generated-reference machinery, and `.orion/derivation.json` | Present; must not import, link to, name, or describe foundation-only content | Identical to Orion except for package-scope renames | Normal three-way merges; product changes to the same lines need review |
-| Foundation-only | Orion's reference implementation and Orion's own implementation plan, human actions, and acceptance history | Present | Absent | Reintroduced or conflicting paths are removed with `pnpm orion:prune` |
-| Project-owned | `README.md`, `apps/api/src/modules.ts`, `apps/web/src/modules.tsx`, the brand mark and touch icon, `docs/project/implementation-plan.md`, `docs/project/human-actions.md` | Orion's own versions, composing its reference implementation | Rendered from [templates](../.orion/derivation.json) at initialization; then owned by the project | Keep the project's version when Orion changes them; port relevant upstream facts deliberately |
+| Foundation-only | Orion's reference implementation and Orion's own implementation plan, human actions, and acceptance history | Present | Absent | Review `pnpm orion:prune`, then remove verified incoming paths with `pnpm orion:prune --apply` |
+| Project-owned | `README.md`, `apps/api/src/modules.ts`, `apps/web/src/modules.tsx`, `home.tsx`, `product-layout.tsx`, `design/tokens.css`, `design/theme.css`, the brand mark and touch icon, `docs/project/implementation-plan.md`, `docs/project/human-actions.md`, `docs/project/design/`, `docs/project/adr/README.md` | Orion composes its own example and ships templates for project documentation | Rendered from [templates](../.orion/derivation.json) at initialization, then owned by the project | Keep each project's files and deliberately port relevant upstream facts |
 | Generated | OpenAPI, SDK types, configuration/error/database references, portal data | Derived from Orion's sources | Regenerated from the project's sources at initialization | Resolve source conflicts, then regenerate; never hand-merge |
 
 `AGENTS.md` routes implementation work to the plan and human actions linked from the README's Current state; in a project that is `docs/project/`. Orion's completed human actions verified settings for the Orion repository only; initialization creates pending project actions for the new repository's equivalents.
@@ -161,9 +170,31 @@ Keep the project's plan and human actions current as work proceeds; `AGENTS.md` 
 
 The Orion repository composes a complete Approval Request module that demonstrates the architecture from database to browser and is exercised by Orion's validation gate. It is foundation-only: initialization removes it, and no project-owned or shared file refers to it. To study it while building a module, read it in Orion at the commit recorded as the project's baseline, for example in a separate Orion clone or with `git show <baseline>:<path>` after `git fetch orion-upstream`. The paths it occupies are listed in [`.orion/derivation.json`](../.orion/derivation.json). Copy patterns, not the feature: a product module belongs under its own name and is composed in the project's `modules.ts` and `modules.tsx`.
 
+### Find the exact example
+
+The product starts with empty composition files. Recover the source map and implementation conventions at the recorded baseline from local Git history. This works offline with a complete clone and leaves the working tree untouched.
+
+PowerShell
+
+```powershell
+$baseline = (Get-Content -Raw .orion/project.json | ConvertFrom-Json).foundation.baselineCommit
+git show "${baseline}:docs/foundation-acceptance.md"
+git show "${baseline}:docs/domains/approval-request-implementation.md"
+```
+
+POSIX shell
+
+```sh
+baseline=$(node -p "require('./.orion/project.json').foundation.baselineCommit")
+git show "$baseline:docs/foundation-acceptance.md"
+git show "$baseline:docs/domains/approval-request-implementation.md"
+```
+
+Follow the evidence map with `git show <baseline>:<path>`. Inspect source together with its tests. Follow the current project's policies if the example predates a change.
+
 ## Provenance and foundation upgrades
 
-Provenance is what makes upgrades possible. Initialization records the Orion commit in both `foundation.initializedFromCommit`, which never changes, and `foundation.baselineCommit`. Because the project keeps Orion's history, Git can compute what changed upstream since the baseline and merge it with a normal three-way merge. Each upgrade merges a newer Orion commit with its history and then records it as the new baseline; `pnpm orion:check` verifies that the baseline is an ancestor of `HEAD`, and `pnpm orion:status` compares it with a fetched `orion-upstream`. The derivation contract travels with every upgrade, and `pnpm orion:prune` reapplies it, so the project stays free of foundation-only content and keeps its own package scope. [Stable semantic tags](versioning.md) make released foundation points easier to identify: a project may be described as derived from a tagged Orion release when its initialization commit matches that tag, while the manifest continues to record the exact commit SHA.
+Initialization records the Orion commit in both `foundation.initializedFromCommit`, which never changes, and `foundation.baselineCommit`. Because the project keeps Orion's history, Git can compute what changed upstream since the baseline and merge it with a normal three-way merge. Each upgrade merges a newer Orion commit with its history and then records it as the new baseline. `pnpm orion:check` verifies that the baseline is an ancestor of `HEAD`, and `pnpm orion:status` compares it with a fetched `orion-upstream`. The derivation contract travels with every upgrade. [Reviewed pruning](#preview-and-apply-pruning) keeps the project free of foundation-only content and preserves its own package scope. A project can identify a [stable Orion release](versioning.md) when its initialization commit matches that tag, while the manifest continues to record the exact commit SHA.
 
 ### Inspect provenance
 
@@ -205,13 +236,25 @@ An upgrade is a normal reviewable engineering change on a branch. Nothing is app
 
 1. Run `git fetch orion-upstream` and `pnpm orion:status`. Review upstream changes with `git log --oneline <baseline>..orion-upstream/main` and `git diff <baseline> orion-upstream/main`, including ADRs, policies, migrations, tooling, and `.orion/derivation.json`.
 2. Choose the candidate commit; it must be on `orion-upstream/main`. Create a branch, for example `git switch -c codex/orion-upgrade/<short-commit>`, and run `git merge --no-ff --no-commit <commit>` so even a conflict-free merge remains available for inspection and regeneration before committing.
-3. Resolve conflicts in `.orion/project.json`, `.orion/derivation.json`, the release registry, and `package.json` first if they prevent the command from loading. Run `pnpm orion:prune` while other merge conflicts remain. It deletes foundation-only paths the merge changed or added (resolving their modify/delete conflicts), renames foundation package-scope references in resolved shared files, and stages those changes. It leaves unresolved shared files and project-owned files untouched, reports the unresolved paths, and refuses to delete a recorded durable migration or follow linked paths outside the checkout. Resolve and stage reported conflicts, then rerun it.
-4. Resolve remaining conflicts according to [content ownership](#content-ownership): keep the project's version of project-owned files and merge shared files. Git may also change project-owned files automatically without a conflict: inspect every `projectFiles` path in `.orion/derivation.json`, restore existing project-owned files from the pre-merge project commit (for example `git restore --source=<project-commit> --staged --worktree -- README.md`), and deliberately port any needed upstream facts. Do not blindly restore paths absent from that commit; new composition seams in a schema version 1 migration need product behavior ported into them. Never hand-merge generated output: run the generators from step 5, then stage their results (for example `git add -A apps/web/src/generated docs/generated packages/sdk/src/generated`), which resolves conflicts in generated files, including ones the project's output no longer contains. Rerun `pnpm orion:prune` until it reports no unresolved files. Review semantic interactions with product code even where Git reports no conflict.
+3. Resolve and stage conflicts in `.orion/project.json`, `.orion/derivation.json`, the release registry and `package.json` first if they prevent the command from loading. While the merge is open, run `pnpm orion:prune` and inspect the path list. Apply the reviewed plan with `pnpm orion:prune --apply` according to the [pruning safeguards](#preview-and-apply-pruning).
+4. Resolve remaining conflicts according to [content ownership](#content-ownership). Keep the project's version of project-owned files and merge shared files. Git may also change project-owned files automatically without a conflict. Inspect every `projectFiles` path in `.orion/derivation.json`, restore existing project-owned files from the pre-merge project commit (for example `git restore --source=<project-commit> --staged --worktree -- README.md`), and deliberately port any needed upstream facts. Do not blindly restore paths absent from that commit. New composition seams in a schema version 1 migration need product behavior ported into them. Never hand-merge generated output. Run the generators from step 5, then stage their results (for example `git add -A apps/web/src/generated docs/generated packages/sdk/src/generated`), which resolves conflicts in generated files, including ones the project's output no longer contains. Rerun the preview after staging resolutions, applying any further reviewed changes until the preview reports no outstanding work. Review semantic interactions with product code even where Git reports no conflict.
 5. Run `pnpm install --frozen-lockfile`, `pnpm db:generate`, `pnpm -C apps/api references:write`, `pnpm -C packages/sdk generate`, `pnpm docs:references:write`, and `pnpm validate`. Commit the merge.
 6. Run `pnpm orion:record-baseline <commit>`. It refuses unless the worktree is clean and `orion-upstream` exists and satisfies the [remote rules](#remote-rules). It then fetches `main` from that verified foundation, so refs fetched earlier from another repository cannot vouch for the commit. Finally it requires the commit to be on `orion-upstream/main`, descend from the recorded baseline, and already be an ancestor of `HEAD`. Commit the manifest change, rerun `pnpm validate`, and open the pull request against the project's `main`.
 7. Merge the pull request with a merge commit. Squash or rebase merges discard Orion's commit identities, and `pnpm orion:check` then fails because the recorded baseline is not an ancestor of `HEAD`. The project repository must therefore keep merge commits enabled (project human action PH-02). This applies only to Orion upgrade pull requests.
 
 If the project's default branch requires pull requests, as PH-02 establishes, the merge and baseline update reach `main` together through that pull request. Record the upgrade and any project-specific follow-up in the project plan.
+
+**Existing product decisions.** When reviewing the files in step 4, preserve all published decision IDs and links. Older projects can create `docs/project/adr/README.md` from the [product index template](../tooling/project/templates/product-decisions.md.tmpl) when adding a decision. Replace the project name placeholder, link the index from the project README and follow the [separate product numbering policy](adr/authoring.md#identity-and-metadata).
+
+### Preview and apply pruning
+
+**Compatibility change.** Earlier revisions applied `pnpm orion:prune` immediately. This revision requires a separate `--apply` flag for writes. This is a breaking upgrade workflow change under [foundation versioning](versioning.md#compatibility-meaning). Update automation when adopting it. Before the first preview, confirm that the merged CLI in `tooling/project/cli.ts` includes `orion:prune [--apply]`. Older CLIs can still delete files on a bare invocation.
+
+The preview lists removal paths, workspace scope edits and unresolved shared files. Applying recomputes the plan and checks the current worktree and index before making changes. Only changes during an active merge of a successor of the recorded baseline from the fetched, protected `orion-upstream` branch are eligible. Keep the checkout dedicated to the upgrade while running the command.
+
+- For removal, both contracts must identify the path as foundation-only. Git removes verified tracked files, including incoming changes from modify/delete conflicts. The command refuses project changes, staged or local edits that differ from the incoming files, untracked or ignored files inside affected paths, linked targets and recorded durable migrations. Preserve local work elsewhere or resolve those cases manually. Follow [migration policy](database/migrations.md) for any uncertain release history.
+- Scope edits apply only to resolved, tracked files and preserve project-owned files. Stage reviewed resolutions first. Unstaged edits in a file needing a scope change stop the entire operation.
+- After applying, review `git diff --cached` and `git status`. Repeating the preview on a clean result reports no changes. Outside an upgrade, investigate unexpected paths or scope references directly.
 
 ## Migrate a project from schema version 1
 
@@ -219,7 +262,7 @@ Projects initialized before the clean-baseline contract have a schema version 1 
 
 1. If the project adopted Approval Request as product behavior, move its code, schema, metadata, grants, and tests out of the foundation-only paths first (for example to `src/features/<product-module>/` and matching paths under the module's own name). Preserve every released migration at its original path and remove that path from the project's `foundationOnly` list in `.orion/derivation.json`; never rename or delete it. Verify uncertain release status under [migration policy](database/migrations.md) before classifying a migration as removable. Only genuinely unreleased reference migrations may be removed or renamed. `orion:prune` refuses removal of recorded durable migrations.
 2. Edit `.orion/project.json`: set `schemaVersion` to `2`, remove `referenceImplementations`, and add `"packageScope": "@<scope>"`.
-3. Run `pnpm orion:prune` to remove foundation-only paths and rename package-scope references.
+3. During the upgrade merge, preview `pnpm orion:prune` and apply reviewed changes with `pnpm orion:prune --apply`. Review any locally changed example files individually and preserve product work before continuing.
 4. Replace the project-owned files that still carry Orion's content: render `README.md`, `apps/api/src/modules.ts`, `apps/web/src/modules.tsx`, and the brand assets from the [templates](../.orion/derivation.json) (substituting each `{{PLACEHOLDER}}`), keeping existing project-specific text. Keep `docs/project/`; remove its references to Orion's plan, human actions, acceptance report, and reference implementation, and port the maintenance rules from the plan and human-action templates.
 5. Regenerate as in [upgrade step 5](#upgrade-to-a-newer-orion-revision), run `pnpm validate`, and continue with baseline recording.
 

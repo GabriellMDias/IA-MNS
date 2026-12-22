@@ -1,5 +1,9 @@
 import { Type } from "typebox";
-import { errorEnvelopeSchema } from "../../errors.js";
+import {
+  errorEnvelopeSchema,
+  jsonBodyResponses,
+  jsonBodyErrors,
+} from "../../errors.js";
 import { recordedAccessSchema } from "../../access.js";
 import type { ApiOperation } from "../../module.js";
 
@@ -194,8 +198,12 @@ export const chatOperation = {
   authentication: "bearer",
   description:
     "Interprets a Portuguese sales question and executes a fixed read-only sales query against the Sankhya source. Context is actor-owned, in memory, expires after 30 minutes idle and is limited to 12 questions. Local development access is explicitly restricted to loopback. Requires sales_sankhya:read (SNK-VEN-01) otherwise; a restricted grant limits the figures to its data restriction.",
-  schema: { body: requestSchema, response: { 200: replySchema, ...responses } },
+  schema: {
+    body: requestSchema,
+    response: { 200: replySchema, ...jsonBodyResponses, ...responses },
+  },
   expectedErrors: [
+    ...jsonBodyErrors,
     "AUTHENTICATION_REQUIRED",
     "SALES_ACCESS_DENIED",
     "SALES_NOT_CONFIGURED",

@@ -10,7 +10,7 @@ The implemented [health contracts](../../apps/api/src/health-contracts.ts), [han
 | --- | --- |
 | `/health/startup` | Unavailable while lifecycle is `starting`; successful after leaving that phase |
 | `/health/live` | Successful until lifecycle reaches `stopped`; does not query PostgreSQL |
-| `/health/ready` | Successful only in `ready`, plus the feature's database check when configured; dependency failure or a 500 ms wait deadline makes it unavailable |
+| `/health/ready` | Requires `ready` both before and after the configured database check. Starting drain during that check, a dependency failure or a 500 ms wait deadline makes it unavailable. |
 
 In production the container healthcheck runs `dist/cli/health-probe.js`, which asks `/health/ready` on loopback (over HTTPS when the internal TLS listener is configured); Docker does not restart an unhealthy container, which matches the readiness semantics below, and `ia-mns-deploy` waits for it before a release is considered started ([ADR-0031](../adr/0031-deploy-on-one-ubuntu-host-with-docker-compose-and-a-release-tool.md)). When the API serves the web build at one origin, the same three endpoints also answer under `/api/health/*`, the path the browser contract uses; orchestration keeps the root paths ([ADR-0029](../adr/0029-serve-the-web-and-api-from-one-origin-behind-restricted-trusted-proxies.md)).
 

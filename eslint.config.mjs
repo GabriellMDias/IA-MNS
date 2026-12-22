@@ -1,3 +1,4 @@
+import { builtinModules } from "node:module";
 import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
@@ -47,6 +48,10 @@ export default defineConfig(
       "no-restricted-imports": [
         "error",
         {
+          paths: builtinModules.map((name) => ({
+            name,
+            message: "Browser runtime and SDK cannot import Node.js built-ins.",
+          })),
           patterns: [
             {
               group: ["node:*"],

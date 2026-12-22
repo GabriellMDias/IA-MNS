@@ -5,21 +5,27 @@
     {
       "name": "variant",
       "type": "primary | secondary | ghost | danger",
-      "meaning": "Action emphasis; defaults to primary. Danger uses semantic error tokens."
+      "meaning": "Action emphasis; defaults to primary. Danger uses semantic error tokens.",
+      "required": false,
+      "default": "primary"
     },
     {
       "name": "loading",
       "type": "boolean",
-      "meaning": "Disables interaction, exposes aria-busy and adds a decorative spinner without replacing the accessible name."
+      "meaning": "Disables interaction, exposes aria-busy and adds a decorative spinner without replacing the accessible name.",
+      "required": false,
+      "default": "false"
     },
     {
       "name": "type",
       "type": "button | submit | reset",
-      "meaning": "Defaults to button. Forms must explicitly use submit."
+      "meaning": "Defaults to button. Forms must explicitly use submit.",
+      "required": false,
+      "default": "button"
     },
     {
-      "name": "native button props",
-      "type": "ComponentProps<button>",
+      "name": "…buttonProps",
+      "type": "ComponentProps<\"button\">",
       "meaning": "Forwards native handlers, disabled state, ARIA attributes, ref and children."
     }
   ],
@@ -33,20 +39,60 @@
   "usage": "Use primary for a form's main action, secondary for alternatives, ghost for row actions and danger for consequential actions. Set loading from the actual pending operation.",
   "examples": [
     {
+      "id": "button-states",
+      "label": "Action states and product styling",
+      "description": "Change the main action's variant and availability. Compare it with fixed states and a scoped token override.",
+      "source": "apps/web/src/documentation/recipes/button-states.tsx",
+      "live": true,
+      "code": "import { useState } from \"react\";\nimport { Button } from \"../../components.js\";\n\nexport function ButtonStates() {\n  const [primary, setPrimary] = useState(true);\n  const [pending, setPending] = useState(false);\n  const [disabled, setDisabled] = useState(false);\n  const [message, setMessage] = useState(\"\");\n\n  function save() {\n    setMessage(\"Demonstration action selected and no request was made.\");\n  }\n\n  return (\n    <div className=\"recipe\">\n      <fieldset className=\"recipe-controls\">\n        <legend>Save action</legend>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={primary}\n            onChange={(event) => setPrimary(event.target.checked)}\n          />\n          Primary\n        </label>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={pending}\n            onChange={(event) => setPending(event.target.checked)}\n          />\n          Pending\n        </label>\n        <label>\n          <input\n            type=\"checkbox\"\n            checked={disabled}\n            onChange={(event) => setDisabled(event.target.checked)}\n          />\n          Disabled\n        </label>\n      </fieldset>\n      <div className=\"recipe-row\">\n        <Button\n          variant={primary ? \"primary\" : \"secondary\"}\n          loading={pending}\n          disabled={disabled}\n          onClick={save}\n        >\n          {pending ? \"Saving…\" : \"Save example\"}\n        </Button>\n        <Button disabled>Disabled action</Button>\n        <Button loading>Saving example…</Button>\n      </div>\n      <div className=\"recipe-token-override\">\n        <Button variant=\"primary\" onClick={save}>\n          Product token override\n        </Button>\n      </div>\n      <p role=\"status\">{message}</p>\n    </div>\n  );\n}"
+    },
+    {
       "id": "ui-buttons",
       "label": "Action hierarchy",
       "description": "Button variants and pending feedback; no request or account change.",
-      "code": "<Button loading={saving}>Salvar</Button>\n<Button variant=\"danger\">Encerrar</Button>",
+      "code": "<Button loading>Salvar</Button>\n<Button variant=\"danger\">Encerrar</Button>",
       "live": true
     }
   ],
   "category": "Actions",
   "scope": "shared",
   "owner": "IA-MNS Web UI",
+  "avoid": "Avoid a second primary action in the same group. Give separate actions distinct labels, such as Save changes and Discard changes.",
+  "responsive": "Let actions wrap or stack on a narrow screen. Keep keyboard order aligned with the visual order and preserve each label while pending.",
   "id": "Button",
   "exportName": "Button",
   "source": "apps/web/src/components.tsx",
   "metadataSource": "apps/web/src/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/features/agent/materials.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/agent/materials.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/account.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/account.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/admin.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/admin.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/groups.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/groups.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/parameters.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/parameters.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/permissions.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/permissions.tsx"
+    },
+    {
+      "file": "apps/web/src/features/identity/security-policy.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/identity/security-policy.tsx"
+    }
+  ],
   "kind": "component",
   "sourceUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/components.tsx",
   "metadataUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/components.docs.json"

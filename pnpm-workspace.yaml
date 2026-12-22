@@ -3,8 +3,12 @@ packages:
   - apps/*
   - packages/*
 overrides:
-  "@prisma/config@7.10.0>deepmerge-ts": 8.0.2
-  "prisma@7.10.0>mysql2": 3.24.4
+  "cross-spawn@>=7.0.0 <7.1.1": 7.1.1
+  "@prisma/config@7.10.1>effect": 3.22.1
+  "prisma@7.10.1>mysql2": 3.25.0
+  "semver@>=7.0.0 <7.8.6": 7.8.6
+  "seroval@>=1.0.0 <1.6.11": 1.6.11
+  "ws@>=8.0.0 <8.23.0": 8.23.0
 allowBuilds:
   "@prisma/engines": true
   cpu-features: false

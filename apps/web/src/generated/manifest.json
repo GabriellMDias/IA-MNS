@@ -1731,6 +1731,20 @@
       "file": "pages/database/whatsapp_threads.json"
     },
     {
+      "id": "components/Avatar",
+      "kind": "component",
+      "title": "Avatar",
+      "group": "Data Display",
+      "category": "Data Display",
+      "scope": "feature-specific",
+      "owner": "identity",
+      "metadataSource": "apps/web/src/features/identity/components.docs.json",
+      "source": "apps/web/src/features/identity/navigation.tsx",
+      "summary": "Decorative initials derived from the signed-in name.",
+      "headings": [],
+      "file": "pages/components/Avatar.json"
+    },
+    {
       "id": "components/Button",
       "kind": "component",
       "title": "Button",
@@ -1754,7 +1768,7 @@
       "owner": "agent",
       "metadataSource": "apps/web/src/features/agent/components.docs.json",
       "source": "apps/web/src/features/agent/materials.tsx",
-      "summary": "Manages owned operational attachments and explicit presentation preferences within one conversation.",
+      "summary": "Manages owned operational attachments and explicit presentation preferences within one conversation. The button includes the visible attachment count in its accessible name.",
       "headings": [],
       "file": "pages/components/ConversationMaterials.json"
     },
@@ -1773,6 +1787,20 @@
       "file": "pages/components/ErrorNotice.json"
     },
     {
+      "id": "components/LocalSignIn",
+      "kind": "component",
+      "title": "LocalSignIn",
+      "group": "Forms",
+      "category": "Forms",
+      "scope": "feature-specific",
+      "owner": "identity",
+      "metadataSource": "apps/web/src/features/identity/components.docs.json",
+      "source": "apps/web/src/features/identity/session.tsx",
+      "summary": "Local credential form for direct or embedded sessions, including verification challenges and required enrollment.",
+      "headings": [],
+      "file": "pages/components/LocalSignIn.json"
+    },
+    {
       "id": "components/PageHeader",
       "kind": "component",
       "title": "PageHeader",
@@ -1785,6 +1813,20 @@
       "summary": "A page title and description with optional back navigation and primary actions.",
       "headings": [],
       "file": "pages/components/PageHeader.json"
+    },
+    {
+      "id": "components/PermissionGrants",
+      "kind": "component",
+      "title": "PermissionGrants",
+      "group": "Forms",
+      "category": "Forms",
+      "scope": "feature-specific",
+      "owner": "identity",
+      "metadataSource": "apps/web/src/features/identity/components.docs.json",
+      "source": "apps/web/src/features/identity/permissions.tsx",
+      "summary": "Displays source-scoped grants for a person or group and delegates edits to the authorized caller.",
+      "headings": [],
+      "file": "pages/components/PermissionGrants.json"
     },
     {
       "id": "components/ProductAnswer",
@@ -1813,6 +1855,20 @@
       "summary": "Presents the numbered choices of a product clarification, such as two interpretations of a word or several matching buyers.",
       "headings": [],
       "file": "pages/components/ProductOptions.json"
+    },
+    {
+      "id": "components/ProviderButton",
+      "kind": "component",
+      "title": "ProviderButton",
+      "group": "Actions",
+      "category": "Actions",
+      "scope": "feature-specific",
+      "owner": "identity",
+      "metadataSource": "apps/web/src/features/identity/components.docs.json",
+      "source": "apps/web/src/features/identity/pages.tsx",
+      "summary": "Starts a direct PDT Connect or Sankhya identity flow and follows the server-provided redirect.",
+      "headings": [],
+      "file": "pages/components/ProviderButton.json"
     },
     {
       "id": "components/SalesAnswer",
@@ -1871,6 +1927,20 @@
       "file": "pages/components/SelectField.json"
     },
     {
+      "id": "components/SidebarIcon",
+      "kind": "component",
+      "title": "SidebarIcon",
+      "group": "Navigation",
+      "category": "Navigation",
+      "scope": "feature-specific",
+      "owner": "agent",
+      "metadataSource": "apps/web/src/features/agent/components.docs.json",
+      "source": "apps/web/src/features/agent/sidebar.tsx",
+      "summary": "Decorative panel icon for the conversation sidebar controls.",
+      "headings": [],
+      "file": "pages/components/SidebarIcon.json"
+    },
+    {
       "id": "components/StatusBadge",
       "kind": "component",
       "title": "StatusBadge",
@@ -1897,6 +1967,34 @@
       "summary": "A labeled text-like input with associated help and validation messages.",
       "headings": [],
       "file": "pages/components/TextField.json"
+    },
+    {
+      "id": "components/TotpEnrollment",
+      "kind": "component",
+      "title": "TotpEnrollment",
+      "group": "Forms",
+      "category": "Forms",
+      "scope": "feature-specific",
+      "owner": "identity",
+      "metadataSource": "apps/web/src/features/identity/components.docs.json",
+      "source": "apps/web/src/features/identity/totp.tsx",
+      "summary": "Authenticator setup shared by account settings and mandatory sign-in enrollment.",
+      "headings": [],
+      "file": "pages/components/TotpEnrollment.json"
+    },
+    {
+      "id": "components/TotpSetup",
+      "kind": "component",
+      "title": "TotpSetup",
+      "group": "Forms",
+      "category": "Forms",
+      "scope": "feature-specific",
+      "owner": "identity",
+      "metadataSource": "apps/web/src/features/identity/components.docs.json",
+      "source": "apps/web/src/features/identity/pages.tsx",
+      "summary": "Connects authenticator enrollment to the signed-in account API.",
+      "headings": [],
+      "file": "pages/components/TotpSetup.json"
     },
     {
       "id": "repository/AGENTS",
@@ -2359,6 +2457,26 @@
       "file": "pages/repository/docs/adr/0039-isolate-internal-documentation-from-product-distribution.json"
     },
     {
+      "id": "repository/docs/adr/0040-preserve-product-work-during-foundation-upgrades",
+      "kind": "repository",
+      "title": "ADR-0040: Preserve Product Work During Foundation Upgrades",
+      "group": "Decisions",
+      "source": "docs/adr/0040-preserve-product-work-during-foundation-upgrades.md",
+      "summary": "Imported from Orion ADR-0019 at v4.0.0. IA-MNS indexes this decision as ADR-0040 to preserve the published IA-MNS ADR-0019, “Compose a Corporate Agent with Durable Conversations”.",
+      "headings": [],
+      "file": "pages/repository/docs/adr/0040-preserve-product-work-during-foundation-upgrades.json"
+    },
+    {
+      "id": "repository/docs/adr/0041-separate-product-design-and-verify-reusable-ui",
+      "kind": "repository",
+      "title": "ADR-0041: Separate Product Design and Verify Reusable UI",
+      "group": "Decisions",
+      "source": "docs/adr/0041-separate-product-design-and-verify-reusable-ui.md",
+      "summary": "Imported from Orion ADR-0020 at v4.0.0. IA-MNS indexes this decision as ADR-0041 to preserve the published IA-MNS ADR-0020, “Bound Temporary Device Testing to an Authenticated…",
+      "headings": [],
+      "file": "pages/repository/docs/adr/0041-separate-product-design-and-verify-reusable-ui.json"
+    },
+    {
       "id": "repository/docs/adr/AGENTS",
       "kind": "repository",
       "title": "ADR Instructions",
@@ -2594,7 +2712,7 @@
       "title": "Technology Decision Map",
       "group": "Architecture",
       "source": "docs/architecture/technology-decisions.md",
-      "summary": "This is a navigation summary, not an independent technology specification. Each linked ADR owns the decision, exceptions, rationale, and version policy. Every record listed…",
+      "summary": "Each linked ADR owns the decision, exceptions, rationale and version policy. The selected directions below are accepted. ADR-0015 and ADR-0017 supersede specific parts of…",
       "headings": [],
       "file": "pages/repository/docs/architecture/technology-decisions.json"
     },
@@ -2689,6 +2807,16 @@
       "file": "pages/repository/docs/database/transactions-and-concurrency.json"
     },
     {
+      "id": "repository/docs/design-system",
+      "kind": "repository",
+      "title": "Design system walkthrough",
+      "group": "Project guides",
+      "source": "docs/design-system.md",
+      "summary": "After setup, run pnpm ui:catalog from the repository root. This refreshes generated documentation and starts the local web server on loopback. Use the printed address with…",
+      "headings": [],
+      "file": "pages/repository/docs/design-system.json"
+    },
+    {
       "id": "repository/docs/domains/corporate-agent",
       "kind": "repository",
       "title": "IA-MNS Corporate Agent",
@@ -2757,6 +2885,16 @@
       "summary": "Find an implemented product function, its data source, SQL and filters. Open a linked detail for the behavior and limits. This inventory describes the repository's composition,…",
       "headings": [],
       "file": "pages/repository/docs/features/README.json"
+    },
+    {
+      "id": "repository/docs/first-module",
+      "kind": "repository",
+      "title": "Build the first product module",
+      "group": "Project guides",
+      "source": "docs/first-module.md",
+      "summary": "Start in a derived project after setup. Use its README to find the current plan and human actions. Follow contributing and the instructions in each directory you change. The…",
+      "headings": [],
+      "file": "pages/repository/docs/first-module.json"
     },
     {
       "id": "repository/docs/generated/api/errors",
@@ -3049,10 +3187,20 @@
       "file": "pages/repository/docs/project-derivation.json"
     },
     {
+      "id": "repository/docs/project/adr/README",
+      "kind": "repository",
+      "title": "IA-MNS Architecture Decisions",
+      "group": "Product decisions",
+      "source": "docs/project/adr/README.md",
+      "summary": "This index belongs to IA-MNS. Foundation decisions retain their own identifiers through upgrades. Review both series before proposing a new decision.",
+      "headings": [],
+      "file": "pages/repository/docs/project/adr/README.json"
+    },
+    {
       "id": "repository/docs/project/agent-autonomy-proposal",
       "kind": "repository",
       "title": "Proposal: Conversational Autonomy with Controlled Business Tools",
-      "group": "Project guides",
+      "group": "Product guides",
       "source": "docs/project/agent-autonomy-proposal.md",
       "summary": "The subsequent implementation request authorized all phases and delegated technical decisions without phase-by-phase approval. The owner also explicitly approved necessary real…",
       "headings": [],
@@ -3062,17 +3210,67 @@
       "id": "repository/docs/project/corporate-agent-verification",
       "kind": "repository",
       "title": "Corporate Agent Verification",
-      "group": "Project guides",
+      "group": "Product guides",
       "source": "docs/project/corporate-agent-verification.md",
       "summary": "Verification on 2026-10-01 covers PJ-09 in this local checkout. Existing uncommitted MVP work was preserved. The owner authorized reuse of the configured OpenAI key; no key was…",
       "headings": [],
       "file": "pages/repository/docs/project/corporate-agent-verification.json"
     },
     {
+      "id": "repository/docs/project/design/interaction-patterns",
+      "kind": "repository",
+      "title": "IA-MNS interaction patterns",
+      "group": "Product guides",
+      "source": "docs/project/design/interaction-patterns.md",
+      "summary": "Use native controls and the existing shared components. Check pnpm ui:usage for consumers before changing a control. Preserve the product button variants, loading state and…",
+      "headings": [],
+      "file": "pages/repository/docs/project/design/interaction-patterns.json"
+    },
+    {
+      "id": "repository/docs/project/design/layout",
+      "kind": "repository",
+      "title": "IA-MNS workspace layout",
+      "group": "Product guides",
+      "source": "docs/project/design/layout.md",
+      "summary": "The signed-in home route opens the corporate agent. Keep the conversation full-window with independent scrolling for history and messages. Keep the source selector beside the…",
+      "headings": [],
+      "file": "pages/repository/docs/project/design/layout.json"
+    },
+    {
+      "id": "repository/docs/project/design/README",
+      "kind": "repository",
+      "title": "IA-MNS product design",
+      "group": "Product guides",
+      "source": "docs/project/design/README.md",
+      "summary": "Direction: Keep the Portuguese conversation workspace, MNS identity, source selection, evidence presentation, administration and embedded experiences.",
+      "headings": [],
+      "file": "pages/repository/docs/project/design/README.json"
+    },
+    {
+      "id": "repository/docs/project/design/references/README",
+      "kind": "repository",
+      "title": "IA-MNS design references",
+      "group": "Product guides",
+      "source": "docs/project/design/references/README.md",
+      "summary": "Use the product-owned marks and palette and the existing application as the reference for this migration. Preserve the established artwork and usage rules. The previous audit…",
+      "headings": [],
+      "file": "pages/repository/docs/project/design/references/README.json"
+    },
+    {
+      "id": "repository/docs/project/design/visual-identity",
+      "kind": "repository",
+      "title": "IA-MNS visual identity and themes",
+      "group": "Product guides",
+      "source": "docs/project/design/visual-identity.md",
+      "summary": "The existing MNS artwork, color roles, contrast requirements and typography are defined in the brand guide. Keep the blue speech bubble and red signature, theme-specific…",
+      "headings": [],
+      "file": "pages/repository/docs/project/design/visual-identity.json"
+    },
+    {
       "id": "repository/docs/project/human-actions",
       "kind": "repository",
       "title": "IA-MNS Human Actions",
-      "group": "Project guides",
+      "group": "Product guides",
       "source": "docs/project/human-actions.md",
       "summary": "This checklist records IA-MNS's prerequisites that require a project-owner decision, a human-controlled account action, an unavailable privilege, or securely supplied external…",
       "headings": [],
@@ -3082,7 +3280,7 @@
       "id": "repository/docs/project/implementation-plan",
       "kind": "repository",
       "title": "IA-MNS Implementation Plan",
-      "group": "Project guides",
+      "group": "Product guides",
       "source": "docs/project/implementation-plan.md",
       "summary": "This is IA-MNS's living execution plan and the current plan for this repository. It tracks product and repository work; the README, current policies, and accepted ADRs govern…",
       "headings": [],
@@ -3092,7 +3290,7 @@
       "id": "repository/docs/project/live-sales-verification",
       "kind": "repository",
       "title": "Live Sales Runtime Verification",
-      "group": "Project guides",
+      "group": "Product guides",
       "source": "docs/project/live-sales-verification.md",
       "summary": "On 2026-10-01 the owner explicitly authorized reusing the manually configured OPENAI_API_KEY and reported SALES_PROVIDER_UNAVAILABLE after removing…",
       "headings": [],
@@ -3102,7 +3300,7 @@
       "id": "repository/docs/project/mvp-audit",
       "kind": "repository",
       "title": "IA-MNS MVP Readiness Audit",
-      "group": "Project guides",
+      "group": "Product guides",
       "source": "docs/project/mvp-audit.md",
       "summary": "Historical review on 2026-10-01. The subsequent corporate agent evolution owns current product identity, durable context and progress; the sales guarantees below remain…",
       "headings": [],
@@ -3112,7 +3310,7 @@
       "id": "repository/docs/project/orion-v3-post-upgrade-audit",
       "kind": "repository",
       "title": "Orion v3.0.0 Post-Upgrade Audit",
-      "group": "Project guides",
+      "group": "Product guides",
       "source": "docs/project/orion-v3-post-upgrade-audit.md",
       "summary": "Audit date: 2026-10-24. The product comparison is commit 4bed3812181489f922548a5fbba87ea9f16f6058, the first parent of the foundation merge, against the upgraded branch. The…",
       "headings": [],
@@ -3122,17 +3320,27 @@
       "id": "repository/docs/project/orion-v3-upgrade",
       "kind": "repository",
       "title": "Orion v3.0.0 Foundation Upgrade",
-      "group": "Project guides",
+      "group": "Product guides",
       "source": "docs/project/orion-v3-upgrade.md",
       "summary": "PJ-59 adopts the released Orion v3.0.0 commit aafb920a3616f51c0da4b145dbee61a4bf5c3cc7. The upgrade branch starts at IA-MNS main 4bed381, which already contains PR #11. The…",
       "headings": [],
       "file": "pages/repository/docs/project/orion-v3-upgrade.json"
     },
     {
+      "id": "repository/docs/project/orion-v4-upgrade",
+      "kind": "repository",
+      "title": "IA-MNS upgrade to Orion v4.0.0",
+      "group": "Product guides",
+      "source": "docs/project/orion-v4-upgrade.md",
+      "summary": "PJ-61 integrates Orion v4.0.0 at 7b92e4bf338d8c38e4a4b89a4f5db6853e59c7f7. The comparison point is IA-MNS 9271a5277ba9a2cae8c57b41c72bb0772ff8dd75 on the v3.0.0 baseline…",
+      "headings": [],
+      "file": "pages/repository/docs/project/orion-v4-upgrade.json"
+    },
+    {
       "id": "repository/docs/project/runtime-access-verification",
       "kind": "repository",
       "title": "ERP Runtime Access Verification",
-      "group": "Project guides",
+      "group": "Product guides",
       "source": "docs/project/runtime-access-verification.md",
       "summary": "On 2026-10-11 the owner supplied the existing administrative credentials in ignored .env.discovery, configured the existing Runtime accounts and explicitly authorized the…",
       "headings": [],
@@ -3142,7 +3350,7 @@
       "id": "repository/docs/project/vrmaster-reconciliation",
       "kind": "repository",
       "title": "VRMaster Reconciliation",
-      "group": "Project guides",
+      "group": "Product guides",
       "source": "docs/project/vrmaster-reconciliation.md",
       "summary": "These read-only queries let the owner compare the IA-MNS VRMaster source with the official dashboard SQL on the real database (PH-20). Run them in a PostgreSQL client connected…",
       "headings": [],
@@ -3501,41 +3709,169 @@
   ],
   "search": {
     "shards": [
-      { "file": "search/0000.json", "count": 12, "kinds": ["api"] },
-      { "file": "search/0001.json", "count": 11, "kinds": ["api"] },
-      { "file": "search/0002.json", "count": 10, "kinds": ["api"] },
-      { "file": "search/0003.json", "count": 15, "kinds": ["api"] },
-      { "file": "search/0004.json", "count": 13, "kinds": ["api"] },
-      { "file": "search/0005.json", "count": 13, "kinds": ["api"] },
-      { "file": "search/0006.json", "count": 12, "kinds": ["api"] },
-      { "file": "search/0007.json", "count": 13, "kinds": ["api"] },
-      { "file": "search/0008.json", "count": 10, "kinds": ["api"] },
-      { "file": "search/0009.json", "count": 11, "kinds": ["api"] },
-      { "file": "search/0010.json", "count": 27, "kinds": ["api", "database"] },
+      { "file": "search/api-0000.json", "count": 11, "kinds": ["api"] },
+      { "file": "search/api-0001.json", "count": 14, "kinds": ["api"] },
+      { "file": "search/api-0002.json", "count": 9, "kinds": ["api"] },
+      { "file": "search/api-0003.json", "count": 12, "kinds": ["api"] },
+      { "file": "search/api-0004.json", "count": 18, "kinds": ["api"] },
+      { "file": "search/api-0005.json", "count": 14, "kinds": ["api"] },
+      { "file": "search/api-0006.json", "count": 15, "kinds": ["api"] },
+      { "file": "search/api-0007.json", "count": 11, "kinds": ["api"] },
+      { "file": "search/api-0008.json", "count": 14, "kinds": ["api"] },
+      { "file": "search/api-0009.json", "count": 13, "kinds": ["api"] },
+      { "file": "search/api-0010.json", "count": 13, "kinds": ["api"] },
+      { "file": "search/api-0011.json", "count": 3, "kinds": ["api"] },
       {
-        "file": "search/0011.json",
-        "count": 70,
-        "kinds": ["component", "database", "repository"]
+        "file": "search/database-0000.json",
+        "count": 26,
+        "kinds": ["database"]
       },
-      { "file": "search/0012.json", "count": 109, "kinds": ["repository"] },
-      { "file": "search/0013.json", "count": 121, "kinds": ["repository"] },
-      { "file": "search/0014.json", "count": 153, "kinds": ["repository"] },
-      { "file": "search/0015.json", "count": 155, "kinds": ["repository"] },
-      { "file": "search/0016.json", "count": 146, "kinds": ["repository"] },
-      { "file": "search/0017.json", "count": 90, "kinds": ["repository"] },
-      { "file": "search/0018.json", "count": 126, "kinds": ["repository"] },
-      { "file": "search/0019.json", "count": 83, "kinds": ["repository"] },
-      { "file": "search/0020.json", "count": 57, "kinds": ["repository"] },
-      { "file": "search/0021.json", "count": 95, "kinds": ["repository"] },
-      { "file": "search/0022.json", "count": 74, "kinds": ["repository"] },
-      { "file": "search/0023.json", "count": 97, "kinds": ["repository"] },
-      { "file": "search/0024.json", "count": 75, "kinds": ["repository"] },
-      { "file": "search/0025.json", "count": 38, "kinds": ["repository"] },
-      { "file": "search/0026.json", "count": 73, "kinds": ["repository"] },
-      { "file": "search/0027.json", "count": 132, "kinds": ["repository"] },
-      { "file": "search/0028.json", "count": 93, "kinds": ["repository"] },
-      { "file": "search/0029.json", "count": 35, "kinds": ["repository"] }
+      {
+        "file": "search/component-0000.json",
+        "count": 19,
+        "kinds": ["component"]
+      },
+      {
+        "file": "search/repository-agent-instructions-0000.json",
+        "count": 9,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-workspace-guides-0000.json",
+        "count": 27,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-decisions-0000.json",
+        "count": 104,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-decisions-0001.json",
+        "count": 116,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-decisions-0002.json",
+        "count": 143,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-decisions-0003.json",
+        "count": 161,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-decisions-0004.json",
+        "count": 149,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-decisions-0005.json",
+        "count": 42,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-api-guides-0000.json",
+        "count": 31,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-architecture-0000.json",
+        "count": 100,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-architecture-0001.json",
+        "count": 109,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-architecture-0002.json",
+        "count": 9,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-project-guides-0000.json",
+        "count": 67,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-project-guides-0001.json",
+        "count": 25,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-database-guides-0000.json",
+        "count": 48,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-domain-guides-0000.json",
+        "count": 58,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-domain-guides-0001.json",
+        "count": 19,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-generated-references-0000.json",
+        "count": 130,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-generated-references-0001.json",
+        "count": 69,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-generated-references-0002.json",
+        "count": 103,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-product-decisions-0000.json",
+        "count": 2,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-product-guides-0000.json",
+        "count": 64,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-product-guides-0001.json",
+        "count": 37,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-product-guides-0002.json",
+        "count": 24,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-reliability-0000.json",
+        "count": 61,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-runbooks-0000.json",
+        "count": 88,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-security-0000.json",
+        "count": 92,
+        "kinds": ["repository"]
+      },
+      {
+        "file": "search/repository-security-0001.json",
+        "count": 7,
+        "kinds": ["repository"]
+      }
     ],
-    "count": 1969
+    "count": 2086
   }
 }

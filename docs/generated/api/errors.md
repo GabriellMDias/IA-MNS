@@ -8,6 +8,8 @@
 | --- | --- | --- | --- | --- |
 | `AUTHENTICATION_REQUIRED` | 401 | authentication | no | Authentication is required. |
 | `VALIDATION_FAILED` | 400 | validation | no | The request is invalid. |
+| `REQUEST_BODY_TOO_LARGE` | 413 | validation | no | The request body exceeds the allowed size. |
+| `UNSUPPORTED_MEDIA_TYPE` | 415 | validation | no | The request content type is not supported. |
 | `RESOURCE_NOT_FOUND` | 404 | not_found | no | The resource was not found. |
 | `RATE_LIMITED` | 429 | rate_limit | yes | Too many requests. Try again later. |
 | `INTERNAL_ERROR` | 500 | internal | no | An unexpected error occurred. |

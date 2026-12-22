@@ -27,6 +27,12 @@ export type ApiOperation = Readonly<{
     querystring?: TSchema;
     headers?: TSchema;
     body?: TSchema;
+    /** Provider wire shapes whose checks must run in protocol order, outside AJV. */
+    manualInput?: Readonly<{
+      querystring?: TSchema;
+      headers?: TSchema;
+      body?: TSchema;
+    }>;
     /** Request media type; JSON unless a browser form posts to the route. */
     bodyContentType?: "application/json" | "application/x-www-form-urlencoded";
     /** Media type of the success response; JSON unless a caller requires plain text. */
@@ -65,6 +71,16 @@ export type ApiModule = Readonly<{
   /** Called only when every requirement is configured. */
   activate(resources: ModuleResources): RegisteredModule;
 }>;
+
+export function requiresBearer(
+  module: ApiModule,
+  operation: ApiOperation,
+): boolean {
+  return (
+    operation.authentication === "bearer" ||
+    module.requires.includes("authentication")
+  );
+}
 
 /**
  * Activates modules whose requirements are configured. Outside production an

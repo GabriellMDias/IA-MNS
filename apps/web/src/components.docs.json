@@ -5,14 +5,28 @@
       "summary": "A page title and description with optional back navigation and primary actions.",
       "props": [
         {
-          "name": "title / description",
-          "type": "string / string (optional)",
-          "meaning": "The page h1 and concise supporting text."
+          "name": "title",
+          "type": "string",
+          "meaning": "Page heading rendered as an h1.",
+          "required": true
         },
         {
-          "name": "back / actions",
-          "type": "ReactNode (optional)",
-          "meaning": "Caller-owned navigation and action controls. No routing or mutation is performed by this component."
+          "name": "description",
+          "type": "string",
+          "meaning": "Supporting text below the heading.",
+          "required": false
+        },
+        {
+          "name": "back",
+          "type": "ReactNode",
+          "meaning": "Caller-owned navigation above the title.",
+          "required": false
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "meaning": "Caller-owned controls for page-level actions.",
+          "required": false
         }
       ],
       "states": [
@@ -34,7 +48,9 @@
       ],
       "category": "Layout",
       "scope": "composed",
-      "owner": "IA-MNS Web UI"
+      "owner": "IA-MNS Web UI",
+      "avoid": "Keep page-level actions here. Use a SectionCard heading for nested groups.",
+      "responsive": "Actions move below the title at widths of 480px or less."
     },
     {
       "name": "SelectField",
@@ -43,16 +59,24 @@
         {
           "name": "label",
           "type": "string",
-          "meaning": "Visible accessible name associated with the select."
+          "meaning": "Visible accessible name associated with the select.",
+          "required": true
         },
         {
-          "name": "hint / error",
-          "type": "string (optional)",
-          "meaning": "Described-by text; error also marks the control invalid. The owning form controls announcements."
+          "name": "hint",
+          "type": "string",
+          "meaning": "Help text linked to the field with aria-describedby.",
+          "required": false
         },
         {
-          "name": "native select props",
-          "type": "ComponentProps<select>",
+          "name": "error",
+          "type": "string",
+          "meaning": "Validation text linked to the invalid field. The owning form controls announcements.",
+          "required": false
+        },
+        {
+          "name": "…selectProps",
+          "type": "ComponentProps<\"select\">",
           "meaning": "Includes options as children, value/defaultValue, disabled, id, handlers, ref and ARIA attributes. An omitted id is generated uniquely."
         }
       ],
@@ -76,7 +100,9 @@
       ],
       "category": "Inputs",
       "scope": "composed",
-      "owner": "IA-MNS Web UI"
+      "owner": "IA-MNS Web UI",
+      "avoid": "Prefer text search when users cannot scan the available choices.",
+      "responsive": "Keep the control within the available width. Keep choices short enough to read in the native selector."
     },
     {
       "name": "Button",
@@ -85,21 +111,27 @@
         {
           "name": "variant",
           "type": "primary | secondary | ghost | danger",
-          "meaning": "Action emphasis; defaults to primary. Danger uses semantic error tokens."
+          "meaning": "Action emphasis; defaults to primary. Danger uses semantic error tokens.",
+          "required": false,
+          "default": "primary"
         },
         {
           "name": "loading",
           "type": "boolean",
-          "meaning": "Disables interaction, exposes aria-busy and adds a decorative spinner without replacing the accessible name."
+          "meaning": "Disables interaction, exposes aria-busy and adds a decorative spinner without replacing the accessible name.",
+          "required": false,
+          "default": "false"
         },
         {
           "name": "type",
           "type": "button | submit | reset",
-          "meaning": "Defaults to button. Forms must explicitly use submit."
+          "meaning": "Defaults to button. Forms must explicitly use submit.",
+          "required": false,
+          "default": "button"
         },
         {
-          "name": "native button props",
-          "type": "ComponentProps<button>",
+          "name": "…buttonProps",
+          "type": "ComponentProps<\"button\">",
           "meaning": "Forwards native handlers, disabled state, ARIA attributes, ref and children."
         }
       ],
@@ -113,16 +145,25 @@
       "usage": "Use primary for a form's main action, secondary for alternatives, ghost for row actions and danger for consequential actions. Set loading from the actual pending operation.",
       "examples": [
         {
+          "id": "button-states",
+          "label": "Action states and product styling",
+          "description": "Change the main action's variant and availability. Compare it with fixed states and a scoped token override.",
+          "source": "apps/web/src/documentation/recipes/button-states.tsx",
+          "live": true
+        },
+        {
           "id": "ui-buttons",
           "label": "Action hierarchy",
           "description": "Button variants and pending feedback; no request or account change.",
-          "code": "<Button loading={saving}>Salvar</Button>\n<Button variant=\"danger\">Encerrar</Button>",
+          "code": "<Button loading>Salvar</Button>\n<Button variant=\"danger\">Encerrar</Button>",
           "live": true
         }
       ],
       "category": "Actions",
       "scope": "shared",
-      "owner": "IA-MNS Web UI"
+      "owner": "IA-MNS Web UI",
+      "avoid": "Avoid a second primary action in the same group. Give separate actions distinct labels, such as Save changes and Discard changes.",
+      "responsive": "Let actions wrap or stack on a narrow screen. Keep keyboard order aligned with the visual order and preserve each label while pending."
     },
     {
       "name": "TextField",
@@ -131,16 +172,24 @@
         {
           "name": "label",
           "type": "string",
-          "meaning": "Visible accessible name, associated with the native input."
+          "meaning": "Visible accessible name, associated with the native input.",
+          "required": true
         },
         {
-          "name": "hint / error",
-          "type": "string (optional)",
-          "meaning": "Described-by text; error also marks the input invalid. The owning form controls error announcements."
+          "name": "hint",
+          "type": "string",
+          "meaning": "Help text linked to the field with aria-describedby.",
+          "required": false
         },
         {
-          "name": "native input props",
-          "type": "ComponentProps<input>",
+          "name": "error",
+          "type": "string",
+          "meaning": "Validation text linked to the invalid field. The owning form controls announcements.",
+          "required": false
+        },
+        {
+          "name": "…inputProps",
+          "type": "ComponentProps<\"input\">",
           "meaning": "Includes type, value/defaultValue, autocomplete, required, id, handlers, ref and ARIA attributes. An omitted id is generated uniquely."
         }
       ],
@@ -155,6 +204,13 @@
       "usage": "Use for text-like inputs, including password and one-time codes. Supply appropriate autocomplete and validation attributes. Keep credentials in temporary form state only.",
       "examples": [
         {
+          "id": "text-field-states",
+          "label": "Labeled input and validation",
+          "description": "Type a sample name and try the required, disabled and validation states.",
+          "source": "apps/web/src/documentation/recipes/text-field-states.tsx",
+          "live": true
+        },
+        {
           "id": "ui-text-fields",
           "label": "Labels, help and errors",
           "description": "Synthetic profile fields with no persistence or network request.",
@@ -164,7 +220,9 @@
       ],
       "category": "Inputs",
       "scope": "composed",
-      "owner": "IA-MNS Web UI"
+      "owner": "IA-MNS Web UI",
+      "avoid": "Use a textarea for notes and a select or radio group for fixed choices. Keep instructions visible after the user starts typing.",
+      "responsive": "Let the field fill its container. Stack related fields before labels or errors become cramped and allow long messages to wrap."
     },
     {
       "name": "SectionCard",
@@ -173,16 +231,24 @@
         {
           "name": "title",
           "type": "string",
-          "meaning": "Level-two heading and accessible section name."
+          "meaning": "Level-two heading and accessible section name.",
+          "required": true
         },
         {
-          "name": "description / icon",
-          "type": "string / ReactNode (optional)",
-          "meaning": "Supporting text and an aria-hidden decorative icon."
+          "name": "description",
+          "type": "string",
+          "meaning": "Supporting text below the heading.",
+          "required": false
         },
         {
-          "name": "native section props",
-          "type": "ComponentProps<section>",
+          "name": "icon",
+          "type": "ReactNode",
+          "meaning": "Decorative content hidden from assistive technology.",
+          "required": false
+        },
+        {
+          "name": "…sectionProps",
+          "type": "Omit<ComponentProps<\"section\">, \"title\">",
           "meaning": "Includes children, className and native section attributes. The heading owns aria-labelledby."
         }
       ],
@@ -194,13 +260,15 @@
           "id": "ui-section-card",
           "label": "Settings section",
           "description": "A synthetic settings group demonstrating the shared surface and controls.",
-          "code": "<SectionCard title=\"Perfil\"><TextField label=\"Nome\" /></SectionCard>",
+          "code": "import { SectionCard, TextField } from \"./components.js\";\n\nexport const example = <SectionCard title=\"Perfil\"><TextField label=\"Nome\" /></SectionCard>;",
           "live": true
         }
       ],
       "category": "Layout",
       "scope": "composed",
-      "owner": "IA-MNS Web UI"
+      "owner": "IA-MNS Web UI",
+      "avoid": "Use for a named group of related controls. Avoid wrapping every field in a card.",
+      "responsive": "The inner spacing decreases on narrow screens. Check the contents against the available width."
     },
     {
       "name": "StatusBadge",
@@ -209,12 +277,15 @@
         {
           "name": "children",
           "type": "ReactNode",
-          "meaning": "Visible text communicating the state or category."
+          "meaning": "Visible text communicating the state or category.",
+          "required": true
         },
         {
           "name": "tone",
           "type": "neutral | accent",
-          "meaning": "Defaults to neutral; accent emphasizes an enabled or current state without implying a global severity."
+          "meaning": "Defaults to neutral; accent emphasizes an enabled or current state without implying a global severity.",
+          "required": false,
+          "default": "neutral"
         }
       ],
       "states": ["Neutral", "Accent", "Light and dark themes"],
@@ -231,7 +302,9 @@
       ],
       "category": "Data Display",
       "scope": "shared",
-      "owner": "IA-MNS Web UI"
+      "owner": "IA-MNS Web UI",
+      "avoid": "Use a button for an action and a live region for updates that require an announcement.",
+      "responsive": "Use short labels that fit within a narrow row and let the surrounding layout wrap badges."
     },
     {
       "name": "ErrorNotice",
@@ -240,27 +313,34 @@
         {
           "name": "error",
           "type": "unknown",
-          "meaning": "Mapped through the shared public failure-message boundary."
+          "meaning": "Mapped through the shared public failure-message boundary.",
+          "required": true
         },
         {
           "name": "operation",
           "type": "read | create | write",
-          "meaning": "Selects the failure wording; failed or lost writes are reported as unknown outcomes. Defaults to read."
+          "meaning": "Selects the failure wording. Failed or lost writes are reported as unknown outcomes.",
+          "required": false,
+          "default": "read"
         },
         {
           "name": "messages",
-          "type": "Record<string, string> (optional)",
-          "meaning": "Module-specific wording for its own stable error codes."
+          "type": "Readonly<Record<string, string>>",
+          "meaning": "Module-specific wording for its own stable error codes.",
+          "required": false
         },
         {
           "name": "onReload",
           "type": "() => void",
-          "meaning": "Optional recovery action when current data can be refreshed."
+          "meaning": "Recovery action when current data can be refreshed.",
+          "required": false
         },
         {
           "name": "reloadLabel",
-          "type": "string (optional)",
-          "meaning": "Accessible name of the reload action; defaults to Reload."
+          "type": "string",
+          "meaning": "Accessible name of the reload action.",
+          "required": false,
+          "default": "Reload"
         }
       ],
       "states": ["Failure message", "Failure message with reload action"],
@@ -270,14 +350,16 @@
         {
           "id": "unavailable-reload",
           "label": "Unavailable service with reload",
-          "description": "A synthetic SERVICE_UNAVAILABLE response; no live request is involved.",
-          "code": "<ErrorNotice error={error} onReload={reload} />",
+          "description": "Compare a failed read and an uncertain write using the same synthetic SERVICE_UNAVAILABLE response.",
+          "source": "apps/web/src/documentation/recipes/unavailable-reload.tsx",
           "live": true
         }
       ],
       "category": "Feedback",
       "scope": "composed",
-      "owner": "IA-MNS Web UI"
+      "owner": "IA-MNS Web UI",
+      "avoid": "Place correctable input errors beside their fields. Never offer an automatic retry when the result of a write is unknown.",
+      "responsive": "Allow the message to wrap and keep recovery controls below it. Check long messages and enlarged text without clipping."
     }
   ]
 }
