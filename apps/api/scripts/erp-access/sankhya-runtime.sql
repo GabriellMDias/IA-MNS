@@ -26,7 +26,7 @@ GRANT SELECT ON {{ERP_OWNER}}.TGFVAR TO IA_MNS_RO;
 GRANT SELECT ON {{ERP_OWNER}}.AD_MOTIVODEV TO IA_MNS_RO;
 GRANT SELECT ON {{ERP_OWNER}}.AD_RESULTADO_LOTE TO IA_MNS_RO;
 -- Centros de resultado: values and hierarchy of the sales restriction by
--- result center (ADR-0037); awaits owner application (PH-36).
+-- result center (ADR-0037). See PH-36 for the required authorization.
 GRANT SELECT ON {{ERP_OWNER}}.TSICUS TO IA_MNS_RO;
 CREATE SYNONYM IA_MNS_RO.TGFPRO FOR {{ERP_OWNER}}.TGFPRO;
 CREATE SYNONYM IA_MNS_RO.TGFGRU FOR {{ERP_OWNER}}.TGFGRU;

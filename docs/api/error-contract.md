@@ -38,13 +38,23 @@ For a new code, determine its semantic owner, expected/unexpected category, publ
 
 ## Validation Errors
 
-The implemented validation response is `400 VALIDATION_FAILED` with the common envelope. Do not expose validator exceptions or echo submitted values. Structural validation is distinct from a valid request that conflicts with current domain state.
+The HTTP boundary maps these ordinary input failures to the common envelope with request correlation. Never echo submitted values or expose parser or validator exceptions.
+
+| Condition | HTTP status and code |
+| --- | --- |
+| Malformed or empty JSON, inconsistent content length, or schema validation failure | `400 VALIDATION_FAILED` |
+| Body exceeds the configured limit | `413 REQUEST_BODY_TOO_LARGE` |
+| Unsupported media type, including plain text | `415 UNSUPPORTED_MEDIA_TYPE` |
+
+Ordinary parsing can fail before authentication hooks run. After parsing, authenticate bearer-protected requests before field validation. Valid requests that conflict with current domain state retain their domain-specific failures. Unexpected handler and infrastructure errors still produce diagnostics at their owning boundary.
+
+The [WhatsApp webhook](../../apps/api/src/features/whatsapp/module.ts) has its own [provider errors](../../apps/api/src/features/whatsapp/errors.ts). A missing or invalid notification signature yields `401 WHATSAPP_SIGNATURE_INVALID` before JSON parsing. Malformed JSON with a valid signature yields `400 WHATSAPP_PAYLOAD_INVALID`. Refusing the subscription challenge yields `403 WHATSAPP_VERIFICATION_FAILED`.
 
 If field-level details become useful, add an explicit bounded schema to the canonical contract. Identify fields using a stable public request-path convention, never internal database/ORM paths; use stable reason codes where clients need to act and safe human text for explanation. Define multiple-failure bounds and unknown-field behavior. Returning every issue in an attacker-controlled payload must not create an unbounded response.
 
 ## Mapping and disclosure
 
-HTTP status conveys broad protocol meaning; public codes convey application semantics. The [generated registry](../generated/api/errors.md) is the current status mapping. Validation uses `400`, authentication `401`, permission denial `403`, absent/hidden resources `404`, state/version conflicts `409`, rate limiting `429`, unexpected failures `500`, and service unavailability `503` where declared.
+HTTP status conveys broad protocol meaning and public codes convey application semantics. The [generated registry](../generated/api/errors.md) is the current status mapping. Beyond the [input errors](#validation-errors), authentication uses `401`, permission denial `403`, absent/hidden resources `404`, state/version conflicts `409`, rate limiting `429`, unexpected failures `500`, and service unavailability `503` where declared.
 
 - Authentication and authorization failures follow their [security policies](../security/authentication.md). Avoid account enumeration and disclosure of hidden resource existence, cross-tenant data, claims, or policy internals. An absent and inaccessible resource may deliberately share `404`; test that behavior.
 - Expected domain conflicts, stale versions, and incompatible idempotency-key reuse are explicit outcomes. Distinguish safe replay from a conflicting new intent. They should not become internal incidents simply because code represents them as exceptions.

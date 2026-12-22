@@ -874,8 +874,8 @@ function notification(value: Record<string, unknown>) {
     ],
   };
 }
-function deliver(app: App, payload: object, signature?: string) {
-  const body = JSON.stringify(payload);
+function deliver(app: App, payload: object | string, signature?: string) {
+  const body = typeof payload === "string" ? payload : JSON.stringify(payload);
   return inject(app, {
     method: "POST",
     url: "/whatsapp/webhook",
@@ -1045,6 +1045,17 @@ it("lets owners alone link numbers and answers only linked, active people throug
       expect(forged.statusCode).toBe(401);
       expect(forged.json<ErrorBody>().error.code).toBe(
         "WHATSAPP_SIGNATURE_INVALID",
+      );
+      // The exact body must pass HMAC verification before JSON parsing.
+      const unsignedMalformed = await deliver(app, "{", "invalid");
+      expect(unsignedMalformed.statusCode).toBe(401);
+      expect(unsignedMalformed.json<ErrorBody>().error.code).toBe(
+        "WHATSAPP_SIGNATURE_INVALID",
+      );
+      const signedMalformed = await deliver(app, "{");
+      expect(signedMalformed.statusCode).toBe(400);
+      expect(signedMalformed.json<ErrorBody>().error.code).toBe(
+        "WHATSAPP_PAYLOAD_INVALID",
       );
       expect(await inbound(database)).toHaveLength(0);
 

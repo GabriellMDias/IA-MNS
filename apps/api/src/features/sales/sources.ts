@@ -1,5 +1,3 @@
-import type { SalesQuery } from "./domain.js";
-
 /**
  * The sales sources and what each one means. The person chooses the source in
  * the interface; the application never infers it from message text. "all" is
@@ -11,13 +9,13 @@ export type SalesSource = (typeof salesSources)[number];
 export type SourceSelection = SalesSource | "all";
 export const defaultSelection: SourceSelection = "sankhya";
 
-type Metric = SalesQuery["metric"];
+export type SalesMetric = "net_value" | "quantity" | "weight";
 export type SourceSemantics = Readonly<{
   label: string;
   /** Measures with reviewed reference SQL in this source. */
-  measures: readonly Metric[];
+  measures: readonly SalesMetric[];
   /** Answer wording of each supported measure. */
-  measureLabels: Readonly<Partial<Record<Metric, string>>>;
+  measureLabels: Readonly<Partial<Record<SalesMetric, string>>>;
   /** What a sale is in this source; always shown with its results. */
   basis: string;
   quantityNote: string;
@@ -68,7 +66,10 @@ export function sourcesOf(selection: SourceSelection): SalesSource[] {
   return selection === "all" ? [...salesSources] : [selection];
 }
 
-export function supportsMetric(source: SalesSource, metric: Metric): boolean {
+export function supportsMetric(
+  source: SalesSource,
+  metric: SalesMetric,
+): boolean {
   return sourceCatalog[source].measures.includes(metric);
 }
 

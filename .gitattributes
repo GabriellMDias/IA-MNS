@@ -1,1 +1,4 @@
 * text=auto eol=lf
+apps/web/src/generated/** linguist-generated=true
+packages/sdk/src/generated/** linguist-generated=true
+docs/generated/** linguist-generated=true

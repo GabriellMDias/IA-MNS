@@ -8,10 +8,14 @@ import {
 } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { configReference } from "../src/config.js";
+import { randomBytes } from "node:crypto";
+import { configReference, parseServerConfig } from "../src/config.js";
+import { generateIdentityKeys } from "../src/identity-keys.js";
+import { createDatabase } from "../src/database.js";
 import { publicErrorRegistry } from "../src/error-registry.js";
 import { apiModules } from "../src/modules.js";
 import { generateOpenApi } from "./openapi.js";
+import { assertModuleRoutes } from "./route-contracts.js";
 import { generateDatabaseReference } from "./database-reference.js";
 import { featureReferences } from "./feature-reference.js";
 import {
@@ -115,8 +119,31 @@ if (!write && obsoleteFeatures.length)
   );
 generated.push({
   path: resolve(root, "docs/generated/database/schema.md"),
-  content: await withMigratedDatabase(async (_runtimeUrl, migrationUrl) => {
+  content: await withMigratedDatabase(async (runtimeUrl, migrationUrl) => {
     await assertPrismaSchemaMatchesDatabase(migrationUrl);
+    const database = createDatabase(runtimeUrl);
+    try {
+      // Mount the conditional webhook alongside identity on the isolated
+      // database, with disposable keys and no deployment configuration.
+      await assertModuleRoutes(
+        apiModules,
+        database,
+        parseServerConfig({
+          ORION_ENV: "test",
+          ORION_DATABASE_URL: runtimeUrl,
+          IA_MNS_PUBLIC_ORIGIN: "http://localhost:5173",
+          ...generateIdentityKeys(),
+          IA_MNS_WHATSAPP_CHANNEL: "enabled",
+          WHATSAPP_PHONE_NUMBER_ID: "123456789",
+          WHATSAPP_ACCESS_TOKEN: randomBytes(32).toString("hex"),
+          WHATSAPP_APP_SECRET: randomBytes(32).toString("hex"),
+          WHATSAPP_VERIFY_TOKEN: randomBytes(32).toString("hex"),
+          WHATSAPP_GRAPH_BASE_URL: "http://127.0.0.1:9",
+        }),
+      );
+    } finally {
+      await database.$disconnect();
+    }
     return generateDatabaseReference(migrationUrl);
   }),
 });

@@ -5,8 +5,9 @@
   "props": [
     {
       "name": "answer",
-      "type": "ProductAnswer",
-      "meaning": "Generated SDK agent result: each criterion with the records or classification paths it resolved to, exclusions and the business rule of its relationship; counts per section, notes, the exact total and up to 200 products."
+      "type": "ProductAnswerData",
+      "meaning": "Generated SDK agent result: each criterion with the records or classification paths it resolved to, exclusions and the business rule of its relationship; counts per section, notes, the exact total and up to 200 products.",
+      "required": true
     }
   ],
   "states": [
@@ -28,9 +29,17 @@
   "scope": "feature-specific",
   "owner": "products",
   "category": "Data Display",
+  "avoid": "Use ProductOptions to request clarification before rendering resolved products.",
+  "responsive": "Check long classifications and the result table on narrow screens.",
   "id": "ProductAnswer",
   "exportName": "ProductAnswer",
   "metadataSource": "apps/web/src/features/products/components.docs.json",
+  "usages": [
+    {
+      "file": "apps/web/src/features/agent/page.tsx",
+      "url": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/agent/page.tsx"
+    }
+  ],
   "kind": "component",
   "sourceUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/products/results.tsx",
   "metadataUrl": "https://github.com/GabriellMDias/IA-MNS/blob/main/apps/web/src/features/products/components.docs.json"

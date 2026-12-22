@@ -6,7 +6,9 @@ import rateLimit from "@fastify/rate-limit";
 import pino from "pino";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
+import { parseServerConfig } from "../src/config.js";
 import type { RegisteredModule } from "../src/module.js";
+import { apiModules } from "../src/modules.js";
 import {
   framePolicy,
   loadWebBuild,
@@ -224,6 +226,57 @@ describe("same-origin web and API", () => {
     expect(favicon.headers["content-type"]).toBe("image/svg+xml");
     expect(favicon.headers["cache-control"]).toBe("no-cache");
     await app.close();
+  });
+
+  it("authenticates before field validation under /api and preserves the Sankhya form protocol", async () => {
+    const identity = apiModules.find((module) => module.name === "identity")!;
+    const { app, lifecycle } = createApp(logger(), undefined, {
+      modules: [
+        identity.activate({ config: parseServerConfig({ ORION_ENV: "test" }) }),
+      ],
+      web: { build: await loadWebBuild(root, "disabled"), embed: {} },
+    });
+    lifecycle.markReady();
+    try {
+      for (const url of [
+        "/api/identity/me",
+        "/api/identity/admin/groups/not-a-uuid",
+      ]) {
+        const anonymous = await app.inject({
+          method: "PATCH",
+          url,
+          payload: {},
+        });
+        expect(anonymous.statusCode, url).toBe(401);
+        expect(anonymous.json()).toMatchObject({
+          error: { code: "AUTHENTICATION_REQUIRED" },
+        });
+      }
+      // Anonymous requests count toward the existing reauthentication limit.
+      for (let attempt = 0; attempt <= 10; attempt++) {
+        const response = await app.inject({
+          method: "POST",
+          url: "/api/identity/me/reauthenticate",
+          payload: {},
+        });
+        expect(response.statusCode).toBe(attempt < 10 ? 401 : 429);
+      }
+      const form = await app.inject({
+        method: "POST",
+        url: "/api/identity/sankhya/callback",
+        headers: { "content-type": "text/plain" },
+        payload: "state=invalid",
+      });
+      expect(form.statusCode).toBe(415);
+      expect(form.json()).toMatchObject({
+        error: {
+          code: "UNSUPPORTED_MEDIA_TYPE",
+          message: "The request content type is not supported.",
+        },
+      });
+    } finally {
+      await app.close();
+    }
   });
 
   it("mounts module operations and health under /api and keeps root probes", async () => {

@@ -92,6 +92,17 @@ This checklist records {{NAME}}'s prerequisites that require a project-owner dec
 **Verification:** License files, the README, and publication metadata match the recorded decision.
 **Evidence / blocker:** No product license selected.
 
+## PH-07
+
+- [ ] **Approve the product's visual direction.**
+
+**Status:** pending. **Owner:** product owner or delegated design reviewer.
+**Dependency / trigger:** [PJ-06](implementation-plan.md#current-work), before implementing product screens. Independent API work and design studies may proceed.
+**Request and reason:** Review the [design brief](design/README.md), references and a representative screen. If the direction is undecided, compare three proposals of the same task, request revisions or combine ideas. Name the selected direction and constraints so contributors can follow a shared decision.
+**Configuration:** none. Use synthetic data and authorised assets.
+**Verification:** Explicit approval is captured in the [design record](design/README.md) with reviewer, date, selected direction and evidence. Confirm narrow and wide behaviour and keyboard access. Run `pnpm orion:check`.
+**Evidence / blocker:** No review recorded.
+
 ## New action template
 
 Allocate a new stable `PH-NN`; do not reuse existing IDs. Link it from the blocked or conditional plan task.

@@ -36,10 +36,20 @@
     "README.md": "tooling/project/templates/README.md.tmpl",
     "apps/api/src/modules.ts": "tooling/project/templates/api-modules.ts.tmpl",
     "apps/web/src/modules.tsx": "tooling/project/templates/web-modules.tsx.tmpl",
+    "apps/web/src/home.tsx": "tooling/project/templates/home.tsx.tmpl",
+    "apps/web/src/product-layout.tsx": "tooling/project/templates/product-layout.tsx.tmpl",
+    "apps/web/src/design/tokens.css": "tooling/project/templates/tokens.css.tmpl",
+    "apps/web/src/design/theme.css": "tooling/project/templates/theme.css.tmpl",
     "apps/web/src/assets/brand-mark.svg": "tooling/project/templates/brand-mark.svg",
     "apps/web/src/assets/brand-touch-icon.png": "tooling/project/templates/brand-touch-icon.png",
     "docs/project/implementation-plan.md": "tooling/project/templates/implementation-plan.md.tmpl",
-    "docs/project/human-actions.md": "tooling/project/templates/human-actions.md.tmpl"
+    "docs/project/human-actions.md": "tooling/project/templates/human-actions.md.tmpl",
+    "docs/project/adr/README.md": "tooling/project/templates/product-decisions.md.tmpl",
+    "docs/project/design/README.md": "tooling/project/templates/design/README.md.tmpl",
+    "docs/project/design/visual-identity.md": "tooling/project/templates/design/visual-identity.md.tmpl",
+    "docs/project/design/layout.md": "tooling/project/templates/design/layout.md.tmpl",
+    "docs/project/design/interaction-patterns.md": "tooling/project/templates/design/interaction-patterns.md.tmpl",
+    "docs/project/design/references/README.md": "tooling/project/templates/design/references/README.md.tmpl"
   },
   "workspaceScope": "@orion"
 }

@@ -33,4 +33,6 @@ Tool behavior changes over time. Reverify it against current official documentat
 
 ## Enforcement
 
+Use the [first module and handoff exercise](../first-module.md) to evaluate task discovery, verification and continuity across contributors. The [focused checks](../validation.md#focused-checks) route a change to its early feedback loop.
+
 `pnpm agents:check`, part of `pnpm validate`, rejects competing instruction files, requires the Gemini adapter to set exactly `context.fileName: ["AGENTS.md"]`, and fails when a root-to-directory instruction chain exceeds 32 KiB. `pnpm agents:test` exercises those rules against disposable Git repositories. The check cannot prove that a tool follows the instructions; review and the repository's executable validation remain the controls.

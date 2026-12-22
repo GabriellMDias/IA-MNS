@@ -2,7 +2,11 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { healthOperations } from "../src/health-contracts.js";
 import { publicErrorRegistry } from "../src/error-registry.js";
-import type { ApiModule, ApiOperation } from "../src/module.js";
+import {
+  requiresBearer,
+  type ApiModule,
+  type ApiOperation,
+} from "../src/module.js";
 import { apiModules } from "../src/modules.js";
 import prettier from "prettier";
 
@@ -81,9 +85,7 @@ export async function generateOpenApi(
       module.operations.map((operation) => ({
         operation,
         tag: module.tag,
-        authenticated:
-          operation.authentication === "bearer" ||
-          module.requires.includes("authentication"),
+        authenticated: requiresBearer(module, operation),
       })),
     ),
   ];
@@ -92,7 +94,7 @@ export async function generateOpenApi(
       throw new Error(`Duplicate operationId: ${operation.operationId}`);
     ids.add(operation.operationId);
     const path = operation.url.replace(/:([A-Za-z][A-Za-z0-9_]*)/g, "{$1}");
-    const schema = operation.schema;
+    const schema = { ...operation.schema.manualInput, ...operation.schema };
     const parameters: unknown[] = [];
     if (schema.params) {
       const params = asSchema(schema.params);
@@ -119,7 +121,13 @@ export async function generateOpenApi(
       for (const [name, field] of Object.entries(
         headers.properties as Record<string, unknown>,
       ))
-        parameters.push({ name, in: "header", required: true, schema: field });
+        parameters.push({
+          name,
+          in: "header",
+          required:
+            (headers.required as string[] | undefined)?.includes(name) ?? false,
+          schema: field,
+        });
     }
     const responses = Object.fromEntries(
       Object.entries(schema.response).map(([code, value]) => [

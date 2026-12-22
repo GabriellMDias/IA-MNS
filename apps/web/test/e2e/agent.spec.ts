@@ -512,6 +512,11 @@ test("conversation materials keep explicit upload consent and preferences in a r
   await page.getByRole("button", { name: "Adicionar à conversa" }).click();
   const list = page.getByRole("list", { name: "Anexos desta conversa" });
   await expect(list.getByRole("listitem")).toHaveCount(1);
+  const withAttachment = page.getByRole("button", {
+    name: "Anexos e preferências, 1 de 4 anexos",
+    exact: true,
+  });
+  await expect(withAttachment).toBeVisible();
   expect(uploads).toBe(1);
   await expect(list).toContainText("MNS (Sankhya)");
   await page
@@ -530,7 +535,7 @@ test("conversation materials keep explicit upload consent and preferences in a r
     page.getByRole("status").filter({ hasText: "Preferências salvas" }),
   ).toBeVisible();
   await page.reload();
-  await plus.click();
+  await withAttachment.click();
   await page.getByRole("button", { name: /^Preferências da conversa/ }).click();
   await expect(
     page.getByRole("combobox", { name: "Idioma", exact: true }),
@@ -544,7 +549,7 @@ test("conversation materials keep explicit upload consent and preferences in a r
     await page.evaluate((value) => {
       document.documentElement.dataset.theme = value;
     }, theme);
-    await plus.click();
+    await withAttachment.click();
     const mobilePopup = page.getByRole("dialog", {
       name: "Adicionar à conversa",
       exact: true,
@@ -569,9 +574,9 @@ test("conversation materials keep explicit upload consent and preferences in a r
       path: `test-results/materials-mobile-${theme}.png`,
     });
     await page.keyboard.press("Escape");
-    await expect(plus).toBeFocused();
+    await expect(withAttachment).toBeFocused();
   }
-  await plus.click();
+  await withAttachment.click();
   await page.getByRole("button", { name: /^Preferências da conversa/ }).click();
   await page
     .getByRole("combobox", { name: "Idioma", exact: true })
@@ -591,6 +596,7 @@ test("conversation materials keep explicit upload consent and preferences in a r
     .getByRole("button", { name: /^Remover relatorio-operacional/ })
     .click();
   await expect(list).toHaveCount(0);
+  await expect(plus).toBeVisible();
   await expectNoStoredUserData(page);
 });
 test("a prose follow-up preserves evidence without duplicating result cards across reload", async ({

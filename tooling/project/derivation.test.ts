@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -88,6 +88,14 @@ function git(cwd: string, ...args: string[]): string {
   }).trim();
 }
 
+function cli(cwd: string, ...args: string[]) {
+  return spawnSync(
+    process.execPath,
+    [join(repositoryRoot, "tooling/project/cli.ts"), ...args],
+    { cwd, encoding: "utf8" },
+  );
+}
+
 function write(root: string, path: string, content: string) {
   mkdirSync(dirname(resolve(root, path)), { recursive: true });
   writeFileSync(resolve(root, path), content);
@@ -139,7 +147,7 @@ const fixtureFiles: Record<string, string> = {
 };
 
 let fixtureCount = 0;
-function fixture(options: { releases?: unknown[] } = {}) {
+function fixture(options: { releases?: unknown[]; design?: boolean } = {}) {
   const base = join(sandbox, `case-${(fixtureCount += 1)}`);
   const canonicalBare = join(remotes, `orion${fixtureCount}`, "core");
   const productBare = join(remotes, `acme${fixtureCount}`, "ledger.git");
@@ -175,6 +183,31 @@ function fixture(options: { releases?: unknown[] } = {}) {
   );
   for (const [path, content] of Object.entries(fixtureFiles))
     write(seed, path, content);
+  if (options.design) {
+    const projectFiles = { ...fixtureContract.projectFiles } as Record<
+      string,
+      string
+    >;
+    for (const [path, template] of readDerivationContract(repositoryRoot)
+      .projectFiles) {
+      if (
+        path.startsWith("docs/project/design/") ||
+        (path.startsWith("apps/web/src/") && path.endsWith(".tsx"))
+      ) {
+        projectFiles[path] = template;
+        write(
+          seed,
+          template,
+          readFileSync(join(repositoryRoot, template), "utf8"),
+        );
+      }
+    }
+    write(
+      seed,
+      ".orion/derivation.json",
+      JSON.stringify({ ...fixtureContract, projectFiles }),
+    );
+  }
   write(
     seed,
     "apps/api/prisma/release-history.json",
@@ -435,8 +468,38 @@ void test("project templates render complete documents whose local links resolve
     manifest,
     "2026-09-29",
   );
-  for (const path of [projectPlanPath, projectHumanActionsPath, "README.md"])
+  for (const path of [
+    projectPlanPath,
+    projectHumanActionsPath,
+    "docs/project/adr/README.md",
+    "docs/project/design/README.md",
+    "docs/project/design/visual-identity.md",
+    "docs/project/design/layout.md",
+    "docs/project/design/interaction-patterns.md",
+    "docs/project/design/references/README.md",
+    "apps/web/src/design/tokens.css",
+    "apps/web/src/design/theme.css",
+    "apps/web/src/home.tsx",
+    "apps/web/src/product-layout.tsx",
+    "README.md",
+  ])
     assert.ok(rendered.has(path), `${path} is project-owned`);
+  const layout = String(rendered.get("apps/web/src/product-layout.tsx"));
+  assert.match(layout, /product-theme/);
+  assert.match(layout, /__ORION_INTERNAL_DOCS__/);
+  assert.match(layout, /useModuleNavigation/);
+  assert.match(
+    String(rendered.get("apps/web/src/home.tsx")),
+    /__PROJECT_NAME__/,
+  );
+  for (const [path, value] of rendered) {
+    if (path.startsWith("apps/web/src/") && typeof value === "string") {
+      assert.doesNotMatch(
+        value,
+        /site-header|home-panel|app-shell|#142f46|#185f9b|No product workflows|Compose new modules/i,
+      );
+    }
+  }
   for (const path of [
     "apps/web/src/documentation.tsx",
     "apps/web/src/generated/manifest.json",
@@ -507,6 +570,51 @@ void test("project templates render complete documents whose local links resolve
   }
 });
 
+void test("product design approval protects the first screen while allowing discovery", () => {
+  const repo = fixture({ design: true });
+  repo.init();
+  const record = "docs/project/design/README.md";
+  const original = readFileSync(join(repo.work, record), "utf8");
+  const errors = () => checkProvenance(repo.work).errors.join("\n");
+  write(
+    repo.work,
+    "apps/web/src/design/tokens.css",
+    ".product-theme { --ui-radius: 0; }\n",
+  );
+  write(
+    repo.work,
+    "apps/api/src/modules.ts",
+    "export const apiModules = [example];\n",
+  );
+  assert.equal(errors(), "");
+  const home = "apps/web/src/home.tsx";
+  const replacement =
+    "export function HomePage() { return <h1>Accounts</h1>; }\n";
+  write(repo.work, home, replacement);
+  // A changed local template cannot rewrite what was initialized.
+  write(repo.work, "tooling/project/templates/home.tsx.tmpl", replacement);
+  assert.match(errors(), /Approve the product design.*home\.tsx/);
+  const statusOnly = original.replace(
+    "**Status:** pending",
+    "**Status:** approved",
+  );
+  write(repo.work, record, statusOnly);
+  assert.match(errors(), /record the reviewer/);
+  const approved = statusOnly
+    .replace("**Approved by:** Pending", "**Approved by:** Product owner")
+    .replace("**Approved on:** Pending", "**Approved on:** 2026-12-15")
+    .replace(
+      "**Direction:** Pending",
+      "**Direction:** Compact accounts workspace",
+    );
+  write(repo.work, record, approved.replace("2026-12-15", "2026-02-30"));
+  assert.match(errors(), /valid YYYY-MM-DD/);
+  write(repo.work, record, approved);
+  assert.equal(errors(), "");
+  git(repo.work, "rm", "-fq", "--", record);
+  assert.match(errors(), /Cannot verify docs\/project\/design/);
+});
+
 void test("a dry run verifies preconditions and changes nothing", () => {
   const repo = fixture();
   const before = git(repo.work, "rev-parse", "HEAD");
@@ -518,6 +626,81 @@ void test("a dry run verifies preconditions and changes nothing", () => {
   assert.equal(git(repo.work, "status", "--porcelain"), "");
   assert.equal(git(repo.work, "remote"), "origin");
   assert.equal(repo.materialized.length, 0);
+});
+
+void test("the CLI rejects ambiguous options before writing, and warns about retained tags", () => {
+  const repo = fixture();
+  const command = [
+    "init-project",
+    "--name",
+    "Acme Ledger",
+    "--repository",
+    repo.product,
+  ];
+  git(repo.work, "tag", "v1.0.0");
+  const snapshot = () => [
+    git(repo.work, "rev-parse", "HEAD"),
+    git(repo.work, "write-tree"),
+    git(repo.work, "status", "--porcelain", "--untracked-files=all"),
+    git(repo.work, "remote", "-v"),
+    git(repo.work, "tag", "--list"),
+    readFileSync(join(repo.work, ".orion/project.json"), "utf8"),
+  ];
+  const before = snapshot();
+  for (const invalid of [
+    ["--apply=false"],
+    ["--apply=0"],
+    ["--apply", "false"],
+    ["--apply", "extra"],
+    ["--apply", "--apply"],
+    ["--name=Other", "--apply"],
+    ["--package-scope", "--apply"],
+  ]) {
+    const result = cli(repo.work, ...command, ...invalid);
+    assert.equal(result.status, 1, invalid.join(" "));
+    assert.match(result.stderr, /Usage:/);
+  }
+  for (const invalid of [
+    ["prune", "--apply=false"],
+    ["prune", "--apply", "false"],
+    ["prune", "--apply", "--apply"],
+    ["upstream", "--apply"],
+    ["status", "extra"],
+    ["record-baseline", "HEAD", "--apply"],
+  ]) {
+    const result = cli(repo.work, ...invalid);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Usage:/);
+  }
+  const preview = cli(repo.work, ...command);
+  assert.equal(preview.status, 0, preview.stderr);
+  assert.match(preview.stdout, /Warning: 1 local tag.*git clone --no-tags/);
+  assert.deepEqual(snapshot(), before);
+  repo.init();
+  assert.equal(git(repo.work, "tag", "--list"), "v1.0.0");
+});
+
+void test("initialization and cleanup preserve ignored and untracked local work", () => {
+  const repo = fixture();
+  const directory = fixtureContract.foundationOnly[0];
+  const note = `${directory}/local.txt`;
+  write(repo.work, ".git/info/exclude", "local.txt\n");
+  write(repo.work, note, "local\n");
+  const before = git(repo.work, "write-tree");
+  refusal(() => repo.init(), /Untracked or ignored files/);
+  assert.equal(git(repo.work, "write-tree"), before);
+  assert.equal(readFileSync(join(repo.work, note), "utf8"), "local\n");
+  assert.equal(readManifest(repo.work).kind, "foundation");
+  rmSync(join(repo.work, note));
+  repo.init();
+  write(repo.work, `${directory}/notes.txt`, "untracked\n");
+  const refused = cli(repo.work, "prune", "--apply");
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /Untracked or ignored files/);
+  assert.equal(
+    readFileSync(join(repo.work, directory, "notes.txt"), "utf8"),
+    "untracked\n",
+  );
 });
 
 void test("initialization preserves ancestry, records provenance, and protects the foundation", () => {
@@ -1237,7 +1420,67 @@ void test("upgrade merges are pruned of reintroduced foundation-only content and
   assert.throws(() =>
     git(repo.work, "merge", "--no-ff", "--no-edit", "orion-upstream/main"),
   );
-  const actions = pruneProject(repo.work).join("\n");
+  const before = git(repo.work, "ls-files", "--stage");
+  const preview = cli(repo.work, "prune");
+  assert.equal(preview.status, 0, preview.stderr);
+  assert.match(preview.stdout, /Would remove foundation-only paths/);
+  assert.match(preview.stdout, /Would rename @orion references/);
+  assert.equal(git(repo.work, "ls-files", "--stage"), before);
+  assert.ok(
+    existsSync(
+      join(repo.work, "apps/api/src/features/sample-reference/routes.ts"),
+    ),
+  );
+  assert.match(
+    readFileSync(join(repo.work, "apps/web/src/extra.ts"), "utf8"),
+    /@orion\/sdk/,
+  );
+  // Changes after preview must be caught before modifying the index, even
+  // inside an incoming directory that also has a modify/delete conflict.
+  const module = "apps/api/src/features/sample-reference/module.ts";
+  const routes = "apps/api/src/features/sample-reference/routes.ts";
+  const note = "apps/api/src/features/sample-reference/local.txt";
+  const extra = "apps/web/src/extra.ts";
+  write(repo.work, ".git/info/exclude", "local.txt\n");
+  write(repo.work, note, "ignored\n");
+  refusal(() => pruneProject(repo.work, true), /Untracked or ignored files/);
+  assert.equal(readFileSync(join(repo.work, note), "utf8"), "ignored\n");
+  rmSync(join(repo.work, note));
+  for (const [path, pattern] of [
+    [module, /Local edits/],
+    [extra, /would stage local edits/],
+  ] as const) {
+    const original = readFileSync(join(repo.work, path), "utf8");
+    write(repo.work, path, original + "// local\n");
+    refusal(() => pruneProject(repo.work, true), pattern);
+    assert.equal(
+      readFileSync(join(repo.work, path), "utf8"),
+      original + "// local\n",
+    );
+    assert.equal(git(repo.work, "ls-files", "--stage"), before);
+    write(repo.work, path, original);
+  }
+  write(repo.work, routes, "// staged work\n");
+  git(repo.work, "add", "--", routes);
+  const staged = git(repo.work, "ls-files", "--stage");
+  refusal(() => pruneProject(repo.work, true), /Staged content/);
+  assert.equal(git(repo.work, "ls-files", "--stage"), staged);
+  assert.equal(
+    readFileSync(join(repo.work, routes), "utf8"),
+    "// staged work\n",
+  );
+  git(
+    repo.work,
+    "restore",
+    "--source=MERGE_HEAD",
+    "--staged",
+    "--worktree",
+    "--",
+    routes,
+  );
+  const applied = cli(repo.work, "prune", "--apply");
+  assert.equal(applied.status, 0, applied.stderr);
+  const actions = applied.stdout;
   assert.match(
     actions,
     /Removed foundation-only paths: apps\/api\/src\/features\/sample-reference/,
@@ -1306,7 +1549,7 @@ void test("pruning preserves unresolved shared files and project-owned files for
   const before = preservedPaths.map((path) =>
     readFileSync(join(repo.work, path), "utf8"),
   );
-  const actions = pruneProject(repo.work).join("\n");
+  const actions = pruneProject(repo.work, true).join("\n");
   assert.equal(git(repo.work, "ls-files", "--unmerged"), conflicts);
   assert.deepEqual(
     preservedPaths.map((path) => readFileSync(join(repo.work, path), "utf8")),
@@ -1324,7 +1567,7 @@ void test("pruning preserves unresolved shared files and project-owned files for
     '{\n  "name": "acme-ledger",\n  "private": true\n}\n',
   );
   git(repo.work, "add", "package.json", "apps/web/src/api-client.ts");
-  pruneProject(repo.work);
+  pruneProject(repo.work, true);
   assert.equal(
     git(repo.work, "show", ":apps/web/src/api-client.ts"),
     'import "@acme-ledger/sdk";',
@@ -1371,7 +1614,7 @@ void test("pruning refuses to delete a recorded durable migration before changin
   );
   git(repo.work, "add", "--all");
   const index = git(repo.work, "write-tree");
-  refusal(() => pruneProject(repo.work), /recorded durable migration/);
+  refusal(() => pruneProject(repo.work, true), /recorded durable migration/);
   assert.equal(git(repo.work, "write-tree"), index);
   assert.ok(existsSync(join(repo.work, `${migrationPath}/migration.sql`)));
   assert.ok(existsSync(join(repo.work, "docs/implementation-plan.md")));
@@ -1395,11 +1638,27 @@ void test("pruning refuses linked paths before deleting outside the checkout", (
       foundationOnly: [...fixtureContract.foundationOnly, "linked/content"],
     }),
   );
-  refusal(() => pruneProject(repo.work), /linked repository path/);
+  refusal(() => pruneProject(repo.work, true), /linked repository path/);
   assert.equal(
     readFileSync(join(outside, "content/keep.txt"), "utf8"),
     "outside data\n",
   );
+});
+
+void test("pruning never treats a product branch as a foundation upgrade", () => {
+  const repo = fixture();
+  repo.init();
+  const path = "docs/implementation-plan.md";
+  git(repo.work, "switch", "--quiet", "-c", "product-work");
+  write(repo.work, path, "# Product work\n");
+  git(repo.work, "add", "--", path);
+  git(repo.work, "commit", "--quiet", "--message", "Product plan");
+  git(repo.work, "switch", "--quiet", "main");
+  git(repo.work, "merge", "--no-ff", "--no-commit", "product-work");
+  const index = git(repo.work, "write-tree");
+  refusal(() => pruneProject(repo.work, true), /active upgrade merge/);
+  assert.equal(git(repo.work, "write-tree"), index);
+  assert.equal(readFileSync(join(repo.work, path), "utf8"), "# Product work\n");
 });
 
 void test("project validation rejects foundation-only content and the foundation package scope", () => {
@@ -1417,7 +1676,7 @@ void test("project validation rejects foundation-only content and the foundation
   );
   assert.match(
     errors,
-    /apps\/web\/src\/extra\.ts still reference the foundation package scope @orion; run pnpm orion:prune to rename them to @acme-ledger/,
+    /apps\/web\/src\/extra\.ts still reference the foundation package scope @orion; rename them to @acme-ledger.*pnpm orion:prune/,
   );
   rmSync(join(repo.work, projectPlanPath));
   assert.match(
@@ -1425,7 +1684,15 @@ void test("project validation rejects foundation-only content and the foundation
     /implementation-plan\.md: missing project-owned document/,
   );
   git(repo.work, "checkout", "--", projectPlanPath);
-  pruneProject(repo.work);
+  refusal(() => pruneProject(repo.work, true), /active upgrade merge/);
+  assert.equal(
+    readFileSync(join(repo.work, "docs/implementation-plan.md"), "utf8"),
+    "# Orion plan\n",
+  );
+  git(repo.work, "rm", "-q", "-f", "--", "docs/implementation-plan.md");
+  write(repo.work, "apps/web/src/extra.ts", 'import "@acme-ledger/sdk";\n');
+  git(repo.work, "restore", "--staged", "--worktree", "--", "package.json");
+  git(repo.work, "add", "--", "apps/web/src/extra.ts");
   assert.deepEqual(checkProvenance(repo.work).errors, []);
 });
 

@@ -14,6 +14,8 @@ import { componentDependencies, isComponentMetadata } from "./components.mjs";
 
 const run = promisify(execFile);
 const generatedRoot = "apps/web/src/generated";
+export const isSchemaMetadata = (name) =>
+  /^apps\/api\/prisma\/metadata\/[^/]+\.json$/.test(name);
 const fixedSources = [
   ".orion/project.json",
   "docs/generated/api/openapi.json",
@@ -24,7 +26,7 @@ const fixedSources = [
   "apps/web/src/documentation/examples.tsx",
 ];
 
-export async function readSources(root) {
+export async function readSources(root, { usageSources } = {}) {
   const { stdout } = await run(
     "git",
     ["ls-files", "--cached", "--others", "--exclude-standard", "-z"],
@@ -33,10 +35,16 @@ export async function readSources(root) {
   const names = new Set([
     ...documentationPaths(stdout.split("\0").filter(Boolean)),
     ...stdout.split("\0").filter(isComponentMetadata),
+    ...stdout
+      .split("\0")
+      .filter((name) =>
+        /^apps\/web\/src\/documentation\/recipes\/[^/]+\.tsx$/.test(name),
+      ),
+    ...stdout.split("\0").filter(isSchemaMetadata),
     ...fixedSources,
   ]);
   const sources = new Map();
-  async function readSource(name) {
+  async function readSource(name, destination = sources) {
     try {
       await lstat(path.join(root, name));
     } catch (error) {
@@ -52,7 +60,7 @@ export async function readSources(root) {
       if ((await lstat(path.join(root, parent))).isSymbolicLink())
         throw new Error(`Symlink is not a documentation input: ${name}`);
     }
-    sources.set(name, await readFile(path.join(root, name), "utf8"));
+    destination.set(name, await readFile(path.join(root, name), "utf8"));
   }
   for (const name of [...names].sort()) await readSource(name);
   const available = new Set(stdout.split("\0").filter(Boolean));
@@ -70,6 +78,14 @@ export async function readSources(root) {
       throw new Error(`Missing component source: ${name}`);
     pending.push(...componentDependencies(name, sources.get(name), available));
   }
+  // The inventory inspects private product JSX separately. Only its matched
+  // paths may reach the portal, never the implementation text.
+  if (usageSources)
+    for (const name of available) {
+      if (!/^apps\/web\/src\/(?!generated\/).+\.[jt]sx?$/.test(name)) continue;
+      if (sources.has(name)) usageSources.set(name, sources.get(name));
+      else await readSource(name, usageSources);
+    }
   return sources;
 }
 

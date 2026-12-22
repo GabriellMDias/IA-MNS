@@ -66,7 +66,9 @@ API contract versions are independent of application releases, SDK package versi
 
 ## Mechanical Enforcement
 
-`pnpm references:check` verifies generated OpenAPI and SDK alignment with current executable sources; it does **not** prove compatibility with historical consumers. Current server/browser tests protect the implemented contract. Follow [release and evolution](../database/release-evolution.md#review-api-and-temporary-compatibility) when a real external or independently deployed consumer activates historical obligations.
+`pnpm references:check` verifies generated OpenAPI and SDK alignment with current executable sources and checks [module registration and anonymous access](../../apps/api/README.md#modules). Current server/browser tests protect the implemented contract. Historical consumer compatibility needs a separate baseline. Follow [release and evolution](../database/release-evolution.md#review-api-and-temporary-compatibility) when a real external or independently deployed consumer activates historical obligations.
+
+When upgrading a project that relied on implicit JSON conversion or discarded fields, exercise representative payloads against [the current validation rules](principles.md#validation). Send declared JSON types and fields, handle [input failures](error-contract.md#validation-errors) as client errors, and check clients that made optional headers mandatory. Review any supported legacy consumers before deploying stricter input handling.
 
 Retain the actual released contract as a comparison baseline when needed. Structural comparison should detect removed operations, required fields, types, enum/union changes, and response changes. It complements semantic review of defaults, permissions, errors, ordering, side effects, and retry behavior. A historical snapshot is evidence, not a replacement authoring source.
 

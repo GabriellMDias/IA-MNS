@@ -1,0 +1,929 @@
+[
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-quantity-total",
+    "title": "MNS (Sankhya): quantity / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL",
+    "anchor": "complete-sql",
+    "text": "Complete SQL\nWITH ELIGIBLE_CONTROLS AS (\n  SELECT DISTINCT ITE.CONTROLE\n  FROM TGFCAB CAB\n  JOIN TGFITE ITE ON ITE.NUNOTA = CAB.NUNOTA\n  JOIN TGFPRO PRO ON PRO.CODPROD = ITE.CODPROD\n  WHERE CAB.DTNEG >= TO_DATE(:startDate, 'YYYY-MM-DD')\n    AND CAB.DTNEG < TO_DATE(:endDate, 'YYYY-MM-DD') + 1\n    AND CAB.STATUSNOTA = 'L'\n    AND PRO.USOPROD IN ('M','R')\n    AND PRO.CODGRUPOPROD NOT IN (85007003)\n    AND CAB.CODTIPOPER NOT IN (1002,915,9599,905,575,930,568,515,450,460,1006,1008)\n    AND (:productSearch IS NULL OR REGEXP_LIKE(\n  REGEXP_REPLACE(TRANSLATE(UPPER(PRO.DESCRPROD), 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ', 'AAAAAEEEEIIIIOOOOOUUUUC'), '[[:space:]]+', ' '),\n  :productPattern))\n)\n, VENDAS AS (SELECT DISTINCT\n         CAB.NUNOTA,\n         ORIO.NUNOTAORIG AS \"NR_UNI_ORIG\",\n         CAB.CODTIPVENDA TIPNEG,\n\t    (CASE WHEN TOP.BONIFICACAO = 'S' AND CAB.TIPMOV = 'V' THEN 'B' ELSE CAB.TIPMOV END) TIPMOV,\n         /*NVL(DEST.NUNOTA,CAB.NUNOTA) AS \"NR_UNI_DEST\",*/\n         CAB.NUMNOTA AS \"NR_NOTA\",\n         CAB2.NUMNOTA AS \"NR_NOTA_ORIGEM\",\n         (CASE\n             WHEN CAB.TIPMOV = 'P'\n             THEN\n                'PEDIDO'\n             ELSE\n                (CASE WHEN CAB.TIPMOV = 'V' AND TOP.BONIFICACAO <> 'S' THEN 'VENDA' \n\t\t\tWHEN CAB.TIPMOV = 'V' AND TOP.BONIFICACAO = 'S' THEN 'VENDA BONIFICADA'\n\t\t\tELSE 'DEVOLUCAO' END)\n          END)\n            AS \"TIPO_MOV\",\n         (CASE\n             WHEN DEST.NUNOTA IS NULL AND CAB.TIPMOV = 'P' THEN 'NÃO FATURADO'\n             ELSE 'FATURADO'\n          END)\n            AS \"STATUS\",\n         (CASE WHEN CAB.STATUSNOTA = 'L' THEN 'SIM' ELSE 'NÃO' END)\n            AS CONFIRMADO,\n         (CASE\n             WHEN DEST.NUNOTA IS NULL AND CAB.TIPMOV = 'P' THEN 'RED'\n             ELSE 'BLUE'\n          END)\n            AS FGCOLOR,\n         CAB.CODEMP AS \"CODEMP\",\n         EMP.RAZAOSOCIAL,\n         ITE.AD_CODPROJ AS \"CODSETOR\",\n         PRJ.IDENTIFICACAO AS \"SETOR\",\n         CAB.DTNEG AS \"DTNEG\",\n         CAB.CODPARC AS \"CODPARC\",\n         PAR.NOMEPARC AS \"PARCEIRO\",\n         CAB.DTMOV AS \"DT_MOV\",\n         CAB.DTFATUR DT_FATURAMENTO,\n         CAB.CODVEND || '-' || VEN.APELIDO AS \"VENDEDOR\",\n         ITE.VLRUNIT * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRUNIT\",\n           (ITE.VLRTOT - ITE.VLRDESC)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRBRUTO\",\n         CASE\n            WHEN NVL(AJI.AD_VLRUNITFIN, 0) != 0 THEN \n                NVL(AJI.AD_VLRUNITFIN, 0)\n            ELSE\n                NVL (ITE.AD_PRECOAJUSTADO, 0) \n         END AS \"VLRUNITAJUSTADO\",\n         CASE\n            WHEN NVL(AJI.AD_VLRTOTFIN, 0) != 0 THEN\n                NVL (AJI.AD_VLRTOTFIN, 0)\n            ELSE\n                NVL (ITE.AD_TOTALAJUSTADO, 0)\n         END AS \"TOTALAJUSTADO\",\n           NVL (ITE.AD_VLRTOTALBONIFI, 0)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"BONIFICACAO\",\n           (  (CASE\n                  WHEN NVL(AJI.AD_VLRTOTFIN, 0) != 0 THEN AJI.AD_VLRTOTFIN\n                  WHEN NVL(ITE.AD_TOTALAJUSTADO, 0) != 0 THEN ITE.AD_TOTALAJUSTADO\n                  ELSE (ITE.VLRTOT - ITE.VLRDESC)\n               END)\n            - NVL (ITE.AD_VLRTOTALBONIFI, 0))\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRLIQUIDO\",\n         ITE.QTDNEG * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"QTDNEG\",\n         PRO.PESOLIQ AS \"PESOPROD\",\n           (ITE.QTDNEG * PRO.PESOLIQ)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"PESOTOTAL\",\n         ITE.CODPROD AS \"CODPROD\",\n         PRO.DESCRPROD AS \"PRODUTO\",\n         PRO.CODGRUPOPROD AS \"GRUPO\",\n         GRU.DESCRGRUPOPROD AS \"GRUPOPROD\",\n         GRUP.DESCRGRUPOPROD AS \"GRUPOPAI\",\n         ITE.CONTROLE AS \"CONTROLE\",\n         ITE.CODVOL AS \"VOLUME\",\n         CAB.CODTIPOPER || ' - ' || TOP.DESCROPER AS \"OPERACAO\",\n         DEV.DESCMOTIVO AS MOTIVODEV,\n\t\t(CASE WHEN ITE.AD_DESTPROD = 'D' THEN 'DESCARTE'\n               WHEN ITE.AD_DESTPROD = 'V' THEN 'REVENDA'\n               WHEN ITE.AD_DESTPROD = 'R' THEN 'RETORNO'\n               WHEN ITE.AD_DESTPROD = 'N' THEN 'NÃO SE APLICA' END) AS DEST_PROD,\n         CAST (\n              CAST (NVL (ITE.QTDNEG, 0) AS DECIMAL (38, 9))\n            - CAST (NVL (ITE.QTDENTREGUE, 0) AS DECIMAL (38, 9)) AS FLOAT)\n            AS \"QTDPENDENTE\",\n         CAB.ORDEMCARGA,\n         (CASE WHEN CAB.TIPMOV = 'D' THEN 0 ELSE NVL (ITE.AD_VLRFRETEITEM, 0) END) AS FRETE_UNT,\n         (CASE WHEN CAB.TIPMOV = 'D' THEN 0 ELSE NVL (ITE.AD_VLREMBALAGEM, 0) END) AS EMBALAGEM,\n            LOT.NOMEPARC,\n            LOT.COMPRADOR,\n            LOT.PROJETOCOM\n    FROM TGFCAB CAB\n         JOIN TGFTOP TOP\n            ON (CAB.CODTIPOPER = TOP.CODTIPOPER AND CAB.DHTIPOPER = TOP.DHALTER)\n         JOIN TGFVEN VEN ON (VEN.CODVEND = CAB.CODVEND)\n         JOIN TGFITE ITE ON (ITE.NUNOTA = CAB.NUNOTA)\n         JOIN TGFPAR PAR ON (PAR.CODPARC = CAB.CODPARC)\n         JOIN TGFPRO PRO ON (PRO.CODPROD = ITE.CODPROD)\n         JOIN TGFGRU GRU ON (GRU.CODGRUPOPROD = PRO.CODGRUPOPROD)\n         JOIN TGFGRU GRUP ON (GRUP.CODGRUPOPROD = GRU.CODGRUPAI)\n         JOIN TSIEMP EMP ON (EMP.CODEMP = CAB.CODEMP)\n         LEFT JOIN TCSPRJ PRJ ON (PRJ.CODPROJ = ITE.AD_CODPROJ)\n         LEFT JOIN TGFVAR DEST\n            ON (    DEST.NUNOTAORIG = ITE.NUNOTA\n                AND DEST.SEQUENCIAORIG = ITE.SEQUENCIA)\n         LEFT JOIN TGFVAR ORIO\n            ON (ORIO.NUNOTA = ITE.NUNOTA AND ORIO.SEQUENCIA = ITE.SEQUENCIA)\n         LEFT JOIN TGFCAB CAB2\n            ON (    ORIO.NUNOTAORIG = CAB2.NUNOTA\n                AND ORIO.SEQUENCIA = ITE.SEQUENCIA)\n         LEFT JOIN AD_MOTIVODEV DEV ON (DEV.CODMOTIVO = ITE.AD_CODMOTIVO)\n         LEFT JOIN\n         (  SELECT LOT.CONTROLE,\n                   LOT.NOMEPARC,\n                   MAX (LOT.CODCOMP) AS CODCOMP,\n                   LOT.PROJETOCOM,\n                   LOT.COMPRADOR\n              FROM (SELECT LOT.CONTROLE,\n                           PAR.NOMEPARC,\n                           LOT.CODVEND AS CODCOMP,\n                           PRJ.IDENTIFICACAO AS PROJETOCOM,\n                           COM.APELIDO AS COMPRADOR\n                      FROM AD_RESULTADO_LOTE LOT\n                           JOIN TGFCAB CAB ON TO_CHAR (CAB.NUNOTA) = LOT.CONTROLE\n                           JOIN TGFPAR PAR ON (PAR.CODPARC = CAB.CODPARC AND LOT.CODPARC = CAB.CODPARC)\n                           JOIN TCSPRJ PRJ ON PRJ.CODPROJ = CAB.CODPROJ\n                           JOIN TGFVEN COM ON CAB.CODVEND = COM.CODVEND\n                     WHERE EXISTS (SELECT 1 FROM ELIGIBLE_CONTROLS EC WHERE EC.CONTROLE = LOT.CONTROLE)) LOT\n          GROUP BY LOT.CONTROLE,\n                   LOT.NOMEPARC,\n                   LOT.PROJETOCOM,\n                   LOT.COMPRADOR) LOT\n            ON (LOT.CONTROLE = ITE.CONTROLE)\n        LEFT JOIN TGFVAR AJV ON (AJV.NUNOTAORIG = CAB.NUNOTA AND AJV.SEQUENCIA = ITE.SEQUENCIA)\n        LEFT JOIN TGFCAB AJC ON (AJC.NUNOTA = AJV.NUNOTA AND AJC.CODTIPOPER IN (450, 460))\n        LEFT JOIN TGFITE AJI ON (AJI.NUNOTA = AJC.NUNOTA AND AJI.SEQUENCIA = ITE.SEQUENCIA)\n   WHERE     CAB.DTNEG >= TO_DATE(:startDate, 'YYYY-MM-DD')\n         AND CAB.DTNEG < TO_DATE(:endDate, 'YYYY-MM-DD') + 1\n         AND PRO.USOPROD IN ('M','R')\n         AND CAB.CODTIPOPER NOT IN (1002,\n                                    915,\n                                    9599,\n                                    905,\n                                    575,930,568,515,450,460, 1006, 1008)\n         AND (CAB.STATUSNOTA = 'L')\n\t\tAND PRO.CODGRUPOPROD NOT IN (85007003)\n\n         AND (:productSearch IS NULL OR REGEXP_LIKE(\n  REGEXP_REPLACE(TRANSLATE(UPPER(PRO.DESCRPROD), 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ', 'AAAAAEEEEIIIIOOOOOUUUUC'), '[[:space:]]+', ' '),\n  :productPattern))\n\t\t--AND ORIO.NUNOTAORIG <> 1301858\n\n)\n\n, FILTERED AS (\n  SELECT * FROM VENDAS\n  WHERE TIPMOV = 'V'\n)\n    SELECT 'total' AS PERIOD, CAST(NULL AS VARCHAR2(4000)) AS PRODUCT, VOLUME AS UNIT,\n      TO_CHAR(NVL(SUM(QTDNEG), 0), 'FM99999999999999999999999999999999999990D000000000', 'NLS_NUMERIC_CHARACTERS=''.,''') AS VALUE,\n      COUNT(CASE WHEN PESOPROD IS NULL OR PESOPROD <= 0 THEN 1 END) AS MISSING_WEIGHT\n    FROM FILTERED GROUP BY 'total', CAST(NULL AS VARCHAR2(4000)), VOLUME\n    HAVING COUNT(*) > 0\n    ORDER BY PERIOD, PRODUCT, UNIT FETCH FIRST 501 ROWS ONLY\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-quantity-total",
+    "title": "MNS (Sankhya): quantity / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Diagnose a difference",
+    "anchor": "diagnose-a-difference",
+    "text": "Diagnose a difference\nMatch the source, dates, measure, grouping, product selection and effective permission scope before comparing figures. A comparison runs this same SQL again with the comparison dates. The SQL above deliberately shows the unrestricted reference; the filters page documents the extra predicates a restricted request receives.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-month_product",
+    "title": "MNS (Sankhya): weight / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "MNS (Sankhya): weight / month_product",
+    "anchor": "mns-sankhya-weight--month_product",
+    "text": "MNS (Sankhya): weight / month_product\n[Sales and all filters](sales.md) · [Feature catalog](../../../features/README.md)\nThis is the complete SQL emitted by the production compiler for the plan below, without a semantic product selection or a permission restriction. The portal offers a local SQL download and copy action. Bind the parameters before running it in your database client; the portal only reads static documentation.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-month_product",
+    "title": "MNS (Sankhya): weight / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Example plan",
+    "anchor": "example-plan",
+    "text": "Example plan\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"metric\": \"weight\",\n  \"groupBy\": \"month_product\",\n  \"comparison\": \"none\"\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-month_product",
+    "title": "MNS (Sankhya): weight / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Bound parameters",
+    "anchor": "bound-parameters",
+    "text": "Bound parameters\nNamed Oracle binds:\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"productPattern\": null\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-month_product",
+    "title": "MNS (Sankhya): weight / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL",
+    "anchor": "complete-sql",
+    "text": "Complete SQL\nWITH ELIGIBLE_CONTROLS AS (\n  SELECT DISTINCT ITE.CONTROLE\n  FROM TGFCAB CAB\n  JOIN TGFITE ITE ON ITE.NUNOTA = CAB.NUNOTA\n  JOIN TGFPRO PRO ON PRO.CODPROD = ITE.CODPROD\n  WHERE CAB.DTNEG >= TO_DATE(:startDate, 'YYYY-MM-DD')\n    AND CAB.DTNEG < TO_DATE(:endDate, 'YYYY-MM-DD') + 1\n    AND CAB.STATUSNOTA = 'L'\n    AND PRO.USOPROD IN ('M','R')\n    AND PRO.CODGRUPOPROD NOT IN (85007003)\n    AND CAB.CODTIPOPER NOT IN (1002,915,9599,905,575,930,568,515,450,460,1006,1008)\n    AND (:productSearch IS NULL OR REGEXP_LIKE(\n  REGEXP_REPLACE(TRANSLATE(UPPER(PRO.DESCRPROD), 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ', 'AAAAAEEEEIIIIOOOOOUUUUC'), '[[:space:]]+', ' '),\n  :productPattern))\n)\n, VENDAS AS (SELECT DISTINCT\n         CAB.NUNOTA,\n         ORIO.NUNOTAORIG AS \"NR_UNI_ORIG\",\n         CAB.CODTIPVENDA TIPNEG,\n\t    (CASE WHEN TOP.BONIFICACAO = 'S' AND CAB.TIPMOV = 'V' THEN 'B' ELSE CAB.TIPMOV END) TIPMOV,\n         /*NVL(DEST.NUNOTA,CAB.NUNOTA) AS \"NR_UNI_DEST\",*/\n         CAB.NUMNOTA AS \"NR_NOTA\",\n         CAB2.NUMNOTA AS \"NR_NOTA_ORIGEM\",\n         (CASE\n             WHEN CAB.TIPMOV = 'P'\n             THEN\n                'PEDIDO'\n             ELSE\n                (CASE WHEN CAB.TIPMOV = 'V' AND TOP.BONIFICACAO <> 'S' THEN 'VENDA' \n\t\t\tWHEN CAB.TIPMOV = 'V' AND TOP.BONIFICACAO = 'S' THEN 'VENDA BONIFICADA'\n\t\t\tELSE 'DEVOLUCAO' END)\n          END)\n            AS \"TIPO_MOV\",\n         (CASE\n             WHEN DEST.NUNOTA IS NULL AND CAB.TIPMOV = 'P' THEN 'NÃO FATURADO'\n             ELSE 'FATURADO'\n          END)\n            AS \"STATUS\",\n         (CASE WHEN CAB.STATUSNOTA = 'L' THEN 'SIM' ELSE 'NÃO' END)\n            AS CONFIRMADO,\n         (CASE\n             WHEN DEST.NUNOTA IS NULL AND CAB.TIPMOV = 'P' THEN 'RED'\n             ELSE 'BLUE'\n          END)\n            AS FGCOLOR,\n         CAB.CODEMP AS \"CODEMP\",\n         EMP.RAZAOSOCIAL,\n         ITE.AD_CODPROJ AS \"CODSETOR\",\n         PRJ.IDENTIFICACAO AS \"SETOR\",\n         CAB.DTNEG AS \"DTNEG\",\n         CAB.CODPARC AS \"CODPARC\",\n         PAR.NOMEPARC AS \"PARCEIRO\",\n         CAB.DTMOV AS \"DT_MOV\",\n         CAB.DTFATUR DT_FATURAMENTO,\n         CAB.CODVEND || '-' || VEN.APELIDO AS \"VENDEDOR\",\n         ITE.VLRUNIT * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRUNIT\",\n           (ITE.VLRTOT - ITE.VLRDESC)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRBRUTO\",\n         CASE\n            WHEN NVL(AJI.AD_VLRUNITFIN, 0) != 0 THEN \n                NVL(AJI.AD_VLRUNITFIN, 0)\n            ELSE\n                NVL (ITE.AD_PRECOAJUSTADO, 0) \n         END AS \"VLRUNITAJUSTADO\",\n         CASE\n            WHEN NVL(AJI.AD_VLRTOTFIN, 0) != 0 THEN\n                NVL (AJI.AD_VLRTOTFIN, 0)\n            ELSE\n                NVL (ITE.AD_TOTALAJUSTADO, 0)\n         END AS \"TOTALAJUSTADO\",\n           NVL (ITE.AD_VLRTOTALBONIFI, 0)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"BONIFICACAO\",\n           (  (CASE\n                  WHEN NVL(AJI.AD_VLRTOTFIN, 0) != 0 THEN AJI.AD_VLRTOTFIN\n                  WHEN NVL(ITE.AD_TOTALAJUSTADO, 0) != 0 THEN ITE.AD_TOTALAJUSTADO\n                  ELSE (ITE.VLRTOT - ITE.VLRDESC)\n               END)\n            - NVL (ITE.AD_VLRTOTALBONIFI, 0))\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRLIQUIDO\",\n         ITE.QTDNEG * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"QTDNEG\",\n         PRO.PESOLIQ AS \"PESOPROD\",\n           (ITE.QTDNEG * PRO.PESOLIQ)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"PESOTOTAL\",\n         ITE.CODPROD AS \"CODPROD\",\n         PRO.DESCRPROD AS \"PRODUTO\",\n         PRO.CODGRUPOPROD AS \"GRUPO\",\n         GRU.DESCRGRUPOPROD AS \"GRUPOPROD\",\n         GRUP.DESCRGRUPOPROD AS \"GRUPOPAI\",\n         ITE.CONTROLE AS \"CONTROLE\",\n         ITE.CODVOL AS \"VOLUME\",\n         CAB.CODTIPOPER || ' - ' || TOP.DESCROPER AS \"OPERACAO\",\n         DEV.DESCMOTIVO AS MOTIVODEV,\n\t\t(CASE WHEN ITE.AD_DESTPROD = 'D' THEN 'DESCARTE'\n               WHEN ITE.AD_DESTPROD = 'V' THEN 'REVENDA'\n               WHEN ITE.AD_DESTPROD = 'R' THEN 'RETORNO'\n               WHEN ITE.AD_DESTPROD = 'N' THEN 'NÃO SE APLICA' END) AS DEST_PROD,\n         CAST (\n              CAST (NVL (ITE.QTDNEG, 0) AS DECIMAL (38, 9))\n            - CAST (NVL (ITE.QTDENTREGUE, 0) AS DECIMAL (38, 9)) AS FLOAT)\n            AS \"QTDPENDENTE\",\n         CAB.ORDEMCARGA,\n         (CASE WHEN CAB.TIPMOV = 'D' THEN 0 ELSE NVL (ITE.AD_VLRFRETEITEM, 0) END) AS FRETE_UNT,\n         (CASE WHEN CAB.TIPMOV = 'D' THEN 0 ELSE NVL (ITE.AD_VLREMBALAGEM, 0) END) AS EMBALAGEM,\n            LOT.NOMEPARC,\n            LOT.COMPRADOR,\n            LOT.PROJETOCOM\n    FROM TGFCAB CAB\n         JOIN TGFTOP TOP\n            ON (CAB.CODTIPOPER = TOP.CODTIPOPER AND CAB.DHTIPOPER = TOP.DHALTER)\n         JOIN TGFVEN VEN ON (VEN.CODVEND = CAB.CODVEND)\n         JOIN TGFITE ITE ON (ITE.NUNOTA = CAB.NUNOTA)\n         JOIN TGFPAR PAR ON (PAR.CODPARC = CAB.CODPARC)\n         JOIN TGFPRO PRO ON (PRO.CODPROD = ITE.CODPROD)\n         JOIN TGFGRU GRU ON (GRU.CODGRUPOPROD = PRO.CODGRUPOPROD)\n         JOIN TGFGRU GRUP ON (GRUP.CODGRUPOPROD = GRU.CODGRUPAI)\n         JOIN TSIEMP EMP ON (EMP.CODEMP = CAB.CODEMP)\n         LEFT JOIN TCSPRJ PRJ ON (PRJ.CODPROJ = ITE.AD_CODPROJ)\n         LEFT JOIN TGFVAR DEST\n            ON (    DEST.NUNOTAORIG = ITE.NUNOTA\n                AND DEST.SEQUENCIAORIG = ITE.SEQUENCIA)\n         LEFT JOIN TGFVAR ORIO\n            ON (ORIO.NUNOTA = ITE.NUNOTA AND ORIO.SEQUENCIA = ITE.SEQUENCIA)\n         LEFT JOIN TGFCAB CAB2\n            ON (    ORIO.NUNOTAORIG = CAB2.NUNOTA\n                AND ORIO.SEQUENCIA = ITE.SEQUENCIA)\n         LEFT JOIN AD_MOTIVODEV DEV ON (DEV.CODMOTIVO = ITE.AD_CODMOTIVO)\n         LEFT JOIN\n         (  SELECT LOT.CONTROLE,\n                   LOT.NOMEPARC,\n                   MAX (LOT.CODCOMP) AS CODCOMP,\n                   LOT.PROJETOCOM,\n                   LOT.COMPRADOR\n              FROM (SELECT LOT.CONTROLE,\n                           PAR.NOMEPARC,\n                           LOT.CODVEND AS CODCOMP,\n                           PRJ.IDENTIFICACAO AS PROJETOCOM,\n                           COM.APELIDO AS COMPRADOR\n                      FROM AD_RESULTADO_LOTE LOT\n                           JOIN TGFCAB CAB ON TO_CHAR (CAB.NUNOTA) = LOT.CONTROLE\n                           JOIN TGFPAR PAR ON (PAR.CODPARC = CAB.CODPARC AND LOT.CODPARC = CAB.CODPARC)\n                           JOIN TCSPRJ PRJ ON PRJ.CODPROJ = CAB.CODPROJ\n                           JOIN TGFVEN COM ON CAB.CODVEND = COM.CODVEND\n                     WHERE EXISTS (SELECT 1 FROM ELIGIBLE_CONTROLS EC WHERE EC.CONTROLE = LOT.CONTROLE)) LOT\n          GROUP BY LOT.CONTROLE,\n                   LOT.NOMEPARC,\n                   LOT.PROJETOCOM,\n                   LOT.COMPRADOR) LOT\n            ON (LOT.CONTROLE = ITE.CONTROLE)\n        LEFT JOIN TGFVAR AJV ON (AJV.NUNOTAORIG = CAB.NUNOTA AND AJV.SEQUENCIA = ITE.SEQUENCIA)\n        LEFT JOIN TGFCAB AJC ON (AJC.NUNOTA = AJV.NUNOTA AND AJC.CODTIPOPER IN (450, 460))\n        LEFT JOIN TGFITE AJI ON (AJI.NUNOTA = AJC.NUNOTA AND AJI.SEQUENCIA = ITE.SEQUENCIA)\n   WHERE     CAB.DTNEG >= TO_DATE(:startDate, 'YYYY-MM-DD')\n         AND CAB.DTNEG < TO_DATE(:endDate, 'YYYY-MM-DD') + 1\n         AND PRO.USOPROD IN ('M','R')\n         AND CAB.CODTIPOPER NOT IN (1002,\n                                    915,\n                                    9599,\n                                    905,\n                                    575,930,568,515,450,460, 1006, 1008)\n         AND (CAB.STATUSNOTA = 'L')\n\t\tAND PRO.CODGRUPOPROD NOT IN (85007003)\n\n         AND (:productSearch IS NULL OR REGEXP_LIKE(\n  REGEXP_REPLACE(TRANSLATE(UPPER(PRO.DESCRPROD), 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ', 'AAAAAEEEEIIIIOOOOOUUUUC'), '[[:space:]]+', ' '),\n  :productPattern))\n\t\t--AND ORIO.NUNOTAORIG <> 1301858\n\n)\n\n, FILTERED AS (\n  SELECT * FROM VENDAS\n  WHERE TIPMOV = 'V'\n)\n    SELECT TO_CHAR(DTNEG, 'YYYY-MM') AS PERIOD, TO_CHAR(CODPROD) || ' - ' || PRODUTO AS PRODUCT, 'PESOLIQ' AS UNIT,\n      TO_CHAR(NVL(SUM(PESOTOTAL), 0), 'FM99999999999999999999999999999999999990D000000000', 'NLS_NUMERIC_CHARACTERS=''.,''') AS VALUE,\n      COUNT(CASE WHEN PESOPROD IS NULL OR PESOPROD <= 0 THEN 1 END) AS MISSING_WEIGHT\n    FROM FILTERED GROUP BY TO_CHAR(DTNEG, 'YYYY-MM'), TO_CHAR(CODPROD) || ' - ' || PRODUTO, 'PESOLIQ'\n    HAVING COUNT(*) > 0\n    ORDER BY PERIOD, PRODUCT, UNIT FETCH FIRST 501 ROWS ONLY\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-month_product",
+    "title": "MNS (Sankhya): weight / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Diagnose a difference",
+    "anchor": "diagnose-a-difference",
+    "text": "Diagnose a difference\nMatch the source, dates, measure, grouping, product selection and effective permission scope before comparing figures. A comparison runs this same SQL again with the comparison dates. The SQL above deliberately shows the unrestricted reference; the filters page documents the extra predicates a restricted request receives.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-month",
+    "title": "MNS (Sankhya): weight / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "MNS (Sankhya): weight / month",
+    "anchor": "mns-sankhya-weight--month",
+    "text": "MNS (Sankhya): weight / month\n[Sales and all filters](sales.md) · [Feature catalog](../../../features/README.md)\nThis is the complete SQL emitted by the production compiler for the plan below, without a semantic product selection or a permission restriction. The portal offers a local SQL download and copy action. Bind the parameters before running it in your database client; the portal only reads static documentation.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-month",
+    "title": "MNS (Sankhya): weight / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Example plan",
+    "anchor": "example-plan",
+    "text": "Example plan\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"metric\": \"weight\",\n  \"groupBy\": \"month\",\n  \"comparison\": \"none\"\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-month",
+    "title": "MNS (Sankhya): weight / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Bound parameters",
+    "anchor": "bound-parameters",
+    "text": "Bound parameters\nNamed Oracle binds:\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"productPattern\": null\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-month",
+    "title": "MNS (Sankhya): weight / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL",
+    "anchor": "complete-sql",
+    "text": "Complete SQL\nWITH ELIGIBLE_CONTROLS AS (\n  SELECT DISTINCT ITE.CONTROLE\n  FROM TGFCAB CAB\n  JOIN TGFITE ITE ON ITE.NUNOTA = CAB.NUNOTA\n  JOIN TGFPRO PRO ON PRO.CODPROD = ITE.CODPROD\n  WHERE CAB.DTNEG >= TO_DATE(:startDate, 'YYYY-MM-DD')\n    AND CAB.DTNEG < TO_DATE(:endDate, 'YYYY-MM-DD') + 1\n    AND CAB.STATUSNOTA = 'L'\n    AND PRO.USOPROD IN ('M','R')\n    AND PRO.CODGRUPOPROD NOT IN (85007003)\n    AND CAB.CODTIPOPER NOT IN (1002,915,9599,905,575,930,568,515,450,460,1006,1008)\n    AND (:productSearch IS NULL OR REGEXP_LIKE(\n  REGEXP_REPLACE(TRANSLATE(UPPER(PRO.DESCRPROD), 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ', 'AAAAAEEEEIIIIOOOOOUUUUC'), '[[:space:]]+', ' '),\n  :productPattern))\n)\n, VENDAS AS (SELECT DISTINCT\n         CAB.NUNOTA,\n         ORIO.NUNOTAORIG AS \"NR_UNI_ORIG\",\n         CAB.CODTIPVENDA TIPNEG,\n\t    (CASE WHEN TOP.BONIFICACAO = 'S' AND CAB.TIPMOV = 'V' THEN 'B' ELSE CAB.TIPMOV END) TIPMOV,\n         /*NVL(DEST.NUNOTA,CAB.NUNOTA) AS \"NR_UNI_DEST\",*/\n         CAB.NUMNOTA AS \"NR_NOTA\",\n         CAB2.NUMNOTA AS \"NR_NOTA_ORIGEM\",\n         (CASE\n             WHEN CAB.TIPMOV = 'P'\n             THEN\n                'PEDIDO'\n             ELSE\n                (CASE WHEN CAB.TIPMOV = 'V' AND TOP.BONIFICACAO <> 'S' THEN 'VENDA' \n\t\t\tWHEN CAB.TIPMOV = 'V' AND TOP.BONIFICACAO = 'S' THEN 'VENDA BONIFICADA'\n\t\t\tELSE 'DEVOLUCAO' END)\n          END)\n            AS \"TIPO_MOV\",\n         (CASE\n             WHEN DEST.NUNOTA IS NULL AND CAB.TIPMOV = 'P' THEN 'NÃO FATURADO'\n             ELSE 'FATURADO'\n          END)\n            AS \"STATUS\",\n         (CASE WHEN CAB.STATUSNOTA = 'L' THEN 'SIM' ELSE 'NÃO' END)\n            AS CONFIRMADO,\n         (CASE\n             WHEN DEST.NUNOTA IS NULL AND CAB.TIPMOV = 'P' THEN 'RED'\n             ELSE 'BLUE'\n          END)\n            AS FGCOLOR,\n         CAB.CODEMP AS \"CODEMP\",\n         EMP.RAZAOSOCIAL,\n         ITE.AD_CODPROJ AS \"CODSETOR\",\n         PRJ.IDENTIFICACAO AS \"SETOR\",\n         CAB.DTNEG AS \"DTNEG\",\n         CAB.CODPARC AS \"CODPARC\",\n         PAR.NOMEPARC AS \"PARCEIRO\",\n         CAB.DTMOV AS \"DT_MOV\",\n         CAB.DTFATUR DT_FATURAMENTO,\n         CAB.CODVEND || '-' || VEN.APELIDO AS \"VENDEDOR\",\n         ITE.VLRUNIT * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRUNIT\",\n           (ITE.VLRTOT - ITE.VLRDESC)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRBRUTO\",\n         CASE\n            WHEN NVL(AJI.AD_VLRUNITFIN, 0) != 0 THEN \n                NVL(AJI.AD_VLRUNITFIN, 0)\n            ELSE\n                NVL (ITE.AD_PRECOAJUSTADO, 0) \n         END AS \"VLRUNITAJUSTADO\",\n         CASE\n            WHEN NVL(AJI.AD_VLRTOTFIN, 0) != 0 THEN\n                NVL (AJI.AD_VLRTOTFIN, 0)\n            ELSE\n                NVL (ITE.AD_TOTALAJUSTADO, 0)\n         END AS \"TOTALAJUSTADO\",\n           NVL (ITE.AD_VLRTOTALBONIFI, 0)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"BONIFICACAO\",\n           (  (CASE\n                  WHEN NVL(AJI.AD_VLRTOTFIN, 0) != 0 THEN AJI.AD_VLRTOTFIN\n                  WHEN NVL(ITE.AD_TOTALAJUSTADO, 0) != 0 THEN ITE.AD_TOTALAJUSTADO\n                  ELSE (ITE.VLRTOT - ITE.VLRDESC)\n               END)\n            - NVL (ITE.AD_VLRTOTALBONIFI, 0))\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRLIQUIDO\",\n         ITE.QTDNEG * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"QTDNEG\",\n         PRO.PESOLIQ AS \"PESOPROD\",\n           (ITE.QTDNEG * PRO.PESOLIQ)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"PESOTOTAL\",\n         ITE.CODPROD AS \"CODPROD\",\n         PRO.DESCRPROD AS \"PRODUTO\",\n         PRO.CODGRUPOPROD AS \"GRUPO\",\n         GRU.DESCRGRUPOPROD AS \"GRUPOPROD\",\n         GRUP.DESCRGRUPOPROD AS \"GRUPOPAI\",\n         ITE.CONTROLE AS \"CONTROLE\",\n         ITE.CODVOL AS \"VOLUME\",\n         CAB.CODTIPOPER || ' - ' || TOP.DESCROPER AS \"OPERACAO\",\n         DEV.DESCMOTIVO AS MOTIVODEV,\n\t\t(CASE WHEN ITE.AD_DESTPROD = 'D' THEN 'DESCARTE'\n               WHEN ITE.AD_DESTPROD = 'V' THEN 'REVENDA'\n               WHEN ITE.AD_DESTPROD = 'R' THEN 'RETORNO'\n               WHEN ITE.AD_DESTPROD = 'N' THEN 'NÃO SE APLICA' END) AS DEST_PROD,\n         CAST (\n              CAST (NVL (ITE.QTDNEG, 0) AS DECIMAL (38, 9))\n            - CAST (NVL (ITE.QTDENTREGUE, 0) AS DECIMAL (38, 9)) AS FLOAT)\n            AS \"QTDPENDENTE\",\n         CAB.ORDEMCARGA,\n         (CASE WHEN CAB.TIPMOV = 'D' THEN 0 ELSE NVL (ITE.AD_VLRFRETEITEM, 0) END) AS FRETE_UNT,\n         (CASE WHEN CAB.TIPMOV = 'D' THEN 0 ELSE NVL (ITE.AD_VLREMBALAGEM, 0) END) AS EMBALAGEM,\n            LOT.NOMEPARC,\n            LOT.COMPRADOR,\n            LOT.PROJETOCOM\n    FROM TGFCAB CAB\n         JOIN TGFTOP TOP\n            ON (CAB.CODTIPOPER = TOP.CODTIPOPER AND CAB.DHTIPOPER = TOP.DHALTER)\n         JOIN TGFVEN VEN ON (VEN.CODVEND = CAB.CODVEND)\n         JOIN TGFITE ITE ON (ITE.NUNOTA = CAB.NUNOTA)\n         JOIN TGFPAR PAR ON (PAR.CODPARC = CAB.CODPARC)\n         JOIN TGFPRO PRO ON (PRO.CODPROD = ITE.CODPROD)\n         JOIN TGFGRU GRU ON (GRU.CODGRUPOPROD = PRO.CODGRUPOPROD)\n         JOIN TGFGRU GRUP ON (GRUP.CODGRUPOPROD = GRU.CODGRUPAI)\n         JOIN TSIEMP EMP ON (EMP.CODEMP = CAB.CODEMP)\n         LEFT JOIN TCSPRJ PRJ ON (PRJ.CODPROJ = ITE.AD_CODPROJ)\n         LEFT JOIN TGFVAR DEST\n            ON (    DEST.NUNOTAORIG = ITE.NUNOTA\n                AND DEST.SEQUENCIAORIG = ITE.SEQUENCIA)\n         LEFT JOIN TGFVAR ORIO\n            ON (ORIO.NUNOTA = ITE.NUNOTA AND ORIO.SEQUENCIA = ITE.SEQUENCIA)\n         LEFT JOIN TGFCAB CAB2\n            ON (    ORIO.NUNOTAORIG = CAB2.NUNOTA\n                AND ORIO.SEQUENCIA = ITE.SEQUENCIA)\n         LEFT JOIN AD_MOTIVODEV DEV ON (DEV.CODMOTIVO = ITE.AD_CODMOTIVO)\n         LEFT JOIN\n         (  SELECT LOT.CONTROLE,\n                   LOT.NOMEPARC,\n                   MAX (LOT.CODCOMP) AS CODCOMP,\n                   LOT.PROJETOCOM,\n                   LOT.COMPRADOR\n              FROM (SELECT LOT.CONTROLE,\n                           PAR.NOMEPARC,\n                           LOT.CODVEND AS CODCOMP,\n                           PRJ.IDENTIFICACAO AS PROJETOCOM,\n                           COM.APELIDO AS COMPRADOR\n                      FROM AD_RESULTADO_LOTE LOT\n                           JOIN TGFCAB CAB ON TO_CHAR (CAB.NUNOTA) = LOT.CONTROLE\n                           JOIN TGFPAR PAR ON (PAR.CODPARC = CAB.CODPARC AND LOT.CODPARC = CAB.CODPARC)\n                           JOIN TCSPRJ PRJ ON PRJ.CODPROJ = CAB.CODPROJ\n                           JOIN TGFVEN COM ON CAB.CODVEND = COM.CODVEND\n                     WHERE EXISTS (SELECT 1 FROM ELIGIBLE_CONTROLS EC WHERE EC.CONTROLE = LOT.CONTROLE)) LOT\n          GROUP BY LOT.CONTROLE,\n                   LOT.NOMEPARC,\n                   LOT.PROJETOCOM,\n                   LOT.COMPRADOR) LOT\n            ON (LOT.CONTROLE = ITE.CONTROLE)\n        LEFT JOIN TGFVAR AJV ON (AJV.NUNOTAORIG = CAB.NUNOTA AND AJV.SEQUENCIA = ITE.SEQUENCIA)\n        LEFT JOIN TGFCAB AJC ON (AJC.NUNOTA = AJV.NUNOTA AND AJC.CODTIPOPER IN (450, 460))\n        LEFT JOIN TGFITE AJI ON (AJI.NUNOTA = AJC.NUNOTA AND AJI.SEQUENCIA = ITE.SEQUENCIA)\n   WHERE     CAB.DTNEG >= TO_DATE(:startDate, 'YYYY-MM-DD')\n         AND CAB.DTNEG < TO_DATE(:endDate, 'YYYY-MM-DD') + 1\n         AND PRO.USOPROD IN ('M','R')\n         AND CAB.CODTIPOPER NOT IN (1002,\n                                    915,\n                                    9599,\n                                    905,\n                                    575,930,568,515,450,460, 1006, 1008)\n         AND (CAB.STATUSNOTA = 'L')\n\t\tAND PRO.CODGRUPOPROD NOT IN (85007003)\n\n         AND (:productSearch IS NULL OR REGEXP_LIKE(\n  REGEXP_REPLACE(TRANSLATE(UPPER(PRO.DESCRPROD), 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ', 'AAAAAEEEEIIIIOOOOOUUUUC'), '[[:space:]]+', ' '),\n  :productPattern))\n\t\t--AND ORIO.NUNOTAORIG <> 1301858\n\n)\n\n, FILTERED AS (\n  SELECT * FROM VENDAS\n  WHERE TIPMOV = 'V'\n)\n    SELECT TO_CHAR(DTNEG, 'YYYY-MM') AS PERIOD, CAST(NULL AS VARCHAR2(4000)) AS PRODUCT, 'PESOLIQ' AS UNIT,\n      TO_CHAR(NVL(SUM(PESOTOTAL), 0), 'FM99999999999999999999999999999999999990D000000000', 'NLS_NUMERIC_CHARACTERS=''.,''') AS VALUE,\n      COUNT(CASE WHEN PESOPROD IS NULL OR PESOPROD <= 0 THEN 1 END) AS MISSING_WEIGHT\n    FROM FILTERED GROUP BY TO_CHAR(DTNEG, 'YYYY-MM'), CAST(NULL AS VARCHAR2(4000)), 'PESOLIQ'\n    HAVING COUNT(*) > 0\n    ORDER BY PERIOD, PRODUCT, UNIT FETCH FIRST 501 ROWS ONLY\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-month",
+    "title": "MNS (Sankhya): weight / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Diagnose a difference",
+    "anchor": "diagnose-a-difference",
+    "text": "Diagnose a difference\nMatch the source, dates, measure, grouping, product selection and effective permission scope before comparing figures. A comparison runs this same SQL again with the comparison dates. The SQL above deliberately shows the unrestricted reference; the filters page documents the extra predicates a restricted request receives.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-product",
+    "title": "MNS (Sankhya): weight / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "MNS (Sankhya): weight / product",
+    "anchor": "mns-sankhya-weight--product",
+    "text": "MNS (Sankhya): weight / product\n[Sales and all filters](sales.md) · [Feature catalog](../../../features/README.md)\nThis is the complete SQL emitted by the production compiler for the plan below, without a semantic product selection or a permission restriction. The portal offers a local SQL download and copy action. Bind the parameters before running it in your database client; the portal only reads static documentation.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-product",
+    "title": "MNS (Sankhya): weight / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Example plan",
+    "anchor": "example-plan",
+    "text": "Example plan\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"metric\": \"weight\",\n  \"groupBy\": \"product\",\n  \"comparison\": \"none\"\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-product",
+    "title": "MNS (Sankhya): weight / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Bound parameters",
+    "anchor": "bound-parameters",
+    "text": "Bound parameters\nNamed Oracle binds:\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"productPattern\": null\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-product",
+    "title": "MNS (Sankhya): weight / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL",
+    "anchor": "complete-sql",
+    "text": "Complete SQL\nWITH ELIGIBLE_CONTROLS AS (\n  SELECT DISTINCT ITE.CONTROLE\n  FROM TGFCAB CAB\n  JOIN TGFITE ITE ON ITE.NUNOTA = CAB.NUNOTA\n  JOIN TGFPRO PRO ON PRO.CODPROD = ITE.CODPROD\n  WHERE CAB.DTNEG >= TO_DATE(:startDate, 'YYYY-MM-DD')\n    AND CAB.DTNEG < TO_DATE(:endDate, 'YYYY-MM-DD') + 1\n    AND CAB.STATUSNOTA = 'L'\n    AND PRO.USOPROD IN ('M','R')\n    AND PRO.CODGRUPOPROD NOT IN (85007003)\n    AND CAB.CODTIPOPER NOT IN (1002,915,9599,905,575,930,568,515,450,460,1006,1008)\n    AND (:productSearch IS NULL OR REGEXP_LIKE(\n  REGEXP_REPLACE(TRANSLATE(UPPER(PRO.DESCRPROD), 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ', 'AAAAAEEEEIIIIOOOOOUUUUC'), '[[:space:]]+', ' '),\n  :productPattern))\n)\n, VENDAS AS (SELECT DISTINCT\n         CAB.NUNOTA,\n         ORIO.NUNOTAORIG AS \"NR_UNI_ORIG\",\n         CAB.CODTIPVENDA TIPNEG,\n\t    (CASE WHEN TOP.BONIFICACAO = 'S' AND CAB.TIPMOV = 'V' THEN 'B' ELSE CAB.TIPMOV END) TIPMOV,\n         /*NVL(DEST.NUNOTA,CAB.NUNOTA) AS \"NR_UNI_DEST\",*/\n         CAB.NUMNOTA AS \"NR_NOTA\",\n         CAB2.NUMNOTA AS \"NR_NOTA_ORIGEM\",\n         (CASE\n             WHEN CAB.TIPMOV = 'P'\n             THEN\n                'PEDIDO'\n             ELSE\n                (CASE WHEN CAB.TIPMOV = 'V' AND TOP.BONIFICACAO <> 'S' THEN 'VENDA' \n\t\t\tWHEN CAB.TIPMOV = 'V' AND TOP.BONIFICACAO = 'S' THEN 'VENDA BONIFICADA'\n\t\t\tELSE 'DEVOLUCAO' END)\n          END)\n            AS \"TIPO_MOV\",\n         (CASE\n             WHEN DEST.NUNOTA IS NULL AND CAB.TIPMOV = 'P' THEN 'NÃO FATURADO'\n             ELSE 'FATURADO'\n          END)\n            AS \"STATUS\",\n         (CASE WHEN CAB.STATUSNOTA = 'L' THEN 'SIM' ELSE 'NÃO' END)\n            AS CONFIRMADO,\n         (CASE\n             WHEN DEST.NUNOTA IS NULL AND CAB.TIPMOV = 'P' THEN 'RED'\n             ELSE 'BLUE'\n          END)\n            AS FGCOLOR,\n         CAB.CODEMP AS \"CODEMP\",\n         EMP.RAZAOSOCIAL,\n         ITE.AD_CODPROJ AS \"CODSETOR\",\n         PRJ.IDENTIFICACAO AS \"SETOR\",\n         CAB.DTNEG AS \"DTNEG\",\n         CAB.CODPARC AS \"CODPARC\",\n         PAR.NOMEPARC AS \"PARCEIRO\",\n         CAB.DTMOV AS \"DT_MOV\",\n         CAB.DTFATUR DT_FATURAMENTO,\n         CAB.CODVEND || '-' || VEN.APELIDO AS \"VENDEDOR\",\n         ITE.VLRUNIT * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRUNIT\",\n           (ITE.VLRTOT - ITE.VLRDESC)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRBRUTO\",\n         CASE\n            WHEN NVL(AJI.AD_VLRUNITFIN, 0) != 0 THEN \n                NVL(AJI.AD_VLRUNITFIN, 0)\n            ELSE\n                NVL (ITE.AD_PRECOAJUSTADO, 0) \n         END AS \"VLRUNITAJUSTADO\",\n         CASE\n            WHEN NVL(AJI.AD_VLRTOTFIN, 0) != 0 THEN\n                NVL (AJI.AD_VLRTOTFIN, 0)\n            ELSE\n                NVL (ITE.AD_TOTALAJUSTADO, 0)\n         END AS \"TOTALAJUSTADO\",\n           NVL (ITE.AD_VLRTOTALBONIFI, 0)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"BONIFICACAO\",\n           (  (CASE\n                  WHEN NVL(AJI.AD_VLRTOTFIN, 0) != 0 THEN AJI.AD_VLRTOTFIN\n                  WHEN NVL(ITE.AD_TOTALAJUSTADO, 0) != 0 THEN ITE.AD_TOTALAJUSTADO\n                  ELSE (ITE.VLRTOT - ITE.VLRDESC)\n               END)\n            - NVL (ITE.AD_VLRTOTALBONIFI, 0))\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRLIQUIDO\",\n         ITE.QTDNEG * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"QTDNEG\",\n         PRO.PESOLIQ AS \"PESOPROD\",\n           (ITE.QTDNEG * PRO.PESOLIQ)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"PESOTOTAL\",\n         ITE.CODPROD AS \"CODPROD\",\n         PRO.DESCRPROD AS \"PRODUTO\",\n         PRO.CODGRUPOPROD AS \"GRUPO\",\n         GRU.DESCRGRUPOPROD AS \"GRUPOPROD\",\n         GRUP.DESCRGRUPOPROD AS \"GRUPOPAI\",\n         ITE.CONTROLE AS \"CONTROLE\",\n         ITE.CODVOL AS \"VOLUME\",\n         CAB.CODTIPOPER || ' - ' || TOP.DESCROPER AS \"OPERACAO\",\n         DEV.DESCMOTIVO AS MOTIVODEV,\n\t\t(CASE WHEN ITE.AD_DESTPROD = 'D' THEN 'DESCARTE'\n               WHEN ITE.AD_DESTPROD = 'V' THEN 'REVENDA'\n               WHEN ITE.AD_DESTPROD = 'R' THEN 'RETORNO'\n               WHEN ITE.AD_DESTPROD = 'N' THEN 'NÃO SE APLICA' END) AS DEST_PROD,\n         CAST (\n              CAST (NVL (ITE.QTDNEG, 0) AS DECIMAL (38, 9))\n            - CAST (NVL (ITE.QTDENTREGUE, 0) AS DECIMAL (38, 9)) AS FLOAT)\n            AS \"QTDPENDENTE\",\n         CAB.ORDEMCARGA,\n         (CASE WHEN CAB.TIPMOV = 'D' THEN 0 ELSE NVL (ITE.AD_VLRFRETEITEM, 0) END) AS FRETE_UNT,\n         (CASE WHEN CAB.TIPMOV = 'D' THEN 0 ELSE NVL (ITE.AD_VLREMBALAGEM, 0) END) AS EMBALAGEM,\n            LOT.NOMEPARC,\n            LOT.COMPRADOR,\n            LOT.PROJETOCOM\n    FROM TGFCAB CAB\n         JOIN TGFTOP TOP\n            ON (CAB.CODTIPOPER = TOP.CODTIPOPER AND CAB.DHTIPOPER = TOP.DHALTER)\n         JOIN TGFVEN VEN ON (VEN.CODVEND = CAB.CODVEND)\n         JOIN TGFITE ITE ON (ITE.NUNOTA = CAB.NUNOTA)\n         JOIN TGFPAR PAR ON (PAR.CODPARC = CAB.CODPARC)\n         JOIN TGFPRO PRO ON (PRO.CODPROD = ITE.CODPROD)\n         JOIN TGFGRU GRU ON (GRU.CODGRUPOPROD = PRO.CODGRUPOPROD)\n         JOIN TGFGRU GRUP ON (GRUP.CODGRUPOPROD = GRU.CODGRUPAI)\n         JOIN TSIEMP EMP ON (EMP.CODEMP = CAB.CODEMP)\n         LEFT JOIN TCSPRJ PRJ ON (PRJ.CODPROJ = ITE.AD_CODPROJ)\n         LEFT JOIN TGFVAR DEST\n            ON (    DEST.NUNOTAORIG = ITE.NUNOTA\n                AND DEST.SEQUENCIAORIG = ITE.SEQUENCIA)\n         LEFT JOIN TGFVAR ORIO\n            ON (ORIO.NUNOTA = ITE.NUNOTA AND ORIO.SEQUENCIA = ITE.SEQUENCIA)\n         LEFT JOIN TGFCAB CAB2\n            ON (    ORIO.NUNOTAORIG = CAB2.NUNOTA\n                AND ORIO.SEQUENCIA = ITE.SEQUENCIA)\n         LEFT JOIN AD_MOTIVODEV DEV ON (DEV.CODMOTIVO = ITE.AD_CODMOTIVO)\n         LEFT JOIN\n         (  SELECT LOT.CONTROLE,\n                   LOT.NOMEPARC,\n                   MAX (LOT.CODCOMP) AS CODCOMP,\n                   LOT.PROJETOCOM,\n                   LOT.COMPRADOR\n              FROM (SELECT LOT.CONTROLE,\n                           PAR.NOMEPARC,\n                           LOT.CODVEND AS CODCOMP,\n                           PRJ.IDENTIFICACAO AS PROJETOCOM,\n                           COM.APELIDO AS COMPRADOR\n                      FROM AD_RESULTADO_LOTE LOT\n                           JOIN TGFCAB CAB ON TO_CHAR (CAB.NUNOTA) = LOT.CONTROLE\n                           JOIN TGFPAR PAR ON (PAR.CODPARC = CAB.CODPARC AND LOT.CODPARC = CAB.CODPARC)\n                           JOIN TCSPRJ PRJ ON PRJ.CODPROJ = CAB.CODPROJ\n                           JOIN TGFVEN COM ON CAB.CODVEND = COM.CODVEND\n                     WHERE EXISTS (SELECT 1 FROM ELIGIBLE_CONTROLS EC WHERE EC.CONTROLE = LOT.CONTROLE)) LOT\n          GROUP BY LOT.CONTROLE,\n                   LOT.NOMEPARC,\n                   LOT.PROJETOCOM,\n                   LOT.COMPRADOR) LOT\n            ON (LOT.CONTROLE = ITE.CONTROLE)\n        LEFT JOIN TGFVAR AJV ON (AJV.NUNOTAORIG = CAB.NUNOTA AND AJV.SEQUENCIA = ITE.SEQUENCIA)\n        LEFT JOIN TGFCAB AJC ON (AJC.NUNOTA = AJV.NUNOTA AND AJC.CODTIPOPER IN (450, 460))\n        LEFT JOIN TGFITE AJI ON (AJI.NUNOTA = AJC.NUNOTA AND AJI.SEQUENCIA = ITE.SEQUENCIA)\n   WHERE     CAB.DTNEG >= TO_DATE(:startDate, 'YYYY-MM-DD')\n         AND CAB.DTNEG < TO_DATE(:endDate, 'YYYY-MM-DD') + 1\n         AND PRO.USOPROD IN ('M','R')\n         AND CAB.CODTIPOPER NOT IN (1002,\n                                    915,\n                                    9599,\n                                    905,\n                                    575,930,568,515,450,460, 1006, 1008)\n         AND (CAB.STATUSNOTA = 'L')\n\t\tAND PRO.CODGRUPOPROD NOT IN (85007003)\n\n         AND (:productSearch IS NULL OR REGEXP_LIKE(\n  REGEXP_REPLACE(TRANSLATE(UPPER(PRO.DESCRPROD), 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ', 'AAAAAEEEEIIIIOOOOOUUUUC'), '[[:space:]]+', ' '),\n  :productPattern))\n\t\t--AND ORIO.NUNOTAORIG <> 1301858\n\n)\n\n, FILTERED AS (\n  SELECT * FROM VENDAS\n  WHERE TIPMOV = 'V'\n)\n    SELECT 'total' AS PERIOD, TO_CHAR(CODPROD) || ' - ' || PRODUTO AS PRODUCT, 'PESOLIQ' AS UNIT,\n      TO_CHAR(NVL(SUM(PESOTOTAL), 0), 'FM99999999999999999999999999999999999990D000000000', 'NLS_NUMERIC_CHARACTERS=''.,''') AS VALUE,\n      COUNT(CASE WHEN PESOPROD IS NULL OR PESOPROD <= 0 THEN 1 END) AS MISSING_WEIGHT\n    FROM FILTERED GROUP BY 'total', TO_CHAR(CODPROD) || ' - ' || PRODUTO, 'PESOLIQ'\n    HAVING COUNT(*) > 0\n    ORDER BY PERIOD, PRODUCT, UNIT FETCH FIRST 501 ROWS ONLY\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-product",
+    "title": "MNS (Sankhya): weight / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Diagnose a difference",
+    "anchor": "diagnose-a-difference",
+    "text": "Diagnose a difference\nMatch the source, dates, measure, grouping, product selection and effective permission scope before comparing figures. A comparison runs this same SQL again with the comparison dates. The SQL above deliberately shows the unrestricted reference; the filters page documents the extra predicates a restricted request receives.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-total",
+    "title": "MNS (Sankhya): weight / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "MNS (Sankhya): weight / total",
+    "anchor": "mns-sankhya-weight--total",
+    "text": "MNS (Sankhya): weight / total\n[Sales and all filters](sales.md) · [Feature catalog](../../../features/README.md)\nThis is the complete SQL emitted by the production compiler for the plan below, without a semantic product selection or a permission restriction. The portal offers a local SQL download and copy action. Bind the parameters before running it in your database client; the portal only reads static documentation.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-total",
+    "title": "MNS (Sankhya): weight / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Example plan",
+    "anchor": "example-plan",
+    "text": "Example plan\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"metric\": \"weight\",\n  \"groupBy\": \"total\",\n  \"comparison\": \"none\"\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-total",
+    "title": "MNS (Sankhya): weight / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Bound parameters",
+    "anchor": "bound-parameters",
+    "text": "Bound parameters\nNamed Oracle binds:\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"productPattern\": null\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-total",
+    "title": "MNS (Sankhya): weight / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL",
+    "anchor": "complete-sql",
+    "text": "Complete SQL\nWITH ELIGIBLE_CONTROLS AS (\n  SELECT DISTINCT ITE.CONTROLE\n  FROM TGFCAB CAB\n  JOIN TGFITE ITE ON ITE.NUNOTA = CAB.NUNOTA\n  JOIN TGFPRO PRO ON PRO.CODPROD = ITE.CODPROD\n  WHERE CAB.DTNEG >= TO_DATE(:startDate, 'YYYY-MM-DD')\n    AND CAB.DTNEG < TO_DATE(:endDate, 'YYYY-MM-DD') + 1\n    AND CAB.STATUSNOTA = 'L'\n    AND PRO.USOPROD IN ('M','R')\n    AND PRO.CODGRUPOPROD NOT IN (85007003)\n    AND CAB.CODTIPOPER NOT IN (1002,915,9599,905,575,930,568,515,450,460,1006,1008)\n    AND (:productSearch IS NULL OR REGEXP_LIKE(\n  REGEXP_REPLACE(TRANSLATE(UPPER(PRO.DESCRPROD), 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ', 'AAAAAEEEEIIIIOOOOOUUUUC'), '[[:space:]]+', ' '),\n  :productPattern))\n)\n, VENDAS AS (SELECT DISTINCT\n         CAB.NUNOTA,\n         ORIO.NUNOTAORIG AS \"NR_UNI_ORIG\",\n         CAB.CODTIPVENDA TIPNEG,\n\t    (CASE WHEN TOP.BONIFICACAO = 'S' AND CAB.TIPMOV = 'V' THEN 'B' ELSE CAB.TIPMOV END) TIPMOV,\n         /*NVL(DEST.NUNOTA,CAB.NUNOTA) AS \"NR_UNI_DEST\",*/\n         CAB.NUMNOTA AS \"NR_NOTA\",\n         CAB2.NUMNOTA AS \"NR_NOTA_ORIGEM\",\n         (CASE\n             WHEN CAB.TIPMOV = 'P'\n             THEN\n                'PEDIDO'\n             ELSE\n                (CASE WHEN CAB.TIPMOV = 'V' AND TOP.BONIFICACAO <> 'S' THEN 'VENDA' \n\t\t\tWHEN CAB.TIPMOV = 'V' AND TOP.BONIFICACAO = 'S' THEN 'VENDA BONIFICADA'\n\t\t\tELSE 'DEVOLUCAO' END)\n          END)\n            AS \"TIPO_MOV\",\n         (CASE\n             WHEN DEST.NUNOTA IS NULL AND CAB.TIPMOV = 'P' THEN 'NÃO FATURADO'\n             ELSE 'FATURADO'\n          END)\n            AS \"STATUS\",\n         (CASE WHEN CAB.STATUSNOTA = 'L' THEN 'SIM' ELSE 'NÃO' END)\n            AS CONFIRMADO,\n         (CASE\n             WHEN DEST.NUNOTA IS NULL AND CAB.TIPMOV = 'P' THEN 'RED'\n             ELSE 'BLUE'\n          END)\n            AS FGCOLOR,\n         CAB.CODEMP AS \"CODEMP\",\n         EMP.RAZAOSOCIAL,\n         ITE.AD_CODPROJ AS \"CODSETOR\",\n         PRJ.IDENTIFICACAO AS \"SETOR\",\n         CAB.DTNEG AS \"DTNEG\",\n         CAB.CODPARC AS \"CODPARC\",\n         PAR.NOMEPARC AS \"PARCEIRO\",\n         CAB.DTMOV AS \"DT_MOV\",\n         CAB.DTFATUR DT_FATURAMENTO,\n         CAB.CODVEND || '-' || VEN.APELIDO AS \"VENDEDOR\",\n         ITE.VLRUNIT * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRUNIT\",\n           (ITE.VLRTOT - ITE.VLRDESC)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRBRUTO\",\n         CASE\n            WHEN NVL(AJI.AD_VLRUNITFIN, 0) != 0 THEN \n                NVL(AJI.AD_VLRUNITFIN, 0)\n            ELSE\n                NVL (ITE.AD_PRECOAJUSTADO, 0) \n         END AS \"VLRUNITAJUSTADO\",\n         CASE\n            WHEN NVL(AJI.AD_VLRTOTFIN, 0) != 0 THEN\n                NVL (AJI.AD_VLRTOTFIN, 0)\n            ELSE\n                NVL (ITE.AD_TOTALAJUSTADO, 0)\n         END AS \"TOTALAJUSTADO\",\n           NVL (ITE.AD_VLRTOTALBONIFI, 0)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"BONIFICACAO\",\n           (  (CASE\n                  WHEN NVL(AJI.AD_VLRTOTFIN, 0) != 0 THEN AJI.AD_VLRTOTFIN\n                  WHEN NVL(ITE.AD_TOTALAJUSTADO, 0) != 0 THEN ITE.AD_TOTALAJUSTADO\n                  ELSE (ITE.VLRTOT - ITE.VLRDESC)\n               END)\n            - NVL (ITE.AD_VLRTOTALBONIFI, 0))\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"VLRLIQUIDO\",\n         ITE.QTDNEG * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"QTDNEG\",\n         PRO.PESOLIQ AS \"PESOPROD\",\n           (ITE.QTDNEG * PRO.PESOLIQ)\n         * (CASE WHEN CAB.TIPMOV = 'D' THEN -1 ELSE 1 END)\n            AS \"PESOTOTAL\",\n         ITE.CODPROD AS \"CODPROD\",\n         PRO.DESCRPROD AS \"PRODUTO\",\n         PRO.CODGRUPOPROD AS \"GRUPO\",\n         GRU.DESCRGRUPOPROD AS \"GRUPOPROD\",\n         GRUP.DESCRGRUPOPROD AS \"GRUPOPAI\",\n         ITE.CONTROLE AS \"CONTROLE\",\n         ITE.CODVOL AS \"VOLUME\",\n         CAB.CODTIPOPER || ' - ' || TOP.DESCROPER AS \"OPERACAO\",\n         DEV.DESCMOTIVO AS MOTIVODEV,\n\t\t(CASE WHEN ITE.AD_DESTPROD = 'D' THEN 'DESCARTE'\n               WHEN ITE.AD_DESTPROD = 'V' THEN 'REVENDA'\n               WHEN ITE.AD_DESTPROD = 'R' THEN 'RETORNO'\n               WHEN ITE.AD_DESTPROD = 'N' THEN 'NÃO SE APLICA' END) AS DEST_PROD,\n         CAST (\n              CAST (NVL (ITE.QTDNEG, 0) AS DECIMAL (38, 9))\n            - CAST (NVL (ITE.QTDENTREGUE, 0) AS DECIMAL (38, 9)) AS FLOAT)\n            AS \"QTDPENDENTE\",\n         CAB.ORDEMCARGA,\n         (CASE WHEN CAB.TIPMOV = 'D' THEN 0 ELSE NVL (ITE.AD_VLRFRETEITEM, 0) END) AS FRETE_UNT,\n         (CASE WHEN CAB.TIPMOV = 'D' THEN 0 ELSE NVL (ITE.AD_VLREMBALAGEM, 0) END) AS EMBALAGEM,\n            LOT.NOMEPARC,\n            LOT.COMPRADOR,\n            LOT.PROJETOCOM\n    FROM TGFCAB CAB\n         JOIN TGFTOP TOP\n            ON (CAB.CODTIPOPER = TOP.CODTIPOPER AND CAB.DHTIPOPER = TOP.DHALTER)\n         JOIN TGFVEN VEN ON (VEN.CODVEND = CAB.CODVEND)\n         JOIN TGFITE ITE ON (ITE.NUNOTA = CAB.NUNOTA)\n         JOIN TGFPAR PAR ON (PAR.CODPARC = CAB.CODPARC)\n         JOIN TGFPRO PRO ON (PRO.CODPROD = ITE.CODPROD)\n         JOIN TGFGRU GRU ON (GRU.CODGRUPOPROD = PRO.CODGRUPOPROD)\n         JOIN TGFGRU GRUP ON (GRUP.CODGRUPOPROD = GRU.CODGRUPAI)\n         JOIN TSIEMP EMP ON (EMP.CODEMP = CAB.CODEMP)\n         LEFT JOIN TCSPRJ PRJ ON (PRJ.CODPROJ = ITE.AD_CODPROJ)\n         LEFT JOIN TGFVAR DEST\n            ON (    DEST.NUNOTAORIG = ITE.NUNOTA\n                AND DEST.SEQUENCIAORIG = ITE.SEQUENCIA)\n         LEFT JOIN TGFVAR ORIO\n            ON (ORIO.NUNOTA = ITE.NUNOTA AND ORIO.SEQUENCIA = ITE.SEQUENCIA)\n         LEFT JOIN TGFCAB CAB2\n            ON (    ORIO.NUNOTAORIG = CAB2.NUNOTA\n                AND ORIO.SEQUENCIA = ITE.SEQUENCIA)\n         LEFT JOIN AD_MOTIVODEV DEV ON (DEV.CODMOTIVO = ITE.AD_CODMOTIVO)\n         LEFT JOIN\n         (  SELECT LOT.CONTROLE,\n                   LOT.NOMEPARC,\n                   MAX (LOT.CODCOMP) AS CODCOMP,\n                   LOT.PROJETOCOM,\n                   LOT.COMPRADOR\n              FROM (SELECT LOT.CONTROLE,\n                           PAR.NOMEPARC,\n                           LOT.CODVEND AS CODCOMP,\n                           PRJ.IDENTIFICACAO AS PROJETOCOM,\n                           COM.APELIDO AS COMPRADOR\n                      FROM AD_RESULTADO_LOTE LOT\n                           JOIN TGFCAB CAB ON TO_CHAR (CAB.NUNOTA) = LOT.CONTROLE\n                           JOIN TGFPAR PAR ON (PAR.CODPARC = CAB.CODPARC AND LOT.CODPARC = CAB.CODPARC)\n                           JOIN TCSPRJ PRJ ON PRJ.CODPROJ = CAB.CODPROJ\n                           JOIN TGFVEN COM ON CAB.CODVEND = COM.CODVEND\n                     WHERE EXISTS (SELECT 1 FROM ELIGIBLE_CONTROLS EC WHERE EC.CONTROLE = LOT.CONTROLE)) LOT\n          GROUP BY LOT.CONTROLE,\n                   LOT.NOMEPARC,\n                   LOT.PROJETOCOM,\n                   LOT.COMPRADOR) LOT\n            ON (LOT.CONTROLE = ITE.CONTROLE)\n        LEFT JOIN TGFVAR AJV ON (AJV.NUNOTAORIG = CAB.NUNOTA AND AJV.SEQUENCIA = ITE.SEQUENCIA)\n        LEFT JOIN TGFCAB AJC ON (AJC.NUNOTA = AJV.NUNOTA AND AJC.CODTIPOPER IN (450, 460))\n        LEFT JOIN TGFITE AJI ON (AJI.NUNOTA = AJC.NUNOTA AND AJI.SEQUENCIA = ITE.SEQUENCIA)\n   WHERE     CAB.DTNEG >= TO_DATE(:startDate, 'YYYY-MM-DD')\n         AND CAB.DTNEG < TO_DATE(:endDate, 'YYYY-MM-DD') + 1\n         AND PRO.USOPROD IN ('M','R')\n         AND CAB.CODTIPOPER NOT IN (1002,\n                                    915,\n                                    9599,\n                                    905,\n                                    575,930,568,515,450,460, 1006, 1008)\n         AND (CAB.STATUSNOTA = 'L')\n\t\tAND PRO.CODGRUPOPROD NOT IN (85007003)\n\n         AND (:productSearch IS NULL OR REGEXP_LIKE(\n  REGEXP_REPLACE(TRANSLATE(UPPER(PRO.DESCRPROD), 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇ', 'AAAAAEEEEIIIIOOOOOUUUUC'), '[[:space:]]+', ' '),\n  :productPattern))\n\t\t--AND ORIO.NUNOTAORIG <> 1301858\n\n)\n\n, FILTERED AS (\n  SELECT * FROM VENDAS\n  WHERE TIPMOV = 'V'\n)\n    SELECT 'total' AS PERIOD, CAST(NULL AS VARCHAR2(4000)) AS PRODUCT, 'PESOLIQ' AS UNIT,\n      TO_CHAR(NVL(SUM(PESOTOTAL), 0), 'FM99999999999999999999999999999999999990D000000000', 'NLS_NUMERIC_CHARACTERS=''.,''') AS VALUE,\n      COUNT(CASE WHEN PESOPROD IS NULL OR PESOPROD <= 0 THEN 1 END) AS MISSING_WEIGHT\n    FROM FILTERED GROUP BY 'total', CAST(NULL AS VARCHAR2(4000)), 'PESOLIQ'\n    HAVING COUNT(*) > 0\n    ORDER BY PERIOD, PRODUCT, UNIT FETCH FIRST 501 ROWS ONLY\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales-weight-total",
+    "title": "MNS (Sankhya): weight / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Diagnose a difference",
+    "anchor": "diagnose-a-difference",
+    "text": "Diagnose a difference\nMatch the source, dates, measure, grouping, product selection and effective permission scope before comparing figures. A comparison runs this same SQL again with the comparison dates. The SQL above deliberately shows the unrestricted reference; the filters page documents the extra predicates a restricted request receives.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "MNS (Sankhya): sales",
+    "anchor": "mns-sankhya-sales",
+    "text": "MNS (Sankhya): sales\n[Feature catalog](../../../features/README.md) · [Product filters](products.md) · [Sales behavior](../../../domains/sales-chat.md)\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "What it does",
+    "anchor": "what-it-does",
+    "text": "What it does\nVendas confirmadas, sem devoluções e sem vendas bonificadas; data de negociação (DTNEG).\nQuantidades separadas por unidade do ERP; unidades diferentes não são somadas.\nPeso calculado por QTDNEG × PESOLIQ, na unidade cadastrada no ERP.\nHá produtos sem PESOLIQ positivo; o peso pode estar incompleto.\nPermission: `SNK-VEN-01` (`sales_sankhya:read`). Availability depends on the configured Runtime reader and the person's effective permission.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Request options",
+    "anchor": "request-options",
+    "text": "Request options\nOption\nAccepted values / behavior\nSource\nExplicit selector: Sankhya, VR Master or Tudo. Tudo keeps separate results; it does not merge ERP rows or product IDs.\nDates\nInclusive startDate/endDate; valid dates from 2000-01-01, at most 366 days, no future dates (America/Sao_Paulo). SQL uses an exclusive next-day upper bound.\nRelative periods\nCurrent or previous day/month/year; last N days or completed months (includeCurrent controls the current block); calendar month with optional year; calendar year; explicit range. Started periods are clamped to today.\nMeasure\n`net_value` (Valor líquido vendido); `quantity` (Quantidade vendida); `weight` (Peso vendido).\nGrouping\n`total`, `month`, `product`, `month_product`. Quantities always retain their unit/packaging partition.\nComparison\n`none`, `previous_year`, `previous_period`. previous_period means the preceding equal number of days; previous_year clamps leap day.\nLiteral product\nproductSearch = null for all products, or a trimmed phrase of 2–80 characters. Whole words, case/accent insensitive; regex metacharacters are escaped. This is not a product ID or arbitrary SQL filter.\nSemantic products\nResolve or reuse a verified selection from the same ERP; AND between criteria, include/exclude, hierarchy descendants. Requires the source's product permission too. See Product filters.\nMultiple measures\nThe analytical tool accepts 1–3 distinct supported measures, sharing dates, grouping, product selection and comparison. It uses the same SQL compilers.\nDefault measure: net_value; grouping: total; comparison: none. The period must be supplied or clarified. A completed analysis is limited to 500 aggregate rows; the SQL fetches 501 to detect overflow. The matching-product preview fetches 101 to detect a list above 100; it never limits the semantic membership used for totals.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL by measure and grouping",
+    "anchor": "complete-sql-by-measure-and-grouping",
+    "text": "Complete SQL by measure and grouping\nOpen a combination to inspect, copy or download its complete SQL and parameter example. Fixed joins, DISTINCT and business exclusions remain visible in every statement.\nMeasure\nGrouping\nStatement\n`net_value`\n`total`\n[View SQL](sales-net_value-total.md)\n`net_value`\n`month`\n[View SQL](sales-net_value-month.md)\n`net_value`\n`product`\n[View SQL](sales-net_value-product.md)\n`net_value`\n`month_product`\n[View SQL](sales-net_value-month_product.md)\n`quantity`\n`total`\n[View SQL](sales-quantity-total.md)\n`quantity`\n`month`\n[View SQL](sales-quantity-month.md)\n`quantity`\n`product`\n[View SQL](sales-quantity-product.md)\n`quantity`\n`month_product`\n[View SQL](sales-quantity-month_product.md)\n`weight`\n`total`\n[View SQL](sales-weight-total.md)\n`weight`\n`month`\n[View SQL](sales-weight-month.md)\n`weight`\n`product`\n[View SQL](sales-weight-product.md)\n`weight`\n`month_product`\n[View SQL](sales-weight-month_product.md)\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Literal product bindings",
+    "anchor": "literal-product-bindings",
+    "text": "Literal product bindings\nSynthetic phrase example. The compiler supplies both the normalized phrase and its escaped whole-word pattern; use these values together rather than writing your own regex.\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": \"ARROZ\",\n  \"productPattern\": \"(^|[^[:alnum:]])ARROZ([^[:alnum:]]|$)\"\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Comparison bindings",
+    "anchor": "comparison-bindings",
+    "text": "Comparison bindings\nThe reader runs the same compiled statement for the current interval and, when requested, the interval below. Product membership and access restrictions apply to both.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "previous_year",
+    "anchor": "previous_year",
+    "text": "previous_year\n{\n  \"startDate\": \"2025-01-01\",\n  \"endDate\": \"2025-01-31\",\n  \"productSearch\": null,\n  \"productPattern\": null\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "previous_period",
+    "anchor": "previous_period",
+    "text": "previous_period\n{\n  \"startDate\": \"2025-12-01\",\n  \"endDate\": \"2025-12-31\",\n  \"productSearch\": null,\n  \"productPattern\": null\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Effective access restrictions",
+    "anchor": "effective-access-restrictions",
+    "text": "Effective access restrictions\nThese are owner-assigned permission conditions, not additional freely selectable chat filters. Conditions within one rule are ANDed; alternative grant rules are ORed. An unrestricted grant admits every row. The examples below use fictional ID 1 and show isolated predicates; the runtime injects them into the reference before aggregation and binds their values. Sankhya applies the same predicate to eligible lot controls and final sales; VR Master applies it in base. The final VR Master parameter offset follows any semantic product binds, so it can be greater than 4.\nSankhya result-center selection additionally depends on [PH-36](../../../project/human-actions.md#ph-36). Read [access semantics](../../../domains/sales-chat.md#access-and-restrictions) before interpreting a restricted total.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "EMP: Empresa",
+    "anchor": "emp-empresa",
+    "text": "EMP: Empresa\nEmpresa da nota (CODEMP).\nHierarchy descendants: not applicable.\n((CAB.CODEMP IN (:acc_0_0_0)))\n\n{\n  \"acc_0_0_0\": 1\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "PRJ: Projeto (setor)",
+    "anchor": "prj-projeto-setor",
+    "text": "PRJ: Projeto (setor)\nProjeto informado no item vendido (AD_CODPROJ), apresentado como setor na referência de vendas; inclui os subprojetos. O projeto 0 reúne os itens sem projeto.\nHierarchy descendants: included.\n((NVL(ITE.AD_CODPROJ, 0) IN (SELECT RP.CODPROJ FROM TCSPRJ RP START WITH RP.CODPROJ IN (:acc_0_0_0) CONNECT BY NOCYCLE PRIOR RP.CODPROJ = RP.CODPROJPAI)))\n\n{\n  \"acc_0_0_0\": 1\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "VEN: Vendedor",
+    "anchor": "ven-vendedor",
+    "text": "VEN: Vendedor\nVendedor da nota (CODVEND). O código 0 reúne as vendas sem vendedor.\nHierarchy descendants: not applicable.\n((CAB.CODVEND IN (:acc_0_0_0)))\n\n{\n  \"acc_0_0_0\": 1\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "GRP: Grupo de produto",
+    "anchor": "grp-grupo-de-produto",
+    "text": "GRP: Grupo de produto\nGrupo do produto vendido (CODGRUPOPROD); inclui os subgrupos.\nHierarchy descendants: included.\n((PRO.CODGRUPOPROD IN (SELECT RG.CODGRUPOPROD FROM TGFGRU RG START WITH RG.CODGRUPOPROD IN (:acc_0_0_0) CONNECT BY NOCYCLE PRIOR RG.CODGRUPOPROD = RG.CODGRUPAI)))\n\n{\n  \"acc_0_0_0\": 1\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "CR: Centro de resultado",
+    "anchor": "cr-centro-de-resultado",
+    "text": "CR: Centro de resultado\nCentro de resultado da nota (CODCENCUS); inclui os centros abaixo dele.\nHierarchy descendants: included.\n((CAB.CODCENCUS IN (SELECT RC.CODCENCUS FROM TSICUS RC START WITH RC.CODCENCUS IN (:acc_0_0_0) CONNECT BY NOCYCLE PRIOR RC.CODCENCUS = RC.CODCENCUSPAI)))\n\n{\n  \"acc_0_0_0\": 1\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Semantic product membership",
+    "anchor": "semantic-product-membership",
+    "text": "Semantic product membership\nThe product resolver compiles a complete key subquery from the enabled catalog filters. Sales adds PRO.CODPROD IN (subquery) in both Sankhya selections, or produto.id IN (subquery) in VR Master's base. This selects all eligible products, not only the visible preview. It uses current registration membership for both time periods. It cannot reconstruct historical buyer or category responsibility. Literal product search and a semantic selection cannot be combined in one read.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/sankhya/sales",
+    "title": "MNS (Sankhya): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Canonical implementation",
+    "anchor": "canonical-implementation",
+    "text": "Canonical implementation\n[SQL compiler](../../../../apps/api/src/features/sales/query.ts)\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/products",
+    "title": "Pilar da Terra (VR Master): product lookup and filters",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Pilar da Terra (VR Master): product lookup and filters",
+    "anchor": "pilar-da-terra-vr-master-product-lookup-and-filters",
+    "text": "Pilar da Terra (VR Master): product lookup and filters\n[Feature catalog](../../../features/README.md) · [Sales](sales.md) · [Semantic resolution](../../../architecture/semantic-product-resolution.md)\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/products",
+    "title": "Pilar da Terra (VR Master): product lookup and filters",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "What it does",
+    "anchor": "what-it-does",
+    "text": "What it does\nFinds unique registered products through verified catalog relationships, explains the interpretation and returns a bounded preview plus a complete count. The same selection can constrain sales from this ERP. It does not query stock, prices, costs or margins. Choosing Tudo asks for one ERP for product resolution; catalogs and identifiers stay separate.\nCatalog version: `vrmaster-products/2026-10-11.2`. Metadata verified on 2026-10-11; these are reviewed catalog facts, not a live database availability check.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/products",
+    "title": "Pilar da Terra (VR Master): product lookup and filters",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "All catalog filters",
+    "anchor": "all-catalog-filters",
+    "text": "All catalog filters\nOnly enabled dimensions can execute. Each criterion supports include/exclude; criteria combine with AND, values within a criterion with OR. Hierarchies include descendants; ambiguous names require a choice. Values are discovered at request time rather than copied into documentation. Pending or unavailable dimensions below are visible for diagnosis and cannot be activated by wording a prompt differently.\nID\nName\nKind\nStatus\nMeaning\nInterpretation / blocker\n`category`\nclassificação mercadológica\nhierarchy\nenabled\nClassificação mercadológica do produto em até 5 níveis (seções como hortifrúti, registrado como FLV neste cadastro, ou mercearia, depois grupos, subgrupos, marcas e tamanhos). Use para tipos ou categorias de produto (por exemplo fruta, iogurte, cerveja, banana) e para marcas quando o cadastro as classifica.\nProdutos classificados nos níveis do mercadológico escolhidos, incluindo os níveis abaixo deles.\n`cost_center`\ncentro de custo\nentity\nenabled\nCentro de custo ao qual a seção (nível 1 do mercadológico) do produto está vinculada. Não há centro de custo no próprio produto.\nO centro de custo não é cadastrado no produto: considera-se o centro de custo vinculado à seção (nível 1 do mercadológico) de cada produto.\n`buyer`\ncomprador\nentity\nenabled\nComprador responsável pelo produto no cadastro atual do produto (não o comprador registrado em vendas antigas).\nComprador responsável indicado no cadastro atual de cada produto.\n`description`\ndescrição\ntext\nenabled\nFrase literal escrita na descrição do produto, quando a pessoa pede produtos cuja descrição contém um texto.\nProdutos cuja descrição contém a frase, sem diferenciar acentos e maiúsculas, como palavras inteiras.\n`weighable`\npesável\nflag\nenabled\nIndicador \"pesável\" do cadastro do produto, como o ERP o registra. Não significa ser vendido por quilo: muitos produtos vendidos em embalagem KG não são marcados como pesáveis.\nIndicador \"pesável\" do cadastro do produto. Não equivale a ser vendido por quilo (embalagem KG).\n`store_status`\nsituação nas lojas\nstatus\npending_validation\nProduto ativo em pelo menos uma loja.\nProduto com cadastro ativo em pelo menos uma loja (produtocomplemento). Blocker: PH-27 grants verified; PJ-36 must validate the path before exposing this dimension.\n`packaging`\nembalagem de venda\nentity\npending_validation\nUnidade de venda do produto (unidade, quilo, caixa...).\nTipo de embalagem de venda do cadastro do produto. Blocker: PH-27 grants verified; PJ-36 must validate the path before exposing this dimension.\n`family`\nfamília de preço\nentity\npending_validation\nFamília do produto usada pelo ERP para preços e ofertas.\nFamília de preços indicada no cadastro do produto. Blocker: PH-27 grants verified; PJ-36 must validate the path before exposing this dimension.\n`manufacturer`\nfabricante\nentity\npending_validation\nFabricante do produto.\nParceiro indicado como fornecedor fabricante no cadastro. Blocker: The 'fornecedor fabricante' column holds distributors and a placeholder; the owner must define what manufacturer means before use.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/products",
+    "title": "Pilar da Terra (VR Master): product lookup and filters",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Value options",
+    "anchor": "value-options",
+    "text": "Value options\nEntity and hierarchy choices come from the selected ERP at request time. The static dictionary domains and flag encodings below come from the reviewed catalog. Up to eight resolved criteria can be combined. A description criterion is a literal phrase; it is not free-form SQL or a regular expression supplied by the caller.\nFilter\nValue options\n`category`\nResolved ERP records/nodes; ambiguous values require clarification\n`cost_center`\nResolved ERP records/nodes; ambiguous values require clarification\n`buyer`\nResolved ERP records/nodes; ambiguous values require clarification\n`description`\nLiteral description phrase\n`weighable`\ninclude/exclude; stored true value = true\n`store_status`\nResolved ERP records/nodes; ambiguous values require clarification\n`packaging`\nResolved ERP records/nodes; ambiguous values require clarification\n`family`\nResolved ERP records/nodes; ambiguous values require clarification\n`manufacturer`\nResolved ERP records/nodes; ambiguous values require clarification\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/products",
+    "title": "Pilar da Terra (VR Master): product lookup and filters",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Filter SQL mappings",
+    "anchor": "filter-sql-mappings",
+    "text": "Filter SQL mappings\nThese are the reviewed paths used by the adapters. The model supplies a typed selection; the adapter chooses identifiers and binds values. The paths below are catalog relationship IDs, in traversal order; root attributes need no join. Oracle's logical erp schema resolves through the Runtime reader's private synonyms.\nEntity\nTable\nKey\nLabel\n`product`\n`public.produto`\nid\ndescricaocompleta\n`classification_node`\n`public.mercadologico`\nid\ndescricao\n`cost_center`\n`public.centrocusto`\nid\ndescricao\n`buyer`\n`public.comprador`\nid\nnome\n`supplier_company`\n`public.fornecedor`\nid\nnomefantasia\n`sale`\n`public.venda`\nid\nnone\n`packaging_type`\n`public.tipoembalagem`\nid\ndescricaocompleta\n`product_family`\n`public.familiaproduto`\nid\ndescricao\n`barcode`\n`public.produtoautomacao`\nid\nnone\n`store_registration`\n`public.produtocomplemento`\nid\nnone\n`supplier_link`\n`public.produtofornecedor`\nid\nnone\n`brand`\n`public.marca`\nid\ndescricao\n`merchandise_type`\n`public.tipomercadoria`\nid\ndescricao\nFilter\nPath\nEntity / columns\n`category`\n`product_classification`\nclassification_node / descricao\n`cost_center`\n`product_section` → `section_cost_center`\ncost_center / descricao\n`buyer`\n`product_buyer`\nbuyer / nome\n`description`\nroot\nproduct / descricaocompleta\n`weighable`\nroot\nproduct / pesavel\n`store_status`\n`product_store_registrations`\nstore_registration\n`packaging`\n`product_packaging`\npackaging_type / descricaocompleta\n`family`\n`product_family_link`\nproduct_family / descricao\n`manufacturer`\n`product_supplier_company`\nsupplier_company / nomefantasia / razaosocial\nRelationship\nJoin\nStatus\nMeaning\n`product_classification`\nproduct.mercadologico1 = classification_node.mercadologico1 AND product.mercadologico2 = classification_node.mercadologico2 AND product.mercadologico3 = classification_node.mercadologico3 AND product.mercadologico4 = classification_node.mercadologico4 AND product.mercadologico5 = classification_node.mercadologico5\nverified\nThe product's deepest classification node; its ancestors are the nodes whose leading codes it shares.\n`product_section`\nproduct.mercadologico1 = classification_node.mercadologico1\nvalidated\nThe product's level-1 classification node (its top-level section).\n`section_cost_center`\nclassification_node.id_centrocusto = cost_center.id\nverified\nCost center assigned to a classification node. Only level-1 nodes carry it, so a product's cost center is the one of its section.\n`product_buyer`\nproduct.id_comprador = buyer.id\nverified\nThe buyer currently responsible for the product in its registration.\n`sale_buyer`\nsale.id_comprador = buyer.id\nvalidated\nThe product's buyer recorded on each sale when it happened (a snapshot), not the product's current buyer.\n`product_supplier_company`\nproduct.id_fornecedorfabricante = supplier_company.id\nverified\nBusiness partner in the column named 'fornecedor fabricante'. The data does not support reading it as the manufacturer.\n`product_packaging`\nproduct.id_tipoembalagem = packaging_type.id\nverified\nThe product's sales unit (UN, KG, CX...).\n`product_family_link`\nproduct.id_familiaproduto = product_family.id\nverified\nThe family the product belongs to, when any.\n`product_barcodes`\nproduct.id = barcode.id_produto\nverified\nThe product's barcodes.\n`product_store_registrations`\nproduct.id = store_registration.id_produto\nverified\nThe product's registration in each store, with its active or excluded status.\n`product_supplier_links`\nproduct.id = supplier_link.id_produto\nverified\nSuppliers the product is bought from.\n`product_brand`\nproduct.id_marca = brand.id\nrejected\nDeclared brand column that is not used: brands appear in descriptions and often as classification nodes.\n`product_merchandise_type`\nproduct.id_tipomercadoria = merchandise_type.id\nrejected\nFiscal merchandise nature, not a business classification: almost every product shares one value.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/products",
+    "title": "Pilar da Terra (VR Master): product lookup and filters",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Example lookup SQL",
+    "anchor": "example-lookup-sql",
+    "text": "Example lookup SQL\nSynthetic description-only selection; 30 visible products. The count covers the complete membership. Other criteria change the bound predicates through the catalog paths above; there is no single fixed SQL statement containing all possible filter combinations.\n{\n  \"criteria\": [\n    {\n      \"kind\": \"text\",\n      \"dimension\": \"description\",\n      \"mode\": \"include\",\n      \"text\": \"arroz\",\n      \"phrase\": \"arroz\"\n    }\n  ]\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/products",
+    "title": "Pilar da Terra (VR Master): product lookup and filters",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Count",
+    "anchor": "count",
+    "text": "Count\nSELECT count(*)::int AS count\nFROM \"public\".\"produto\" p\nWHERE (regexp_replace(upper(translate(p.\"descricaocompleta\", 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇáàâãäéèêëíìîïóòôõöúùûüç', 'AAAAAEEEEIIIIOOOOOUUUUCaaaaaeeeeiiiiooooouuuuc')), '[[:space:]]+', ' ', 'g') ~ $1::text) IS TRUE\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/products",
+    "title": "Pilar da Terra (VR Master): product lookup and filters",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Preview",
+    "anchor": "preview",
+    "text": "Preview\nSELECT p.\"id\"::text AS code, COALESCE(NULLIF(btrim(p.\"descricaocompleta\"), ''), 'sem descrição') AS description, COALESCE((SELECT string_agg(btrim(h.\"descricao\"), ' › ' ORDER BY h.\"nivel\") FROM \"public\".\"mercadologico\" h WHERE h.\"mercadologico1\" = p.\"mercadologico1\" AND (h.\"nivel\" < 2 OR h.\"mercadologico2\" = p.\"mercadologico2\") AND (h.\"nivel\" < 3 OR h.\"mercadologico3\" = p.\"mercadologico3\") AND (h.\"nivel\" < 4 OR h.\"mercadologico4\" = p.\"mercadologico4\") AND (h.\"nivel\" < 5 OR h.\"mercadologico5\" = p.\"mercadologico5\")), '') AS classification\nFROM \"public\".\"produto\" p\nWHERE (regexp_replace(upper(translate(p.\"descricaocompleta\", 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇáàâãäéèêëíìîïóòôõöúùûüç', 'AAAAAEEEEIIIIOOOOOUUUUCaaaaaeeeeiiiiooooouuuuc')), '[[:space:]]+', ' ', 'g') ~ $1::text) IS TRUE\nORDER BY p.\"descricaocompleta\", p.\"id\"\nLIMIT 31\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/products",
+    "title": "Pilar da Terra (VR Master): product lookup and filters",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Bound parameters",
+    "anchor": "bound-parameters",
+    "text": "Bound parameters\n[\n  \"(^|[^[:alnum:]])arroz([^[:alnum:]]|$)\"\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/products",
+    "title": "Pilar da Terra (VR Master): product lookup and filters",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Canonical implementation",
+    "anchor": "canonical-implementation",
+    "text": "Canonical implementation\n[Catalog](../../../../apps/api/src/features/products/vrmaster/catalog.ts) · [SQL compiler](../../../../apps/api/src/features/products/postgres.ts) · [VR Master semantics](../../../domains/product-lookup.md)\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-month_product",
+    "title": "Pilar da Terra (VR Master): net_value / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Pilar da Terra (VR Master): net_value / month_product",
+    "anchor": "pilar-da-terra-vr-master-net_value--month_product",
+    "text": "Pilar da Terra (VR Master): net_value / month_product\n[Sales and all filters](sales.md) · [Feature catalog](../../../features/README.md)\nThis is the complete SQL emitted by the production compiler for the plan below, without a semantic product selection or a permission restriction. The portal offers a local SQL download and copy action. Bind the parameters before running it in your database client; the portal only reads static documentation.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-month_product",
+    "title": "Pilar da Terra (VR Master): net_value / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Example plan",
+    "anchor": "example-plan",
+    "text": "Example plan\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"metric\": \"net_value\",\n  \"groupBy\": \"month_product\",\n  \"comparison\": \"none\"\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-month_product",
+    "title": "Pilar da Terra (VR Master): net_value / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Bound parameters",
+    "anchor": "bound-parameters",
+    "text": "Bound parameters\nPostgreSQL positional binds, starting at `$1`:\n[\n  \"2026-01-01\",\n  \"2026-01-31\",\n  null,\n  null\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-month_product",
+    "title": "Pilar da Terra (VR Master): net_value / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL",
+    "anchor": "complete-sql",
+    "text": "Complete SQL\nWITH base AS (\n  SELECT venda.id,\n    venda.id_produto,\n    produto.descricaocompleta AS produto,\n    venda.data,\n    venda.quantidade,\n    venda.id_loja,\n    produto.id_tipoembalagem,\n    venda.valortotal\n  FROM public.venda\n  INNER JOIN public.produto ON venda.id_produto = produto.id\n  INNER JOIN public.loja ON loja.id = venda.id_loja\n  INNER JOIN public.fornecedor fl ON fl.id = loja.id_fornecedor\n  INNER JOIN public.produtoaliquota pa ON pa.id_produto = venda.id_produto AND pa.id_estado = fl.id_estado\n  INNER JOIN public.aliquota a ON a.id = pa.id_aliquotaconsumidor\n  INNER JOIN public.mercadologico m ON m.mercadologico1 = produto.mercadologico1 AND m.nivel = 1\n  LEFT JOIN public.centrocusto cc ON cc.id = m.id_centrocusto\n  LEFT JOIN public.comprador ON comprador.id = venda.id_comprador\n  WHERE venda.data >= $1::date\n    AND venda.data < ($2::date + INTERVAL '1 day')\n    AND ($3::text IS NULL OR regexp_replace(\n      upper(translate(produto.descricaocompleta, 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇáàâãäéèêëíìîïóòôõöúùûüç', 'AAAAAEEEEIIIIOOOOOUUUUCaaaaaeeeeiiiiooooouuuuc')),\n      '[[:space:]]+', ' ', 'g') ~ $4::text)\n)\nSELECT to_char(base.data, 'YYYY-MM') AS period, base.id_produto::text || ' - ' || COALESCE(NULLIF(btrim(base.produto), ''), 'sem descrição') AS product, 'BRL' AS unit,\n  COALESCE(SUM(base.valortotal::numeric), 0)::text AS value\nFROM base\nGROUP BY 1, 2, 3\nHAVING COUNT(*) > 0\nORDER BY 1, 2, 3\nLIMIT 501\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-month_product",
+    "title": "Pilar da Terra (VR Master): net_value / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Diagnose a difference",
+    "anchor": "diagnose-a-difference",
+    "text": "Diagnose a difference\nMatch the source, dates, measure, grouping, product selection and effective permission scope before comparing figures. A comparison runs this same SQL again with the comparison dates. The SQL above deliberately shows the unrestricted reference; the filters page documents the extra predicates a restricted request receives.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-month",
+    "title": "Pilar da Terra (VR Master): net_value / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Pilar da Terra (VR Master): net_value / month",
+    "anchor": "pilar-da-terra-vr-master-net_value--month",
+    "text": "Pilar da Terra (VR Master): net_value / month\n[Sales and all filters](sales.md) · [Feature catalog](../../../features/README.md)\nThis is the complete SQL emitted by the production compiler for the plan below, without a semantic product selection or a permission restriction. The portal offers a local SQL download and copy action. Bind the parameters before running it in your database client; the portal only reads static documentation.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-month",
+    "title": "Pilar da Terra (VR Master): net_value / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Example plan",
+    "anchor": "example-plan",
+    "text": "Example plan\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"metric\": \"net_value\",\n  \"groupBy\": \"month\",\n  \"comparison\": \"none\"\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-month",
+    "title": "Pilar da Terra (VR Master): net_value / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Bound parameters",
+    "anchor": "bound-parameters",
+    "text": "Bound parameters\nPostgreSQL positional binds, starting at `$1`:\n[\n  \"2026-01-01\",\n  \"2026-01-31\",\n  null,\n  null\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-month",
+    "title": "Pilar da Terra (VR Master): net_value / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL",
+    "anchor": "complete-sql",
+    "text": "Complete SQL\nWITH base AS (\n  SELECT venda.id,\n    venda.id_produto,\n    produto.descricaocompleta AS produto,\n    venda.data,\n    venda.quantidade,\n    venda.id_loja,\n    produto.id_tipoembalagem,\n    venda.valortotal\n  FROM public.venda\n  INNER JOIN public.produto ON venda.id_produto = produto.id\n  INNER JOIN public.loja ON loja.id = venda.id_loja\n  INNER JOIN public.fornecedor fl ON fl.id = loja.id_fornecedor\n  INNER JOIN public.produtoaliquota pa ON pa.id_produto = venda.id_produto AND pa.id_estado = fl.id_estado\n  INNER JOIN public.aliquota a ON a.id = pa.id_aliquotaconsumidor\n  INNER JOIN public.mercadologico m ON m.mercadologico1 = produto.mercadologico1 AND m.nivel = 1\n  LEFT JOIN public.centrocusto cc ON cc.id = m.id_centrocusto\n  LEFT JOIN public.comprador ON comprador.id = venda.id_comprador\n  WHERE venda.data >= $1::date\n    AND venda.data < ($2::date + INTERVAL '1 day')\n    AND ($3::text IS NULL OR regexp_replace(\n      upper(translate(produto.descricaocompleta, 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇáàâãäéèêëíìîïóòôõöúùûüç', 'AAAAAEEEEIIIIOOOOOUUUUCaaaaaeeeeiiiiooooouuuuc')),\n      '[[:space:]]+', ' ', 'g') ~ $4::text)\n)\nSELECT to_char(base.data, 'YYYY-MM') AS period, NULL::text AS product, 'BRL' AS unit,\n  COALESCE(SUM(base.valortotal::numeric), 0)::text AS value\nFROM base\nGROUP BY 1, 2, 3\nHAVING COUNT(*) > 0\nORDER BY 1, 2, 3\nLIMIT 501\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-month",
+    "title": "Pilar da Terra (VR Master): net_value / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Diagnose a difference",
+    "anchor": "diagnose-a-difference",
+    "text": "Diagnose a difference\nMatch the source, dates, measure, grouping, product selection and effective permission scope before comparing figures. A comparison runs this same SQL again with the comparison dates. The SQL above deliberately shows the unrestricted reference; the filters page documents the extra predicates a restricted request receives.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-product",
+    "title": "Pilar da Terra (VR Master): net_value / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Pilar da Terra (VR Master): net_value / product",
+    "anchor": "pilar-da-terra-vr-master-net_value--product",
+    "text": "Pilar da Terra (VR Master): net_value / product\n[Sales and all filters](sales.md) · [Feature catalog](../../../features/README.md)\nThis is the complete SQL emitted by the production compiler for the plan below, without a semantic product selection or a permission restriction. The portal offers a local SQL download and copy action. Bind the parameters before running it in your database client; the portal only reads static documentation.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-product",
+    "title": "Pilar da Terra (VR Master): net_value / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Example plan",
+    "anchor": "example-plan",
+    "text": "Example plan\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"metric\": \"net_value\",\n  \"groupBy\": \"product\",\n  \"comparison\": \"none\"\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-product",
+    "title": "Pilar da Terra (VR Master): net_value / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Bound parameters",
+    "anchor": "bound-parameters",
+    "text": "Bound parameters\nPostgreSQL positional binds, starting at `$1`:\n[\n  \"2026-01-01\",\n  \"2026-01-31\",\n  null,\n  null\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-product",
+    "title": "Pilar da Terra (VR Master): net_value / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL",
+    "anchor": "complete-sql",
+    "text": "Complete SQL\nWITH base AS (\n  SELECT venda.id,\n    venda.id_produto,\n    produto.descricaocompleta AS produto,\n    venda.data,\n    venda.quantidade,\n    venda.id_loja,\n    produto.id_tipoembalagem,\n    venda.valortotal\n  FROM public.venda\n  INNER JOIN public.produto ON venda.id_produto = produto.id\n  INNER JOIN public.loja ON loja.id = venda.id_loja\n  INNER JOIN public.fornecedor fl ON fl.id = loja.id_fornecedor\n  INNER JOIN public.produtoaliquota pa ON pa.id_produto = venda.id_produto AND pa.id_estado = fl.id_estado\n  INNER JOIN public.aliquota a ON a.id = pa.id_aliquotaconsumidor\n  INNER JOIN public.mercadologico m ON m.mercadologico1 = produto.mercadologico1 AND m.nivel = 1\n  LEFT JOIN public.centrocusto cc ON cc.id = m.id_centrocusto\n  LEFT JOIN public.comprador ON comprador.id = venda.id_comprador\n  WHERE venda.data >= $1::date\n    AND venda.data < ($2::date + INTERVAL '1 day')\n    AND ($3::text IS NULL OR regexp_replace(\n      upper(translate(produto.descricaocompleta, 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇáàâãäéèêëíìîïóòôõöúùûüç', 'AAAAAEEEEIIIIOOOOOUUUUCaaaaaeeeeiiiiooooouuuuc')),\n      '[[:space:]]+', ' ', 'g') ~ $4::text)\n)\nSELECT 'total' AS period, base.id_produto::text || ' - ' || COALESCE(NULLIF(btrim(base.produto), ''), 'sem descrição') AS product, 'BRL' AS unit,\n  COALESCE(SUM(base.valortotal::numeric), 0)::text AS value\nFROM base\nGROUP BY 1, 2, 3\nHAVING COUNT(*) > 0\nORDER BY 1, 2, 3\nLIMIT 501\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-product",
+    "title": "Pilar da Terra (VR Master): net_value / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Diagnose a difference",
+    "anchor": "diagnose-a-difference",
+    "text": "Diagnose a difference\nMatch the source, dates, measure, grouping, product selection and effective permission scope before comparing figures. A comparison runs this same SQL again with the comparison dates. The SQL above deliberately shows the unrestricted reference; the filters page documents the extra predicates a restricted request receives.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-total",
+    "title": "Pilar da Terra (VR Master): net_value / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Pilar da Terra (VR Master): net_value / total",
+    "anchor": "pilar-da-terra-vr-master-net_value--total",
+    "text": "Pilar da Terra (VR Master): net_value / total\n[Sales and all filters](sales.md) · [Feature catalog](../../../features/README.md)\nThis is the complete SQL emitted by the production compiler for the plan below, without a semantic product selection or a permission restriction. The portal offers a local SQL download and copy action. Bind the parameters before running it in your database client; the portal only reads static documentation.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-total",
+    "title": "Pilar da Terra (VR Master): net_value / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Example plan",
+    "anchor": "example-plan",
+    "text": "Example plan\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"metric\": \"net_value\",\n  \"groupBy\": \"total\",\n  \"comparison\": \"none\"\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-total",
+    "title": "Pilar da Terra (VR Master): net_value / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Bound parameters",
+    "anchor": "bound-parameters",
+    "text": "Bound parameters\nPostgreSQL positional binds, starting at `$1`:\n[\n  \"2026-01-01\",\n  \"2026-01-31\",\n  null,\n  null\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-total",
+    "title": "Pilar da Terra (VR Master): net_value / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL",
+    "anchor": "complete-sql",
+    "text": "Complete SQL\nWITH base AS (\n  SELECT venda.id,\n    venda.id_produto,\n    produto.descricaocompleta AS produto,\n    venda.data,\n    venda.quantidade,\n    venda.id_loja,\n    produto.id_tipoembalagem,\n    venda.valortotal\n  FROM public.venda\n  INNER JOIN public.produto ON venda.id_produto = produto.id\n  INNER JOIN public.loja ON loja.id = venda.id_loja\n  INNER JOIN public.fornecedor fl ON fl.id = loja.id_fornecedor\n  INNER JOIN public.produtoaliquota pa ON pa.id_produto = venda.id_produto AND pa.id_estado = fl.id_estado\n  INNER JOIN public.aliquota a ON a.id = pa.id_aliquotaconsumidor\n  INNER JOIN public.mercadologico m ON m.mercadologico1 = produto.mercadologico1 AND m.nivel = 1\n  LEFT JOIN public.centrocusto cc ON cc.id = m.id_centrocusto\n  LEFT JOIN public.comprador ON comprador.id = venda.id_comprador\n  WHERE venda.data >= $1::date\n    AND venda.data < ($2::date + INTERVAL '1 day')\n    AND ($3::text IS NULL OR regexp_replace(\n      upper(translate(produto.descricaocompleta, 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇáàâãäéèêëíìîïóòôõöúùûüç', 'AAAAAEEEEIIIIOOOOOUUUUCaaaaaeeeeiiiiooooouuuuc')),\n      '[[:space:]]+', ' ', 'g') ~ $4::text)\n)\nSELECT 'total' AS period, NULL::text AS product, 'BRL' AS unit,\n  COALESCE(SUM(base.valortotal::numeric), 0)::text AS value\nFROM base\nGROUP BY 1, 2, 3\nHAVING COUNT(*) > 0\nORDER BY 1, 2, 3\nLIMIT 501\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-net_value-total",
+    "title": "Pilar da Terra (VR Master): net_value / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Diagnose a difference",
+    "anchor": "diagnose-a-difference",
+    "text": "Diagnose a difference\nMatch the source, dates, measure, grouping, product selection and effective permission scope before comparing figures. A comparison runs this same SQL again with the comparison dates. The SQL above deliberately shows the unrestricted reference; the filters page documents the extra predicates a restricted request receives.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-month_product",
+    "title": "Pilar da Terra (VR Master): quantity / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Pilar da Terra (VR Master): quantity / month_product",
+    "anchor": "pilar-da-terra-vr-master-quantity--month_product",
+    "text": "Pilar da Terra (VR Master): quantity / month_product\n[Sales and all filters](sales.md) · [Feature catalog](../../../features/README.md)\nThis is the complete SQL emitted by the production compiler for the plan below, without a semantic product selection or a permission restriction. The portal offers a local SQL download and copy action. Bind the parameters before running it in your database client; the portal only reads static documentation.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-month_product",
+    "title": "Pilar da Terra (VR Master): quantity / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Example plan",
+    "anchor": "example-plan",
+    "text": "Example plan\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"metric\": \"quantity\",\n  \"groupBy\": \"month_product\",\n  \"comparison\": \"none\"\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-month_product",
+    "title": "Pilar da Terra (VR Master): quantity / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Bound parameters",
+    "anchor": "bound-parameters",
+    "text": "Bound parameters\nPostgreSQL positional binds, starting at `$1`:\n[\n  \"2026-01-01\",\n  \"2026-01-31\",\n  null,\n  null\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-month_product",
+    "title": "Pilar da Terra (VR Master): quantity / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL",
+    "anchor": "complete-sql",
+    "text": "Complete SQL\nWITH base AS (\n  SELECT venda.id,\n    venda.id_produto,\n    produto.descricaocompleta AS produto,\n    venda.data,\n    venda.quantidade,\n    venda.id_loja,\n    produto.id_tipoembalagem,\n    venda.valortotal\n  FROM public.venda\n  INNER JOIN public.produto ON venda.id_produto = produto.id\n  INNER JOIN public.loja ON loja.id = venda.id_loja\n  INNER JOIN public.fornecedor fl ON fl.id = loja.id_fornecedor\n  INNER JOIN public.produtoaliquota pa ON pa.id_produto = venda.id_produto AND pa.id_estado = fl.id_estado\n  INNER JOIN public.aliquota a ON a.id = pa.id_aliquotaconsumidor\n  INNER JOIN public.mercadologico m ON m.mercadologico1 = produto.mercadologico1 AND m.nivel = 1\n  LEFT JOIN public.centrocusto cc ON cc.id = m.id_centrocusto\n  LEFT JOIN public.comprador ON comprador.id = venda.id_comprador\n  WHERE venda.data >= $1::date\n    AND venda.data < ($2::date + INTERVAL '1 day')\n    AND ($3::text IS NULL OR regexp_replace(\n      upper(translate(produto.descricaocompleta, 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇáàâãäéèêëíìîïóòôõöúùûüç', 'AAAAAEEEEIIIIOOOOOUUUUCaaaaaeeeeiiiiooooouuuuc')),\n      '[[:space:]]+', ' ', 'g') ~ $4::text)\n)\nSELECT to_char(base.data, 'YYYY-MM') AS period, base.id_produto::text || ' - ' || COALESCE(NULLIF(btrim(base.produto), ''), 'sem descrição') AS product, COALESCE('EMBALAGEM:' || base.id_tipoembalagem::text, 'UNSPECIFIED') AS unit,\n  COALESCE(SUM(base.quantidade::numeric), 0)::text AS value\nFROM base\nGROUP BY 1, 2, 3\nHAVING COUNT(*) > 0\nORDER BY 1, 2, 3\nLIMIT 501\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-month_product",
+    "title": "Pilar da Terra (VR Master): quantity / month_product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Diagnose a difference",
+    "anchor": "diagnose-a-difference",
+    "text": "Diagnose a difference\nMatch the source, dates, measure, grouping, product selection and effective permission scope before comparing figures. A comparison runs this same SQL again with the comparison dates. The SQL above deliberately shows the unrestricted reference; the filters page documents the extra predicates a restricted request receives.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-month",
+    "title": "Pilar da Terra (VR Master): quantity / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Pilar da Terra (VR Master): quantity / month",
+    "anchor": "pilar-da-terra-vr-master-quantity--month",
+    "text": "Pilar da Terra (VR Master): quantity / month\n[Sales and all filters](sales.md) · [Feature catalog](../../../features/README.md)\nThis is the complete SQL emitted by the production compiler for the plan below, without a semantic product selection or a permission restriction. The portal offers a local SQL download and copy action. Bind the parameters before running it in your database client; the portal only reads static documentation.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-month",
+    "title": "Pilar da Terra (VR Master): quantity / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Example plan",
+    "anchor": "example-plan",
+    "text": "Example plan\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"metric\": \"quantity\",\n  \"groupBy\": \"month\",\n  \"comparison\": \"none\"\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-month",
+    "title": "Pilar da Terra (VR Master): quantity / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Bound parameters",
+    "anchor": "bound-parameters",
+    "text": "Bound parameters\nPostgreSQL positional binds, starting at `$1`:\n[\n  \"2026-01-01\",\n  \"2026-01-31\",\n  null,\n  null\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-month",
+    "title": "Pilar da Terra (VR Master): quantity / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL",
+    "anchor": "complete-sql",
+    "text": "Complete SQL\nWITH base AS (\n  SELECT venda.id,\n    venda.id_produto,\n    produto.descricaocompleta AS produto,\n    venda.data,\n    venda.quantidade,\n    venda.id_loja,\n    produto.id_tipoembalagem,\n    venda.valortotal\n  FROM public.venda\n  INNER JOIN public.produto ON venda.id_produto = produto.id\n  INNER JOIN public.loja ON loja.id = venda.id_loja\n  INNER JOIN public.fornecedor fl ON fl.id = loja.id_fornecedor\n  INNER JOIN public.produtoaliquota pa ON pa.id_produto = venda.id_produto AND pa.id_estado = fl.id_estado\n  INNER JOIN public.aliquota a ON a.id = pa.id_aliquotaconsumidor\n  INNER JOIN public.mercadologico m ON m.mercadologico1 = produto.mercadologico1 AND m.nivel = 1\n  LEFT JOIN public.centrocusto cc ON cc.id = m.id_centrocusto\n  LEFT JOIN public.comprador ON comprador.id = venda.id_comprador\n  WHERE venda.data >= $1::date\n    AND venda.data < ($2::date + INTERVAL '1 day')\n    AND ($3::text IS NULL OR regexp_replace(\n      upper(translate(produto.descricaocompleta, 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇáàâãäéèêëíìîïóòôõöúùûüç', 'AAAAAEEEEIIIIOOOOOUUUUCaaaaaeeeeiiiiooooouuuuc')),\n      '[[:space:]]+', ' ', 'g') ~ $4::text)\n)\nSELECT to_char(base.data, 'YYYY-MM') AS period, NULL::text AS product, COALESCE('EMBALAGEM:' || base.id_tipoembalagem::text, 'UNSPECIFIED') AS unit,\n  COALESCE(SUM(base.quantidade::numeric), 0)::text AS value\nFROM base\nGROUP BY 1, 2, 3\nHAVING COUNT(*) > 0\nORDER BY 1, 2, 3\nLIMIT 501\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-month",
+    "title": "Pilar da Terra (VR Master): quantity / month",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Diagnose a difference",
+    "anchor": "diagnose-a-difference",
+    "text": "Diagnose a difference\nMatch the source, dates, measure, grouping, product selection and effective permission scope before comparing figures. A comparison runs this same SQL again with the comparison dates. The SQL above deliberately shows the unrestricted reference; the filters page documents the extra predicates a restricted request receives.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-product",
+    "title": "Pilar da Terra (VR Master): quantity / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Pilar da Terra (VR Master): quantity / product",
+    "anchor": "pilar-da-terra-vr-master-quantity--product",
+    "text": "Pilar da Terra (VR Master): quantity / product\n[Sales and all filters](sales.md) · [Feature catalog](../../../features/README.md)\nThis is the complete SQL emitted by the production compiler for the plan below, without a semantic product selection or a permission restriction. The portal offers a local SQL download and copy action. Bind the parameters before running it in your database client; the portal only reads static documentation.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-product",
+    "title": "Pilar da Terra (VR Master): quantity / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Example plan",
+    "anchor": "example-plan",
+    "text": "Example plan\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"metric\": \"quantity\",\n  \"groupBy\": \"product\",\n  \"comparison\": \"none\"\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-product",
+    "title": "Pilar da Terra (VR Master): quantity / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Bound parameters",
+    "anchor": "bound-parameters",
+    "text": "Bound parameters\nPostgreSQL positional binds, starting at `$1`:\n[\n  \"2026-01-01\",\n  \"2026-01-31\",\n  null,\n  null\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-product",
+    "title": "Pilar da Terra (VR Master): quantity / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL",
+    "anchor": "complete-sql",
+    "text": "Complete SQL\nWITH base AS (\n  SELECT venda.id,\n    venda.id_produto,\n    produto.descricaocompleta AS produto,\n    venda.data,\n    venda.quantidade,\n    venda.id_loja,\n    produto.id_tipoembalagem,\n    venda.valortotal\n  FROM public.venda\n  INNER JOIN public.produto ON venda.id_produto = produto.id\n  INNER JOIN public.loja ON loja.id = venda.id_loja\n  INNER JOIN public.fornecedor fl ON fl.id = loja.id_fornecedor\n  INNER JOIN public.produtoaliquota pa ON pa.id_produto = venda.id_produto AND pa.id_estado = fl.id_estado\n  INNER JOIN public.aliquota a ON a.id = pa.id_aliquotaconsumidor\n  INNER JOIN public.mercadologico m ON m.mercadologico1 = produto.mercadologico1 AND m.nivel = 1\n  LEFT JOIN public.centrocusto cc ON cc.id = m.id_centrocusto\n  LEFT JOIN public.comprador ON comprador.id = venda.id_comprador\n  WHERE venda.data >= $1::date\n    AND venda.data < ($2::date + INTERVAL '1 day')\n    AND ($3::text IS NULL OR regexp_replace(\n      upper(translate(produto.descricaocompleta, 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇáàâãäéèêëíìîïóòôõöúùûüç', 'AAAAAEEEEIIIIOOOOOUUUUCaaaaaeeeeiiiiooooouuuuc')),\n      '[[:space:]]+', ' ', 'g') ~ $4::text)\n)\nSELECT 'total' AS period, base.id_produto::text || ' - ' || COALESCE(NULLIF(btrim(base.produto), ''), 'sem descrição') AS product, COALESCE('EMBALAGEM:' || base.id_tipoembalagem::text, 'UNSPECIFIED') AS unit,\n  COALESCE(SUM(base.quantidade::numeric), 0)::text AS value\nFROM base\nGROUP BY 1, 2, 3\nHAVING COUNT(*) > 0\nORDER BY 1, 2, 3\nLIMIT 501\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-product",
+    "title": "Pilar da Terra (VR Master): quantity / product",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Diagnose a difference",
+    "anchor": "diagnose-a-difference",
+    "text": "Diagnose a difference\nMatch the source, dates, measure, grouping, product selection and effective permission scope before comparing figures. A comparison runs this same SQL again with the comparison dates. The SQL above deliberately shows the unrestricted reference; the filters page documents the extra predicates a restricted request receives.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-total",
+    "title": "Pilar da Terra (VR Master): quantity / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Pilar da Terra (VR Master): quantity / total",
+    "anchor": "pilar-da-terra-vr-master-quantity--total",
+    "text": "Pilar da Terra (VR Master): quantity / total\n[Sales and all filters](sales.md) · [Feature catalog](../../../features/README.md)\nThis is the complete SQL emitted by the production compiler for the plan below, without a semantic product selection or a permission restriction. The portal offers a local SQL download and copy action. Bind the parameters before running it in your database client; the portal only reads static documentation.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-total",
+    "title": "Pilar da Terra (VR Master): quantity / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Example plan",
+    "anchor": "example-plan",
+    "text": "Example plan\n{\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"productSearch\": null,\n  \"metric\": \"quantity\",\n  \"groupBy\": \"total\",\n  \"comparison\": \"none\"\n}\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-total",
+    "title": "Pilar da Terra (VR Master): quantity / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Bound parameters",
+    "anchor": "bound-parameters",
+    "text": "Bound parameters\nPostgreSQL positional binds, starting at `$1`:\n[\n  \"2026-01-01\",\n  \"2026-01-31\",\n  null,\n  null\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-total",
+    "title": "Pilar da Terra (VR Master): quantity / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL",
+    "anchor": "complete-sql",
+    "text": "Complete SQL\nWITH base AS (\n  SELECT venda.id,\n    venda.id_produto,\n    produto.descricaocompleta AS produto,\n    venda.data,\n    venda.quantidade,\n    venda.id_loja,\n    produto.id_tipoembalagem,\n    venda.valortotal\n  FROM public.venda\n  INNER JOIN public.produto ON venda.id_produto = produto.id\n  INNER JOIN public.loja ON loja.id = venda.id_loja\n  INNER JOIN public.fornecedor fl ON fl.id = loja.id_fornecedor\n  INNER JOIN public.produtoaliquota pa ON pa.id_produto = venda.id_produto AND pa.id_estado = fl.id_estado\n  INNER JOIN public.aliquota a ON a.id = pa.id_aliquotaconsumidor\n  INNER JOIN public.mercadologico m ON m.mercadologico1 = produto.mercadologico1 AND m.nivel = 1\n  LEFT JOIN public.centrocusto cc ON cc.id = m.id_centrocusto\n  LEFT JOIN public.comprador ON comprador.id = venda.id_comprador\n  WHERE venda.data >= $1::date\n    AND venda.data < ($2::date + INTERVAL '1 day')\n    AND ($3::text IS NULL OR regexp_replace(\n      upper(translate(produto.descricaocompleta, 'ÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇáàâãäéèêëíìîïóòôõöúùûüç', 'AAAAAEEEEIIIIOOOOOUUUUCaaaaaeeeeiiiiooooouuuuc')),\n      '[[:space:]]+', ' ', 'g') ~ $4::text)\n)\nSELECT 'total' AS period, NULL::text AS product, COALESCE('EMBALAGEM:' || base.id_tipoembalagem::text, 'UNSPECIFIED') AS unit,\n  COALESCE(SUM(base.quantidade::numeric), 0)::text AS value\nFROM base\nGROUP BY 1, 2, 3\nHAVING COUNT(*) > 0\nORDER BY 1, 2, 3\nLIMIT 501\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales-quantity-total",
+    "title": "Pilar da Terra (VR Master): quantity / total",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Diagnose a difference",
+    "anchor": "diagnose-a-difference",
+    "text": "Diagnose a difference\nMatch the source, dates, measure, grouping, product selection and effective permission scope before comparing figures. A comparison runs this same SQL again with the comparison dates. The SQL above deliberately shows the unrestricted reference; the filters page documents the extra predicates a restricted request receives.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Pilar da Terra (VR Master): sales",
+    "anchor": "pilar-da-terra-vr-master-sales",
+    "text": "Pilar da Terra (VR Master): sales\n[Feature catalog](../../../features/README.md) · [Product filters](products.md) · [Sales behavior](../../../domains/sales-chat.md)\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "What it does",
+    "anchor": "what-it-does",
+    "text": "What it does\nVendas registradas no VR Master (tabela venda, todas as lojas), pela data da venda; valor = soma de valortotal.\nQuantidades separadas pelo tipo de embalagem do produto; tipos diferentes não são somados.\nPermission: `VRM-VEN-01` (`sales_vrmaster:read`). Availability depends on the configured Runtime reader and the person's effective permission.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Request options",
+    "anchor": "request-options",
+    "text": "Request options\nOption\nAccepted values / behavior\nSource\nExplicit selector: Sankhya, VR Master or Tudo. Tudo keeps separate results; it does not merge ERP rows or product IDs.\nDates\nInclusive startDate/endDate; valid dates from 2000-01-01, at most 366 days, no future dates (America/Sao_Paulo). SQL uses an exclusive next-day upper bound.\nRelative periods\nCurrent or previous day/month/year; last N days or completed months (includeCurrent controls the current block); calendar month with optional year; calendar year; explicit range. Started periods are clamped to today.\nMeasure\n`net_value` (Valor total vendido); `quantity` (Quantidade vendida).\nGrouping\n`total`, `month`, `product`, `month_product`. Quantities always retain their unit/packaging partition.\nComparison\n`none`, `previous_year`, `previous_period`. previous_period means the preceding equal number of days; previous_year clamps leap day.\nLiteral product\nproductSearch = null for all products, or a trimmed phrase of 2–80 characters. Whole words, case/accent insensitive; regex metacharacters are escaped. This is not a product ID or arbitrary SQL filter.\nSemantic products\nResolve or reuse a verified selection from the same ERP; AND between criteria, include/exclude, hierarchy descendants. Requires the source's product permission too. See Product filters.\nMultiple measures\nThe analytical tool accepts 1–3 distinct supported measures, sharing dates, grouping, product selection and comparison. It uses the same SQL compilers.\nDefault measure: net_value; grouping: total; comparison: none. The period must be supplied or clarified. A completed analysis is limited to 500 aggregate rows; the SQL fetches 501 to detect overflow. The matching-product preview fetches 101 to detect a list above 100; it never limits the semantic membership used for totals.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Complete SQL by measure and grouping",
+    "anchor": "complete-sql-by-measure-and-grouping",
+    "text": "Complete SQL by measure and grouping\nOpen a combination to inspect, copy or download its complete SQL and parameter example. Fixed joins, DISTINCT and business exclusions remain visible in every statement.\nMeasure\nGrouping\nStatement\n`net_value`\n`total`\n[View SQL](sales-net_value-total.md)\n`net_value`\n`month`\n[View SQL](sales-net_value-month.md)\n`net_value`\n`product`\n[View SQL](sales-net_value-product.md)\n`net_value`\n`month_product`\n[View SQL](sales-net_value-month_product.md)\n`quantity`\n`total`\n[View SQL](sales-quantity-total.md)\n`quantity`\n`month`\n[View SQL](sales-quantity-month.md)\n`quantity`\n`product`\n[View SQL](sales-quantity-product.md)\n`quantity`\n`month_product`\n[View SQL](sales-quantity-month_product.md)\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Literal product bindings",
+    "anchor": "literal-product-bindings",
+    "text": "Literal product bindings\nSynthetic phrase example. The compiler supplies both the normalized phrase and its escaped whole-word pattern; use these values together rather than writing your own regex.\n[\n  \"2026-01-01\",\n  \"2026-01-31\",\n  \"ARROZ\",\n  \"(^|[^[:alnum:]])ARROZ([^[:alnum:]]|$)\"\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Comparison bindings",
+    "anchor": "comparison-bindings",
+    "text": "Comparison bindings\nThe reader runs the same compiled statement for the current interval and, when requested, the interval below. Product membership and access restrictions apply to both.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "previous_year",
+    "anchor": "previous_year",
+    "text": "previous_year\n[\n  \"2025-01-01\",\n  \"2025-01-31\",\n  null,\n  null\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "previous_period",
+    "anchor": "previous_period",
+    "text": "previous_period\n[\n  \"2025-12-01\",\n  \"2025-12-31\",\n  null,\n  null\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Effective access restrictions",
+    "anchor": "effective-access-restrictions",
+    "text": "Effective access restrictions\nThese are owner-assigned permission conditions, not additional freely selectable chat filters. Conditions within one rule are ANDed; alternative grant rules are ORed. An unrestricted grant admits every row. The examples below use fictional ID 1 and show isolated predicates; the runtime injects them into the reference before aggregation and binds their values. Sankhya applies the same predicate to eligible lot controls and final sales; VR Master applies it in base. The final VR Master parameter offset follows any semantic product binds, so it can be greater than 4.\nSankhya result-center selection additionally depends on [PH-36](../../../project/human-actions.md#ph-36). Read [access semantics](../../../domains/sales-chat.md#access-and-restrictions) before interpreting a restricted total.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "LOJ: Loja",
+    "anchor": "loj-loja",
+    "text": "LOJ: Loja\nLoja da venda (id_loja).\nHierarchy descendants: not applicable.\n((venda.id_loja = ANY($5::int[])))\n\n[\n  [\n    1\n  ]\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "COM: Comprador",
+    "anchor": "com-comprador",
+    "text": "COM: Comprador\nComprador registrado na venda (id_comprador), como o PDT Connect usa nos indicadores de compradores; não é o comprador atual do cadastro.\nHierarchy descendants: not applicable.\n((venda.id_comprador = ANY($5::int[])))\n\n[\n  [\n    1\n  ]\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "CC: Centro de custo",
+    "anchor": "cc-centro-de-custo",
+    "text": "CC: Centro de custo\nCentro de custo da seção (nível 1 do mercadológico) do produto vendido; inclui os centros abaixo dele. Produtos de seções sem centro de custo ficam fora.\nHierarchy descendants: included.\n((m.id_centrocusto IN (SELECT rd.id FROM public.centrocusto rd JOIN public.centrocusto rs ON rs.id = ANY($5::int[]) WHERE rd.centrocusto1 = rs.centrocusto1 AND (rs.nivel < 2 OR rd.centrocusto2 = rs.centrocusto2) AND (rs.nivel < 3 OR rd.centrocusto3 = rs.centrocusto3))))\n\n[\n  [\n    1\n  ]\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "MER: Mercadológico",
+    "anchor": "mer-mercadológico",
+    "text": "MER: Mercadológico\nClassificação mercadológica do produto vendido, em qualquer nível (seção, grupo, subgrupo...); inclui os níveis abaixo dela.\nHierarchy descendants: included.\n((EXISTS (SELECT 1 FROM public.mercadologico rm WHERE rm.id = ANY($5::int[]) AND rm.mercadologico1 = produto.mercadologico1 AND (rm.nivel < 2 OR rm.mercadologico2 = produto.mercadologico2) AND (rm.nivel < 3 OR rm.mercadologico3 = produto.mercadologico3) AND (rm.nivel < 4 OR rm.mercadologico4 = produto.mercadologico4) AND (rm.nivel < 5 OR rm.mercadologico5 = produto.mercadologico5))))\n\n[\n  [\n    1\n  ]\n]\n\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Semantic product membership",
+    "anchor": "semantic-product-membership",
+    "text": "Semantic product membership\nThe product resolver compiles a complete key subquery from the enabled catalog filters. Sales adds PRO.CODPROD IN (subquery) in both Sankhya selections, or produto.id IN (subquery) in VR Master's base. This selects all eligible products, not only the visible preview. It uses current registration membership for both time periods. It cannot reconstruct historical buyer or category responsibility. Literal product search and a semantic selection cannot be combined in one read.\n"
+  },
+  {
+    "id": "repository/docs/generated/features/vrmaster/sales",
+    "title": "Pilar da Terra (VR Master): sales",
+    "group": "Generated references",
+    "kind": "repository",
+    "heading": "Canonical implementation",
+    "anchor": "canonical-implementation",
+    "text": "Canonical implementation\n[SQL compiler](../../../../apps/api/src/features/sales/vrmaster-query.ts)\n"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "kind": "repository",
+  "source": "docs/project/design/README.md",
+  "title": "IA-MNS product design",
+  "html": "<p><strong>Status:</strong> Existing product in use before the Orion v4 design workflow</p>\n<p><strong>Direction:</strong> Keep the Portuguese conversation workspace, MNS identity, source selection, evidence presentation, administration and embedded experiences.</p>\n<p>This record describes the product already implemented at IA-MNS commit <code>9271a52</code>. The <a href=\"/docs/repository/docs/project-derivation#product-design-approval\">upgrade policy</a> preserves prior decisions. This migration introduces no new visual approval or change of direction. The <a href=\"/docs/repository/docs/project/implementation-plan#current-work\">implementation plan</a> and <a href=\"/docs/repository/docs/project/human-actions\">human actions</a> track changes that need an owner decision.</p>\n<ul>\n<li><a href=\"/docs/repository/docs/project/design/visual-identity\">Visual identity</a> connects the existing brand and themes to the product styles.</li>\n<li><a href=\"/docs/repository/docs/project/design/layout\">Layout</a> describes desktop, narrow and embedded workspaces.</li>\n<li><a href=\"/docs/repository/docs/project/design/interaction-patterns\">Interaction patterns</a> covers reuse, input, accessibility and error recovery.</li>\n<li><a href=\"/docs/repository/docs/project/design/references/README\">References</a> identifies the product sources and verification journeys.</li>\n</ul>\n<p>Use the local <a href=\"/docs/repository/docs/design-system\">design system</a> to inspect controls. Its alternative visual directions and sample workflows are internal examples. If a future redesign is requested, review the same representative task at both widths and record the owner's decision and evidence before adopting it.</p>\n",
+  "headings": [
+    {
+      "id": "ia-mns-product-design",
+      "text": "IA-MNS product design",
+      "level": 1
+    }
+  ]
+}

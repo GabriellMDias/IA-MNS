@@ -14,6 +14,8 @@ The My Account, Administration and conversation-material visual improvements in 
 
 The foundation upgrade in [PJ-59](implementation-plan.md#current-work) requires review and a merge commit to retain Orion ancestry; no production deployment, ERP mutation or new credential is authorized. Future deployments must rebuild clean production artifacts and remove stale internal-documentation assets and caches. Protected internal builds require external host access control over all pages, assets and downloads as well as the existing `ORION_WEB_DOCS` runtime opt-in. Existing deployment prerequisites remain open. The [post-upgrade audit](orion-v3-post-upgrade-audit.md) introduces no new credential, privilege or production action; review of PR #13 and merge-commit integration remain the next owner action.
 
+The [Orion v4 upgrade](orion-v4-upgrade.md) (PJ-61) preserves the [existing interface](design/README.md). No new visual direction, external access or database migration is required. Review the stricter API contracts and the product journeys before integrating with a **merge commit** to retain the foundation history. Product release and server rollout remain separate decisions.
+
 ## Maintaining this checklist
 
 The PR #11 corrections in [PJ-58](implementation-plan.md#current-work) need no new human-controlled account, secret or ERP access. They add the forward application migrations `202610210002_identity_whatsapp_link_generations` and `202610210003_rotate_legacy_whatsapp_generations`; deployment must apply both before the updated runtime and must not run older WhatsApp workers concurrently. Disable the channel before rolling back to an older runtime and keep it disabled there. Existing WhatsApp activation approvals remain PH-32 to PH-35.

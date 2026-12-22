@@ -8,12 +8,15 @@
         {
           "name": "result",
           "type": "SalesResult",
-          "meaning": "Generated SDK response containing server-owned rows, exact decimal totals, comparison periods and warnings."
+          "meaning": "Generated SDK response containing server-owned rows, exact decimal totals, comparison periods and warnings.",
+          "required": true
         },
         {
           "name": "source",
-          "type": "sankhya | vrmaster (optional)",
-          "meaning": "Source of the result; selects its measure labels. Defaults to sankhya."
+          "type": "SalesSource",
+          "meaning": "Source of the result; selects its measure labels. Defaults to sankhya.",
+          "required": false,
+          "default": "sankhya"
         }
       ],
       "states": [
@@ -34,7 +37,9 @@
       ],
       "scope": "feature-specific",
       "owner": "sales",
-      "category": "Data Display"
+      "category": "Data Display",
+      "avoid": "Do not compare incompatible units in a chart or combine their totals.",
+      "responsive": "Keep tables usable at narrow widths. Retain units and month labels in chart view."
     },
     {
       "name": "SalesAnswer",
@@ -43,8 +48,9 @@
       "props": [
         {
           "name": "answer",
-          "type": "SalesAnswer",
-          "meaning": "Generated SDK agent result: the selection and a section per source with its status, reason and result."
+          "type": "SalesAnswerData",
+          "meaning": "Generated SDK agent result: the selection and a section per source with its status, reason and result.",
+          "required": true
         }
       ],
       "states": [
@@ -64,7 +70,9 @@
       ],
       "scope": "feature-specific",
       "owner": "sales",
-      "category": "Data Display"
+      "category": "Data Display",
+      "avoid": "Keep unavailable sources distinct from answered sources with zero results.",
+      "responsive": "Keep source headings with their results and check long tables on narrow screens."
     }
   ]
 }

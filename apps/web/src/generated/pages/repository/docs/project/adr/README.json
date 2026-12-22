@@ -1,0 +1,14 @@
+{
+  "kind": "repository",
+  "source": "docs/project/adr/README.md",
+  "title": "IA-MNS Architecture Decisions",
+  "html": "<p>This index belongs to IA-MNS. <a href=\"/docs/repository/docs/adr/README\">Foundation decisions</a> retain their own identifiers through upgrades. Review both series before proposing a new decision.</p>\n<p>The <a href=\"/docs/repository/docs/adr/README#decision-index\">original index</a> preserves IA-MNS decisions ADR-0018 to ADR-0038 and records the local identifiers of the imported Orion decisions. Existing references remain valid. Reserve the new PADR series for future product decisions.</p>\n<h2 id=\"product-records\">Product records</h2>\n<p>Start with <code>PADR-0001</code>. Follow the <a href=\"/docs/repository/docs/adr/authoring#identity-and-metadata\">authoring policy</a> and <a href=\"/docs/repository/docs/adr/template\">template</a>, adjust the title prefix and relative links, and add a direct link to each record below. Keep the <a href=\"/docs/repository/docs/project/implementation-plan\">project plan</a> for delivery evidence.</p>\n",
+  "headings": [
+    {
+      "id": "ia-mns-architecture-decisions",
+      "text": "IA-MNS Architecture Decisions",
+      "level": 1
+    },
+    { "id": "product-records", "text": "Product records", "level": 2 }
+  ]
+}

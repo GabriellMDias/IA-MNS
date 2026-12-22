@@ -1,0 +1,318 @@
+{
+  "components": [
+    {
+      "name": "Avatar",
+      "source": "apps/web/src/features/identity/navigation.tsx",
+      "category": "Data Display",
+      "scope": "feature-specific",
+      "owner": "identity",
+      "summary": "Decorative initials derived from the signed-in name.",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "meaning": "Display name used to derive up to two initials.",
+          "required": true
+        }
+      ],
+      "states": ["Single word", "Multiple words", "Fallback for an empty name"],
+      "usage": "Place beside the display name or inside a named account control.",
+      "avoid": "Do not use initials as a unique person identifier.",
+      "responsive": "Keep the initials visible when the surrounding text is collapsed.",
+      "accessibility": "The avatar is aria-hidden. Provide an accessible name on the parent control.",
+      "examples": [
+        {
+          "id": "identity-avatar",
+          "label": "Account initials",
+          "description": "Static example with a synthetic display name.",
+          "code": "<Avatar name=\"Pessoa Exemplo\" />",
+          "live": false
+        }
+      ]
+    },
+    {
+      "name": "LocalSignIn",
+      "source": "apps/web/src/features/identity/session.tsx",
+      "category": "Forms",
+      "scope": "feature-specific",
+      "owner": "identity",
+      "summary": "Local credential form for direct or embedded sessions, including verification challenges and required enrollment.",
+      "props": [
+        {
+          "name": "surface",
+          "type": "Surface",
+          "meaning": "Direct, PDT Connect or Sankhya host context.",
+          "required": true
+        },
+        {
+          "name": "submitLabel",
+          "type": "string",
+          "meaning": "First-step submit text.",
+          "required": false,
+          "default": "Entrar"
+        },
+        {
+          "name": "onAuthenticated",
+          "type": "(token: string, expiresIn: number) => Promise<void> | void",
+          "meaning": "Passes the authenticated session to its owner.",
+          "required": true
+        }
+      ],
+      "states": [
+        "Credentials",
+        "Verification challenge",
+        "Required enrollment",
+        "Submitting",
+        "Sign-in failed"
+      ],
+      "usage": "Render one local form in an identity flow that supports this method. Hand the resulting session to its owner.",
+      "avoid": "Keep credentials and returned tokens out of URLs and browser storage.",
+      "responsive": "Keep fields and error feedback visible at narrow embedded widths.",
+      "accessibility": "Labels identify native inputs and an alert reports sign-in errors.",
+      "examples": [
+        {
+          "id": "identity-local-sign-in",
+          "label": "Direct sign-in",
+          "description": "Static form contract. In the application the session owner handles authentication.",
+          "code": "<LocalSignIn surface=\"direct\" onAuthenticated={() => {}} />",
+          "live": false
+        }
+      ]
+    },
+    {
+      "name": "ProviderButton",
+      "source": "apps/web/src/features/identity/pages.tsx",
+      "category": "Actions",
+      "scope": "feature-specific",
+      "owner": "identity",
+      "summary": "Starts a direct PDT Connect or Sankhya identity flow and follows the server-provided redirect.",
+      "props": [
+        {
+          "name": "provider",
+          "type": "Provider",
+          "meaning": "Enabled external provider.",
+          "required": true
+        },
+        {
+          "name": "intent",
+          "type": "Intent",
+          "meaning": "Requested login, link, reauthentication or invitation flow.",
+          "required": false,
+          "default": "login"
+        },
+        {
+          "name": "token",
+          "type": "string | null",
+          "meaning": "Current access token for a session-bound intent.",
+          "required": false,
+          "default": "null"
+        },
+        {
+          "name": "invitation",
+          "type": "string",
+          "meaning": "Invitation for the invitation flow.",
+          "required": false
+        },
+        {
+          "name": "resumeFirstAccess",
+          "type": "boolean",
+          "meaning": "Asks the service to resume first access.",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "meaning": "Overrides the provider and intent label.",
+          "required": false
+        }
+      ],
+      "states": ["Available", "Redirect pending", "Provider start failed"],
+      "usage": "Choose a provider advertised by the service and supply the intent and corresponding session context.",
+      "avoid": "Use the host handshake for embedded sign-in. Never put provider secrets in browser code.",
+      "responsive": "Allow room for the full provider name and any failure message.",
+      "accessibility": "The native button includes a text label and disables activation while busy.",
+      "examples": [
+        {
+          "id": "identity-provider-button",
+          "label": "PDT Connect sign-in",
+          "description": "Code only. The portal does not initiate a provider redirect.",
+          "code": "<ProviderButton provider=\"pdt\" />",
+          "live": false
+        }
+      ]
+    },
+    {
+      "name": "TotpEnrollment",
+      "source": "apps/web/src/features/identity/totp.tsx",
+      "category": "Forms",
+      "scope": "feature-specific",
+      "owner": "identity",
+      "summary": "Authenticator setup shared by account settings and mandatory sign-in enrollment.",
+      "props": [
+        {
+          "name": "start",
+          "type": "() => Promise<Secret>",
+          "meaning": "Begins setup and returns the transient secret and authenticator URI.",
+          "required": true
+        },
+        {
+          "name": "confirm",
+          "type": "(setup: string, code: string) => Promise<Confirmed>",
+          "meaning": "Confirms one code and returns recovery codes and the new session.",
+          "required": true
+        },
+        {
+          "name": "onDone",
+          "type": "(accessToken: string, expiresIn: number) => void",
+          "meaning": "Receives the new in-memory session after the person acknowledges the recovery codes.",
+          "required": true
+        },
+        {
+          "name": "autoStart",
+          "type": "boolean",
+          "meaning": "Starts immediately when enrollment is mandatory.",
+          "required": false,
+          "default": "false"
+        }
+      ],
+      "states": [
+        "Ready to start",
+        "Secret available",
+        "Confirmation failed",
+        "Recovery codes available"
+      ],
+      "usage": "Connect the callbacks to the same enrollment flow. Show recovery codes once and require acknowledgement.",
+      "avoid": "Keep setup secrets and recovery codes out of logs, storage and portal previews.",
+      "responsive": "Allow setup instructions and recovery codes to wrap without clipping on narrow displays.",
+      "accessibility": "Headings label each phase. Keep the code field and final acknowledgement reachable by keyboard.",
+      "examples": [
+        {
+          "id": "identity-totp-enrollment",
+          "label": "Enrollment callbacks",
+          "description": "The static example supplies unavailable callbacks and contains no enrollment data.",
+          "code": "<TotpEnrollment start={() => Promise.reject(new Error(\"Unavailable\"))} confirm={() => Promise.reject(new Error(\"Unavailable\"))} onDone={() => {}} />",
+          "live": false
+        }
+      ]
+    },
+    {
+      "name": "TotpSetup",
+      "source": "apps/web/src/features/identity/pages.tsx",
+      "category": "Forms",
+      "scope": "feature-specific",
+      "owner": "identity",
+      "summary": "Connects authenticator enrollment to the signed-in account API.",
+      "props": [
+        {
+          "name": "token",
+          "type": "string",
+          "meaning": "In-memory identity access token for the current session.",
+          "required": true
+        },
+        {
+          "name": "onDone",
+          "type": "(accessToken: string, expiresIn: number) => void",
+          "meaning": "Receives the new in-memory session after the person acknowledges the recovery codes.",
+          "required": true
+        }
+      ],
+      "states": [
+        "Ready to start",
+        "Secret available",
+        "Confirmation failed",
+        "Recovery codes available"
+      ],
+      "usage": "Use with an authenticated account and update the active session when setup completes.",
+      "avoid": "For required enrollment during sign-in use the challenge-specific callbacks in LocalSignIn.",
+      "responsive": "Allow setup instructions and recovery codes to wrap without clipping on narrow displays.",
+      "accessibility": "Headings label each phase. Keep the code field and final acknowledgement reachable by keyboard.",
+      "examples": [
+        {
+          "id": "identity-totp-setup",
+          "label": "Account setup",
+          "description": "Static binding without a live session.",
+          "code": "<TotpSetup token=\"\" onDone={() => {}} />",
+          "live": false
+        }
+      ]
+    },
+    {
+      "name": "PermissionGrants",
+      "source": "apps/web/src/features/identity/permissions.tsx",
+      "category": "Forms",
+      "scope": "feature-specific",
+      "owner": "identity",
+      "summary": "Displays source-scoped grants for a person or group and delegates edits to the authorized caller.",
+      "props": [
+        {
+          "name": "token",
+          "type": "string",
+          "meaning": "In-memory identity access token for the current session.",
+          "required": true
+        },
+        {
+          "name": "catalog",
+          "type": "readonly CatalogEntry[]",
+          "meaning": "Server-provided permission definitions and supported restriction dimensions.",
+          "required": true
+        },
+        {
+          "name": "grants",
+          "type": "readonly Grant[]",
+          "meaning": "Direct grants for this subject.",
+          "required": true
+        },
+        {
+          "name": "access",
+          "type": "readonly AccessEntry[]",
+          "meaning": "Effective person permissions with origins. Omit for groups.",
+          "required": false
+        },
+        {
+          "name": "restrictionsAvailable",
+          "type": "boolean",
+          "meaning": "Indicates whether restriction values can be resolved.",
+          "required": true
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "meaning": "Disables grant actions while an edit is pending.",
+          "required": true
+        },
+        {
+          "name": "onGrant",
+          "type": "(permission: string, restrictions: RestrictionInput) => void",
+          "meaning": "Requests a grant or a replacement of its restrictions. An empty list requests unrestricted scope.",
+          "required": true
+        },
+        {
+          "name": "onRevoke",
+          "type": "(permission: string) => void",
+          "meaning": "Requests removal of the direct grant.",
+          "required": true
+        }
+      ],
+      "states": [
+        "Inherited access",
+        "Direct grant",
+        "No grant",
+        "Editing restrictions",
+        "Busy"
+      ],
+      "usage": "Keep direct grants and effective access distinct. Refresh server state after each edit.",
+      "avoid": "Button availability never authorizes a mutation. Enforce permission and restriction rules on the server.",
+      "responsive": "Allow long restriction descriptions to wrap before the action row.",
+      "accessibility": "Headings group permissions by source. Text conveys grant state independently of badge color.",
+      "examples": [
+        {
+          "id": "identity-permission-grants",
+          "label": "Empty grant list",
+          "description": "Code only. No restriction lookups or permission changes are performed.",
+          "code": "<PermissionGrants token=\"\" catalog={[]} grants={[]} restrictionsAvailable={false} busy={false} onGrant={() => {}} onRevoke={() => {}} />",
+          "live": false
+        }
+      ]
+    }
+  ]
+}
